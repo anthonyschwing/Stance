@@ -1,0 +1,6 @@
+node_modules/
+.env
+
+# Journal d'audit local : jamais commite (contient l'historique des appels)
+audit/*.jsonl
+audit/audit.jsonl
