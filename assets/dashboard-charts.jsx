@@ -13,7 +13,23 @@ function smoothPath(pts) {
   return d;
 }
 
-function AreaChart({ values, w = 540, h = 170, color = 'var(--cyan-3)', fillId = 'ac', dashed = false, min, max, pad = 10 }) {
+function AreaChart({ values, w: wMax = 540, h = 170, color = 'var(--cyan-3)', fillId = 'ac', dashed = false, min, max, pad = 10 }) {
+  /* The svg stretches to its container (preserveAspectRatio none). When the
+     container is NARROWER than `w` (phones, tablet portrait, rotation), draw at
+     the real width instead so the curve, stroke and end dot aren't squashed.
+     Wider containers keep the original stretch behaviour. */
+  const boxRef = useRef(null);
+  const [boxW, setBoxW] = useState(0);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setBoxW(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const w = boxW > 0 && boxW < wMax ? boxW : wMax;
   const lo = min !== undefined ? min : Math.min(...values);
   const hi = max !== undefined ? max : Math.max(...values);
   const span = hi - lo || 1;
@@ -24,6 +40,7 @@ function AreaChart({ values, w = 540, h = 170, color = 'var(--cyan-3)', fillId =
   const line = smoothPath(pts);
   const area = `${line} L${w},${h} L0,${h} Z`;
   return (
+    <div ref={boxRef}>
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} preserveAspectRatio="none" style={{ display: 'block' }}>
       <defs>
         <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
@@ -37,6 +54,7 @@ function AreaChart({ values, w = 540, h = 170, color = 'var(--cyan-3)', fillId =
         strokeLinecap="round" strokeDasharray={dashed ? '4 5' : undefined} />
       {!dashed && <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="4" fill={color} />}
     </svg>
+    </div>
   );
 }
 
@@ -86,7 +104,8 @@ function Gauge({ value, max = 100, label = '', size = 160, zones = [0.4, 0.7] })
   const [mx, my] = pt(pct);
   return (
     <div style={{ position: 'relative', width: W, maxWidth: '100%', margin: '0 auto' }}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block' }}>
+      {/* scales with its container (viewBox + width 100%) — `size` is the max width */}
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', width: '100%', height: 'auto' }}>
         {/* track = red / amber / green zone band (the repères / seuils) */}
         {segs.map(([a, b, col], i) => (
           <path key={i} d={arc(a, b)} fill="none" stroke={col} strokeWidth="7" opacity=".34" strokeLinecap={i === 0 ? 'round' : i === 2 ? 'round' : 'butt'} />
@@ -100,7 +119,7 @@ function Gauge({ value, max = 100, label = '', size = 160, zones = [0.4, 0.7] })
         <circle cx={mx.toFixed(2)} cy={my.toFixed(2)} r="6.5" fill="var(--ink-850)" stroke="var(--cyan)" strokeWidth="3" />
       </svg>
       {size >= 120 && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: H * 0.47, textAlign: 'center', lineHeight: 1 }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: '47%', textAlign: 'center', lineHeight: 1 }}>
           <b className="metric-val" style={{ fontFamily: 'var(--f-display)', fontSize: size * 0.22, fontWeight: 700, lineHeight: 1, letterSpacing: '-.03em' }}>{Math.round(disp)}</b>
           {label ? <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9.5, color: 'var(--text-4)', marginLeft: 3 }}>{label}</span> : null}
         </div>
@@ -126,25 +145,55 @@ function Donut({ data, size = 92 }) {
   );
 }
 
+/* Heatmap renders two presentations of the same values; responsive.css shows one:
+   - grid (≥768px): the region × column matrix
+   - list (<768px): cells ranked by value, highest risk first. 18 values in 9px
+     cells aren't readable at phone width, and a ranking answers "where is the
+     risk?" without relying on colour alone or on hover. */
+const HM_LIST_PREVIEW = 6;
 function Heatmap({ rows, cols, values, w = '100%' }) {
+  const t = window.T || ((k, f) => f);
+  const [showAll, setShowAll] = useState(false);
   function col(v) {
     if (v >= 0.65) return `rgba(255,122,138,${0.32 + v * 0.55})`;
     if (v >= 0.45) return `rgba(246,196,90,${0.24 + v * 0.5})`;
     return `rgba(124,58,237,${0.12 + v * 0.45})`;
   }
+  const level = (v) => v >= 0.65 ? 'high' : v >= 0.45 ? 'mid' : 'low';
+  const levelLabel = { high: t('hm.lvl.high', 'High'), mid: t('hm.lvl.mid', 'Medium'), low: t('hm.lvl.low', 'Low') };
+  const ranked = rows.flatMap((r, ri) => values[ri].map((v, ci) => ({ r, c: cols[ci], v }))).sort((a, b) => b.v - a.v);
+  const shown = showAll ? ranked : ranked.slice(0, HM_LIST_PREVIEW);
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `auto repeat(${cols.length},1fr)`, gap: 5, width: w }}>
-      <div></div>
-      {cols.map(c => <div key={c} style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: 'var(--text-4)', textAlign: 'center', letterSpacing: '.04em' }}>{c}</div>)}
-      {rows.map((r, ri) => [
-        <div key={'l' + ri} style={{ fontFamily: 'var(--f-mono)', fontSize: 9.5, color: 'var(--text-4)', display: 'flex', alignItems: 'center' }}>{r}</div>,
-        ...values[ri].map((v, ci) => (
-          <div key={ri + '-' + ci} title={`${r} · ${cols[ci]}: ${Math.round(v * 100)}`}
-            style={{ aspectRatio: '1.6/1', borderRadius: 6, display: 'grid', placeItems: 'center', background: col(v), fontFamily: 'var(--f-mono)', fontSize: 10, color: 'rgba(255,255,255,.82)' }}>
-            {Math.round(v * 100)}
-          </div>
-        ))
-      ])}
+    <div className="hm">
+      <div className="hm-grid" style={{ display: 'grid', gridTemplateColumns: `auto repeat(${cols.length},1fr)`, gap: 5, width: w }}>
+        <div></div>
+        {cols.map(c => <div key={c} className="hm-ch">{c}</div>)}
+        {rows.map((r, ri) => [
+          <div key={'l' + ri} className="hm-rl">{r}</div>,
+          ...values[ri].map((v, ci) => (
+            <div key={ri + '-' + ci} className="hm-c" title={`${r} · ${cols[ci]}: ${Math.round(v * 100)}`}
+              aria-label={`${r} · ${cols[ci]}: ${Math.round(v * 100)} (${levelLabel[level(v)]})`}
+              style={{ background: col(v) }}>
+              {Math.round(v * 100)}
+            </div>
+          ))
+        ])}
+      </div>
+      <ol className="hm-list">
+        {shown.map((it) => (
+          <li key={it.r + '|' + it.c} className="hm-li">
+            <span className="hm-li-k">{it.r} · {it.c}</span>
+            <span className="hm-li-bar" aria-hidden="true"><i style={{ width: Math.round(it.v * 100) + '%', background: col(it.v) }}></i></span>
+            <b className="hm-li-v">{Math.round(it.v * 100)}</b>
+            <span className={'hm-lvl ' + level(it.v)}>{levelLabel[level(it.v)]}</span>
+          </li>
+        ))}
+      </ol>
+      {ranked.length > HM_LIST_PREVIEW && (
+        <button type="button" className="hm-more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+          {showAll ? t('hm.showLess', 'Show less') : t('hm.showAll', 'Show all') + ` (${ranked.length})`}
+        </button>
+      )}
     </div>
   );
 }

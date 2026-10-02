@@ -83,14 +83,14 @@ function AttritionView() {
         <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 'inherit' }}>
           <Panel sub={T('attr.p1.sub', 'High-risk employees')} title={T('attr.p1.title', 'Ranked by model risk score')} right={<span className="chip">{T('attr.p1.chip', 'Showing top 8 of 847')}</span>}>
             <div style={{ marginTop: 10, overflowX: 'auto' }}>
-              <table className="tbl">
+              <table className="tbl tbl--cards">
                 <thead><tr><th>{T('attr.th.emp', 'Employee')}</th><th>{T('attr.th.dept', 'Department')}</th><th>{T('attr.th.tenure', 'Tenure')}</th><th>{T('attr.th.driver', 'Top driver')}</th><th>{T('attr.th.risk', 'Risk')}</th></tr></thead>
                 <tbody>
                   {H.highRisk.map((e, i) => (
                     <tr key={i}>
-                      <td><div className="emp"><span className="av-sm">{e.name.split(' ').map(p=>p[0]).join('')}</span>{e.name}</div></td>
-                      <td>{e.dept}</td><td>{e.tenure}</td><td><span className="chip">{T('val.driver.' + e.driver, e.driver)}</span></td>
-                      <td><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <td data-label={T('attr.th.emp', 'Employee')}><div className="emp"><span className="av-sm">{e.name.split(' ').map(p=>p[0]).join('')}</span>{e.name}</div></td>
+                      <td data-label={T('attr.th.dept', 'Department')}>{e.dept}</td><td data-label={T('attr.th.tenure', 'Tenure')}>{e.tenure}</td><td data-label={T('attr.th.driver', 'Top driver')}><span className="chip">{T('val.driver.' + e.driver, e.driver)}</span></td>
+                      <td data-label={T('attr.th.risk', 'Risk')}><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div className="riskbar"><i style={{ width: e.risk + '%', background: e.risk > 85 ? 'var(--red)' : 'var(--amber)' }}></i></div>
                         <span className={'risk-badge ' + (e.risk > 85 ? 'crit' : 'high')}>{e.risk}</span>
                       </div></td>

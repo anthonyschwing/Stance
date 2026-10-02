@@ -35,15 +35,15 @@ function MappingRow({ row, fields, onChange }) {
   const unresolved = !row.internalField;
   return (
     <tr className={unresolved ? 'imp-row-unresolved' : ''}>
-      <td className="imp-col-src">{row.sourceColumn}</td>
-      <td className="imp-col-sample">{String(row.sampleValue || '—')}</td>
-      <td>
-        <select value={row.internalField || ''} onChange={(e) => onChange(e.target.value || null)}>
+      <td className="imp-col-src" data-label="Detected column">{row.sourceColumn}</td>
+      <td className="imp-col-sample" data-label="Example">{String(row.sampleValue || '—')}</td>
+      <td data-label="Maps to">
+        <select aria-label={'Maps to — ' + row.sourceColumn} value={row.internalField || ''} onChange={(e) => onChange(e.target.value || null)}>
           <option value="">— Don't import this column —</option>
           {fields.map(f => <option key={f.key} value={f.key}>{f.key} ({f.tier})</option>)}
         </select>
       </td>
-      <td className="imp-col-conf">{row.status === 'Reused' ? 'Saved mapping' : row.confidence ? row.confidence + '%' : '—'}</td>
+      <td className="imp-col-conf" data-label="Confidence">{row.status === 'Reused' ? 'Saved mapping' : row.confidence ? row.confidence + '%' : '—'}</td>
     </tr>
   );
 }
@@ -145,7 +145,7 @@ function ImportFlow({ onClose }) {
                 </div>
               )}
 
-              <table className="imp-table">
+              <table className="imp-table tbl--cards">
                 <thead><tr><th>Detected column</th><th>Example</th><th>Maps to</th><th>Confidence</th></tr></thead>
                 <tbody>
                   {mapping.map((row, i) => (
