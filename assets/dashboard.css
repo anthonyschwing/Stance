@@ -64,7 +64,7 @@
 /* ---- Main column ---- */
 .main { display: flex; flex-direction: column; min-width: 0; }
 
-/* ---- Demo dataset context banner (always shown — IBM HR is the only dataset Stance reads today) ---- */
+/* ---- Data source context banner: IBM demo vs. imported client data ---- */
 .demo-banner {
   background: rgba(124,58,237,0.08);
   border-bottom: 1px solid rgba(124,58,237,0.15);
@@ -72,6 +72,8 @@
   font-size: 13px;
   color: #A78BFA;
   text-align: center;
+  display: flex; align-items: center; justify-content: center;
+  gap: 4px; flex-wrap: wrap;
 }
 
 /* ---- Topbar ---- */

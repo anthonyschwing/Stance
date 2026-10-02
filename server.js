@@ -558,15 +558,40 @@ async function forwardCsvToMake(csvData, filename) {
 
 // ─── API routes ──────────────────────────────────────────────────────────────
 
-async function getEmployees() {
+// `source` filters on the Airtable `Source` field ('IBM Demo' / 'Client Import').
+// Omitted entirely, behavior is unchanged from before the Source field existed
+// (whole Employee Analytics table, IBM CSV fallback if Airtable is empty/down).
+async function getEmployees(source) {
   if (API_KEY && BASE_ID) {
     try {
-      const data = await airtableFetch(TABLE_EMPLOYEE, { maxRecords: 1500 });
+      const opts = { maxRecords: 1500 };
+      if (source) opts.filterByFormula = `{Source}='${String(source).replace(/'/g, "\\'")}'`;
+      const data = await airtableFetch(TABLE_EMPLOYEE, opts);
       if (data.length) return data;
+      // Client Import with zero rows is a legitimate empty state (no import
+      // processed yet) — never fall back to the IBM CSV for that case.
+      if (source === 'Client Import') return data;
     } catch (err) {
-      console.warn('[getEmployees] Airtable failed:', err.message);
+      // Covers both a bad filter (e.g. the `Source` field doesn't exist yet
+      // on Employee Analytics — Airtable 422s instead of returning empty)
+      // and any other Airtable failure.
+      console.warn('[getEmployees] Airtable filtered fetch failed:', err.message);
+    }
+
+    if (source === 'IBM Demo') {
+      // Safety net: whether the filter failed outright (field missing) or
+      // returned zero rows (existing rows not tagged yet), don't let the
+      // demo view go blank — serve the unfiltered table instead.
+      try {
+        const unfiltered = await airtableFetch(TABLE_EMPLOYEE, { maxRecords: 1500 });
+        if (unfiltered.length) return unfiltered;
+      } catch (err) {
+        console.warn('[getEmployees] Airtable unfiltered fallback failed:', err.message);
+      }
     }
   }
+
+  if (source === 'Client Import') return [];
 
   const csvPath = path.join(__dirname, 'assets', 'ibm-hr.csv');
   if (fs.existsSync(csvPath)) {
@@ -586,8 +611,9 @@ async function getEmployees() {
 }
 
 app.get('/api/employees', async (req, res) => {
-  const data = await getEmployees();
-  if (data.length) return res.json(data);
+  const source = typeof req.query.source === 'string' ? req.query.source : undefined;
+  const data = await getEmployees(source);
+  if (data.length || source === 'Client Import') return res.json(data);
   res.status(503).json({
     error: 'No data source available. Configure Airtable in .env OR place ibm-hr.csv in assets/.'
   });

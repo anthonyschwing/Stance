@@ -101,6 +101,8 @@ function ImportFlow({ onClose }) {
     try {
       const payload = { ...fileMeta, client: client.trim(), mapping: mapping.map(({ sourceColumn, internalField }) => ({ sourceColumn, internalField })) };
       await postJSON('/api/import/mapping/confirm', payload);
+      try { localStorage.setItem('stance-has-client-data', '1'); } catch (_) {}
+      window.dispatchEvent(new CustomEvent('stance:import-done'));
       setStep('done');
     } catch (err) {
       setError(err.message);

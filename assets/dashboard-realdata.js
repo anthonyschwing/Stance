@@ -1,7 +1,12 @@
 /* HUMIND — real data layer
    Fetches /api/employees, transforms to HUMIND format, patches window.HUMIND,
-   then dispatches 'stance:data' so the dashboard re-renders. */
-(async function () {
+   then dispatches 'stance:data' so the dashboard re-renders.
+   Exposed as window.StanceData.load(source) so the dashboard's demo/client
+   data-source toggle can re-fetch with a different `?source=` filter without
+   a page reload. `source` is 'IBM Demo', 'Client Import', or undefined
+   (unfiltered — whole Employee Analytics table, same as before this existed). */
+window.StanceData = window.StanceData || {};
+window.StanceData.load = async function (source) {
 
   function mapRiskLevel(v) {
     if (!v) return 'Low';
@@ -63,10 +68,25 @@
   }
 
   try {
-    const res = await fetch('/api/employees');
+    const url = '/api/employees' + (source ? '?source=' + encodeURIComponent(source) : '');
+    const res = await fetch(url);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const raw = await res.json();
-    if (!Array.isArray(raw) || !raw.length) throw new Error('No employee data');
+    if (!Array.isArray(raw)) throw new Error('Unexpected response shape');
+
+    if (!raw.length) {
+      // Legitimate empty result (e.g. "Client Import" before any import has
+      // landed yet) — clear the data views instead of silently leaving
+      // whichever data was previously loaded on screen under a new label.
+      Object.assign(window.HUMIND, {
+        employees: [], highRisk: [], departments: [], _searchEmps: [],
+        _kpis: { total: 0, attritionRate: null, avgRisk: 0, retentionRate: null },
+        _source: source
+      });
+      window.dispatchEvent(new CustomEvent('stance:data', { detail: { source, empty: true } }));
+      console.log(`[Stance] No employees for source="${source || '(all)'}"`);
+      return;
+    }
 
     const sorted = raw
       .filter(e => e['Risk Score'] != null)
@@ -202,16 +222,24 @@
       departments,
       _searchEmps,
       insights: dataInsights,
-      _kpis: { total, attritionRate, avgRisk, retentionRate }
+      _kpis: { total, attritionRate, avgRisk, retentionRate },
+      _source: source
     });
 
     window.dispatchEvent(new CustomEvent('stance:data', {
-      detail: { total, attritionRate, avgRisk, retentionRate }
+      detail: { total, attritionRate, avgRisk, retentionRate, source }
     }));
 
-    console.log(`[Stance] IBM HR data loaded — ${total} employees, attrition ${attritionRate}%, avg risk ${avgRisk}`);
+    console.log(`[Stance] Data loaded (source=${source || '(all)'}) — ${total} employees, attrition ${attritionRate}%, avg risk ${avgRisk}`);
 
   } catch (err) {
     console.warn('[Stance] Could not load real data, using mock:', err.message);
+    window.dispatchEvent(new CustomEvent('stance:data', { detail: { source, error: true } }));
   }
-})();
+};
+
+// Initial load: honors a previously chosen source (dashboard toggle), defaults
+// to the IBM demo view so first-run behavior matches what shipped before.
+window.StanceData.load((function () {
+  try { return localStorage.getItem('stance-data-source') || 'IBM Demo'; } catch (_) { return 'IBM Demo'; }
+})());

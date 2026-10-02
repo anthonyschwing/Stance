@@ -403,6 +403,10 @@
 
     /* ---- dashboard context banner ---- */
     'demo.banner':     "Démo basée sur le dataset IBM HR Analytics (1 470 employés)",
+    'data.source.demo':      'Démo IBM',
+    'data.source.client':    'Mes données',
+    'data.banner.client':      'Affichage de vos données RH importées.',
+    'data.banner.clientEmpty': "Aucune donnée importée pour l'instant — le traitement peut prendre quelques minutes après l'envoi. Revenez à la démo, ou vérifiez à nouveau sous peu.",
 
     /* ---- stage (dashboard preview) ---- */
     'stage.health':       'Score de Santé de la Workforce',

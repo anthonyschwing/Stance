@@ -73,6 +73,26 @@ function LangSwitch() {
   );
 }
 
+/* ---------------- Data source toggle (IBM demo vs client import) ----------------
+   Only rendered once a client import has actually completed (stance-has-client-data
+   flag, set by ImportFlow on success) — otherwise there's nothing to switch to. */
+function DataSourceToggle({ source, hasClientData, onChange }) {
+  if (!hasClientData) return null;
+  return (
+    <span className="lang-switch" role="group" aria-label="Data source" style={{ marginLeft: 10 }}>
+      <button type="button" className={'lang-opt' + (source === 'IBM Demo' ? ' on' : '')}
+        aria-pressed={source === 'IBM Demo'} onClick={() => onChange('IBM Demo')}>
+        {window.T('data.source.demo', 'IBM Demo')}
+      </button>
+      <span className="lang-div" aria-hidden="true">|</span>
+      <button type="button" className={'lang-opt' + (source === 'Client Import' ? ' on' : '')}
+        aria-pressed={source === 'Client Import'} onClick={() => onChange('Client Import')}>
+        {window.T('data.source.client', 'My data')}
+      </button>
+    </span>
+  );
+}
+
 /* ---------------- Theme toggle ---------------- */
 function ThemeToggle() {
   const [theme, setTheme] = uState(() => document.body.dataset.theme || 'dark');
@@ -467,6 +487,35 @@ function App() {
     try { sessionStorage.setItem('dataLoaded', 'true'); } catch (_) {}
     setDataLoaded(true);
   }
+
+  const [dataSource, setDataSource] = uState(() => {
+    try { return localStorage.getItem('stance-data-source') || 'IBM Demo'; } catch (_) { return 'IBM Demo'; }
+  });
+  const [hasClientData, setHasClientData] = uState(() => {
+    try { return localStorage.getItem('stance-has-client-data') === '1'; } catch (_) { return false; }
+  });
+  const [dataEmpty, setDataEmpty] = uState(false);
+  function changeDataSource(next) {
+    if (next === dataSource) return;
+    setDataSource(next);
+    setDataEmpty(false);
+    try { localStorage.setItem('stance-data-source', next); } catch (_) {}
+    if (window.StanceData) window.StanceData.load(next);
+  }
+  uEffect(() => {
+    const h = (e) => setDataEmpty(!!(e.detail && e.detail.empty));
+    window.addEventListener('stance:data', h);
+    const onImportDone = () => {
+      try { localStorage.setItem('stance-has-client-data', '1'); } catch (_) {}
+      setHasClientData(true);
+    };
+    window.addEventListener('stance:import-done', onImportDone);
+    return () => {
+      window.removeEventListener('stance:data', h);
+      window.removeEventListener('stance:import-done', onImportDone);
+    };
+  }, []);
+
   const copilotAsk = uRef(null);
   const [, setLang] = uState(0);
   uEffect(() => {
@@ -541,7 +590,14 @@ function App() {
       {sideOpen && <button className="side-scrim" aria-label="Close menu" onClick={() => setSideOpen(false)}></button>}
 
       <div className="main">
-        <div className="demo-banner">{T('demo.banner', 'Demo based on the IBM HR Analytics dataset (1,470 employees)')}</div>
+        <div className="demo-banner">
+          {dataSource === 'Client Import'
+            ? (dataEmpty
+                ? T('data.banner.clientEmpty', 'No imported data yet — processing can take a few minutes after upload. Switch back to the demo, or check again shortly.')
+                : T('data.banner.client', 'Showing your imported HR data.'))
+            : T('demo.banner', 'Demo based on the IBM HR Analytics dataset (1,470 employees)')}
+          <DataSourceToggle source={dataSource} hasClientData={hasClientData} onChange={changeDataSource} />
+        </div>
         <header className="topbar">
           <button className="modal-x" style={{ display: 'none' }} id="burger" onClick={() => setSideOpen((o) => !o)}>☰</button>
           <div>
