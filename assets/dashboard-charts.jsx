@@ -48,12 +48,15 @@ function Sparkline({ values, color = 'var(--cyan-3)', w = 62, h = 24 }) {
   </svg>;
 }
 
-function Gauge({ value, max = 100, label = 'Risk Index', size = 132, colorFrom = 'var(--amber)', colorTo = 'var(--cyan-3)' }) {
-  const r = (size - 22) / 2, c = 2 * Math.PI * r;
-  const id = 'gg' + Math.round(value * 97);
+/* Semicircular gauge with tick repères — reads as an instrument, not a generic
+   "score ring". Same shape as the landing hero .hero-gauge, for cross-surface
+   consistency. Single-hue value arc over a desaturated red/amber/green zone band. */
+function Gauge({ value, max = 100, label = '', size = 160, zones = [0.4, 0.7] }) {
+  const W = size, H = Math.round(size * 0.62);
+  const cx = W / 2, cy = H - 6, r = W / 2 - 13;
   const animOn = document.documentElement.classList.contains('anim') &&
     !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const gkey = label + '|' + value;
+  const gkey = 'semi|' + label + '|' + value;
   window.__gaugeDone = window.__gaugeDone || {};
   const [disp, setDisp] = useState(animOn && !window.__gaugeDone[gkey] ? 0 : value);
   useEffect(() => {
@@ -69,19 +72,39 @@ function Gauge({ value, max = 100, label = 'Risk Index', size = 132, colorFrom =
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, []);
-  const pct = disp / max;
+  const pct = Math.max(0, Math.min(1, disp / max));
+  /* frac 0 → left (180°), frac 1 → right (0°); sweep never exceeds 180° → large-arc-flag 0 */
+  const pt = (frac, rad = r) => {
+    const a = Math.PI * (1 - frac);
+    return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)];
+  };
+  const arc = (from, to, rad = r) => {
+    const [ax, ay] = pt(from, rad), [bx, by] = pt(to, rad);
+    return `M ${ax.toFixed(2)} ${ay.toFixed(2)} A ${rad} ${rad} 0 0 1 ${bx.toFixed(2)} ${by.toFixed(2)}`;
+  };
+  const segs = [[0, zones[0], 'var(--red)'], [zones[0], zones[1], 'var(--amber)'], [zones[1], 1, 'var(--green)']];
+  const [mx, my] = pt(pct);
   return (
-    <div style={{ position: 'relative', width: size, height: size, margin: '0 auto' }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="11" />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${id})`} strokeWidth="11" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-        <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={colorFrom} /><stop offset="100%" stopColor={colorTo} /></linearGradient></defs>
+    <div style={{ position: 'relative', width: W, maxWidth: '100%', margin: '0 auto' }}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block' }}>
+        {/* track = red / amber / green zone band (the repères / seuils) */}
+        {segs.map(([a, b, col], i) => (
+          <path key={i} d={arc(a, b)} fill="none" stroke={col} strokeWidth="7" opacity=".34" strokeLinecap={i === 0 ? 'round' : i === 2 ? 'round' : 'butt'} />
+        ))}
+        {/* zone boundary ticks */}
+        {zones.map((z, i) => {
+          const [ix, iy] = pt(z, r - 6), [ox, oy] = pt(z, r + 6);
+          return <line key={i} x1={ix.toFixed(2)} y1={iy.toFixed(2)} x2={ox.toFixed(2)} y2={oy.toFixed(2)} stroke="var(--ink-900)" strokeWidth="2" />;
+        })}
+        {/* value marker */}
+        <circle cx={mx.toFixed(2)} cy={my.toFixed(2)} r="6.5" fill="var(--ink-850)" stroke="var(--cyan)" strokeWidth="3" />
       </svg>
-      <div style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center' }}>
-        <b className="metric-val" style={{ fontFamily: 'var(--f-display)', fontSize: size * 0.27, fontWeight: 700, lineHeight: 1 }}>{Math.round(disp)}</b>
-        <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '.2em', color: 'var(--text-3)', textTransform: 'uppercase' }}>{label}</span>
-      </div>
+      {size >= 120 && (
+        <div style={{ position: 'absolute', left: 0, right: 0, top: H * 0.47, textAlign: 'center', lineHeight: 1 }}>
+          <b className="metric-val" style={{ fontFamily: 'var(--f-display)', fontSize: size * 0.22, fontWeight: 700, lineHeight: 1, letterSpacing: '-.03em' }}>{Math.round(disp)}</b>
+          {label ? <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9.5, color: 'var(--text-4)', marginLeft: 3 }}>{label}</span> : null}
+        </div>
+      )}
     </div>
   );
 }

@@ -47,8 +47,17 @@
   --f-body:'Manrope',system-ui,sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,monospace;
 
-  /* radii */
-  --r-sm:8px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-2xl:36px;
+  /* radii — function-driven scale (3 values, not one)
+     control = buttons / inputs / toggles / segmented / icon tiles
+     card    = cards / panels / product-mockup frame / modal
+     pill    = true pills only: tags, badges, avatars, progress tracks */
+  --r-control:7px;
+  --r-card:12px;
+  --r-pill:999px;
+  --btn-radius:var(--r-control);
+  /* legacy aliases repointed onto the new scale */
+  --r-sm:var(--r-control); --r-md:var(--r-card); --r-lg:var(--r-card);
+  --r-xl:var(--r-card); --r-2xl:var(--r-card);
 
   /* shadow */
   --sh-card:0 1px 0 rgba(255,255,255,.04) inset, 0 24px 60px -28px rgba(0,0,0,.85);
@@ -123,7 +132,10 @@ a{color:inherit;text-decoration:none}
   font-family:var(--f-mono);font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;
   color:var(--text-3);
 }
-.grad{
+/* Signature sky→purple gradient — brand wordmark ONLY, never on running titles.
+   The .grad class is kept for the wordmark spans; section headings use flat colour. */
+.grad,
+.brand span:not(.mark){
   background:var(--brand-grad);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
@@ -151,21 +163,21 @@ a{color:inherit;text-decoration:none}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
   font-family:var(--f-body);font-weight:650;font-size:15px;
-  padding:13px 22px;border-radius:999px;border:1px solid transparent;
+  padding:13px 22px;border-radius:var(--btn-radius);border:1px solid transparent;
   cursor:pointer;transition:transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .25s,background .25s,border-color .25s;
   white-space:nowrap;
 }
 .btn:active{transform:translateY(1px)}
 .btn-primary{
   color:#fff;
-  background:linear-gradient(180deg,#8B5CF6,#6D28D9);
-  box-shadow:0 0 0 1px rgba(124,58,237,.55),0 14px 34px -12px rgba(124,58,237,.7),0 1px 0 rgba(255,255,255,.22) inset;
+  background:var(--cyan);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 1px 2px rgba(0,0,0,.3);
 }
-.btn-primary:hover{box-shadow:0 0 0 1px rgba(124,58,237,.75),0 18px 44px -10px rgba(124,58,237,.9);transform:translateY(-1px)}
+.btn-primary:hover{background:var(--cyan-2);transform:translateY(-1px)}
 .btn-ghost{
-  color:var(--text);background:var(--surface-2);border-color:var(--line-2);backdrop-filter:blur(8px);
+  color:var(--text);background:transparent;border-color:var(--line-2);
 }
-.btn-ghost:hover{background:var(--surface-3);border-color:rgba(124,58,237,.4);transform:translateY(-1px)}
+.btn-ghost:hover{background:var(--surface);border-color:var(--text-3);transform:translateY(-1px)}
 .btn-sm{padding:10px 16px;font-size:13.5px}
 .btn-lg{padding:16px 28px;font-size:16px}
 .btn .arrow{transition:transform .2s}
@@ -190,19 +202,19 @@ a{color:inherit;text-decoration:none}
 .nav-links a{font-size:14px;color:var(--text-2);padding:8px 13px;border-radius:9px;transition:color .2s,background .2s;white-space:nowrap}
 .nav-links a:hover{color:var(--text);background:var(--surface-2)}
 .nav-cta{margin-left:auto;display:flex;align-items:center;gap:10px}
-.nav-ghost{font-size:14px;color:var(--text-2);padding:9px 14px;border-radius:999px;transition:color .2s}
+.nav-ghost{font-size:14px;color:var(--text-2);padding:9px 14px;border-radius:var(--r-control);transition:color .2s}
 .nav-ghost:hover{color:var(--text)}
 
 /* ---- Language switch — landing + dashboard shared ---- */
 .lang-switch{
   display:flex; align-items:center; gap:2px;
   background:var(--surface); border:1px solid var(--line);
-  border-radius:999px; padding:3px;
+  border-radius:var(--r-control); padding:3px;
 }
 .lang-opt{
   font-family:var(--f-mono); font-size:10.5px; font-weight:600; letter-spacing:.1em;
   color:var(--text-3); background:none; border:none;
-  padding:5px 12px; border-radius:999px; cursor:pointer;
+  padding:5px 12px; border-radius:calc(var(--r-control) - 2px); cursor:pointer;
   transition:color .18s, background .18s, box-shadow .18s;
 }
 .lang-opt:hover:not(.on){ color:var(--text-2); background:var(--surface-2); }
@@ -275,14 +287,12 @@ body[data-hero="centered"] .hero-stage{margin-top:60px}
 
 /* ----------------------------- DASHBOARD GLASS ------------------------- */
 .stage-frame{
-  position:relative;border-radius:var(--r-xl);
-  background:linear-gradient(180deg,rgba(17,24,39,.88),rgba(11,15,25,.94));
+  position:relative;border-radius:var(--r-card);
+  background:linear-gradient(180deg,rgba(17,24,39,.92),rgba(11,15,25,.96));
   border:1px solid var(--line-2);
-  box-shadow:var(--sh-card),0 0 0 1px rgba(124,58,237,.06),0 60px 120px -50px rgba(0,0,0,.9);
+  box-shadow:var(--sh-card),0 40px 90px -50px rgba(0,0,0,.85);
   overflow:hidden;
 }
-.stage-frame::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(120% 80% at 80% -10%,rgba(124,58,237,.12),transparent 55%);}
 .stage-top{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
 .dots{display:flex;gap:6px}
@@ -315,8 +325,8 @@ body[data-hero="centered"] .hero-stage{margin-top:60px}
 .panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .panel-h .pl{font-family:var(--f-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-3)}
 .panel-title{font-family:var(--f-display);font-weight:600;font-size:18px;margin-top:2px}
-.seg{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
-.seg button{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--text-3);background:none;border:none;padding:5px 10px;border-radius:999px;cursor:pointer}
+.seg{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-control);padding:3px}
+.seg button{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--text-3);background:none;border:none;padding:5px 10px;border-radius:calc(var(--r-control) - 2px);cursor:pointer}
 .seg button.on{background:var(--surface-3);color:var(--text)}
 
 .stage-cols{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-top:12px}
@@ -343,26 +353,31 @@ body[data-hero="centered"] .hero-stage{margin-top:60px}
 .copilot input::placeholder{color:var(--text-3)}
 
 /* ----------------------------- BENEFIT CARDS --------------------------- */
-.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:54px}
-.bcard{position:relative;padding:26px;border-radius:var(--r-lg);border:1px solid var(--line);
+.cards-3{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:44px}
+.bcard{position:relative;padding:24px;border-radius:var(--r-card);border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
-  transition:transform .3s cubic-bezier(.2,.7,.3,1),border-color .3s,box-shadow .3s;overflow:hidden}
-.bcard:hover{transform:translateY(-5px);border-color:rgba(124,58,237,.35);box-shadow:var(--sh-glow)}
-.bcard::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;
-  background:radial-gradient(80% 60% at 50% 0%,rgba(124,58,237,.1),transparent 60%)}
-.bcard:hover::after{opacity:1}
-.bcard .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px;color:var(--cyan-3);
-  background:linear-gradient(180deg,rgba(124,58,237,.16),rgba(124,58,237,.04));border:1px solid rgba(124,58,237,.28)}
+  transition:border-color .25s cubic-bezier(.2,.7,.3,1);overflow:hidden}
+.bcard:hover{border-color:var(--line-2)}
+/* icon = plain outline mark, no coloured tile */
+.bcard .ic{width:auto;height:auto;display:block;margin-bottom:14px;color:var(--text-3)}
 .bcard h3{margin-bottom:9px}
 .bcard p{color:var(--text-3);font-size:14.5px}
+/* one card carries the section — wider, a step forward, with a real data vignette */
+.bcard--wide{grid-column:1 / -1;display:grid;grid-template-columns:1fr minmax(240px,.9fr);gap:28px;align-items:center;
+  background:var(--surface-2);border-color:var(--line-2)}
+.bcard--wide .bcard-copy{max-width:42ch}
+@media(max-width:760px){
+  .cards-3{grid-template-columns:1fr}
+  .bcard--wide{grid-template-columns:1fr;gap:20px}
+  .bcard--wide .feat-heat{margin:0 auto}
+}
 
 /* ----------------------------- HOW IT WORKS ---------------------------- */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:54px;position:relative}
 .stepc{position:relative;padding:24px 22px;border-radius:var(--r-lg);border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008))}
-.stepc .num{font-family:var(--f-mono);font-size:12px;color:var(--cyan);letter-spacing:.1em}
-.stepc .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin:14px 0 16px;color:#fff;
-  background:linear-gradient(180deg,var(--cyan-3),var(--cyan));box-shadow:0 12px 30px -14px var(--cyan)}
+.stepc .num{font-family:var(--f-mono);font-size:12px;color:var(--text-3);letter-spacing:.1em}
+.stepc .ic{width:auto;height:auto;display:block;margin:14px 0 16px;color:var(--text-3)}
 .stepc h3{font-size:18px;margin-bottom:7px}
 .stepc p{font-size:13.5px;color:var(--text-3)}
 .stepc .meta{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-4);margin-top:12px}
@@ -439,10 +454,8 @@ body[data-hero="centered"] .hero-stage{margin-top:60px}
   background:linear-gradient(180deg,var(--cyan-3),var(--cyan));color:#fff;padding:5px 13px;border-radius:999px;font-weight:700}
 
 /* ----------------------------- FINAL CTA ------------------------------- */
-.cta-final{position:relative;border-radius:var(--r-2xl);overflow:hidden;padding:clamp(48px,7vw,96px) var(--gut);text-align:center;
+.cta-final{position:relative;border-radius:var(--r-card);overflow:hidden;padding:clamp(48px,7vw,96px) var(--gut);text-align:center;
   background:linear-gradient(180deg,rgba(20,27,43,.92),rgba(11,15,25,.96));border:1px solid var(--line-2)}
-.cta-final::before{content:"";position:absolute;inset:0;
-  background:radial-gradient(70% 90% at 50% 0%,rgba(124,58,237,.22),transparent 60%);pointer-events:none}
 .cta-final h2{position:relative;max-width:18ch;margin:0 auto}
 .cta-final .lead{position:relative;margin:18px auto 0}
 .cta-final .hero-cta{position:relative;justify-content:center;margin-top:30px}

@@ -279,10 +279,10 @@
 .conf-val { font-family: var(--f-mono); font-size: 11px; color: var(--text-2); min-width: 34px; text-align: right; font-weight: 600; }
 
 /* ---- Seg control ---- */
-.seg { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-control); padding: 3px; }
 .seg button {
   font-family: var(--f-mono); font-size: 10px; color: var(--text-3);
-  background: none; border: none; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  background: none; border: none; padding: 4px 10px; border-radius: calc(var(--r-control) - 2px); cursor: pointer;
 }
 .seg button.on { background: var(--surface-3); color: var(--text-1); }
 
@@ -868,14 +868,14 @@
 .theme-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; padding: 0; flex-shrink: 0;
-  border: 1px solid rgba(167,139,250,.22);
-  background: rgba(255,255,255,.05); border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line-2);
+  background: transparent; border-radius: var(--r-control); cursor: pointer;
   color: var(--text-2);
-  transition: background .2s, border-color .2s, color .2s, transform .18s ease;
+  transition: background .2s, border-color .2s, color .2s;
 }
 .theme-toggle:hover {
-  background: rgba(167,139,250,.14); border-color: rgba(167,139,250,.42);
-  color: var(--text); transform: rotate(15deg) scale(1.08);
+  background: var(--surface); border-color: var(--text-3);
+  color: var(--text);
 }
 .theme-icon { display: block; }
 body[data-theme="dark"]  .theme-icon--moon { display: none; }

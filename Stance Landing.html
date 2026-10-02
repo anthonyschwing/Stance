@@ -33,9 +33,6 @@
 <div class="field"></div>
 <div class="grid-veil"></div>
 <div class="noise"></div>
-<div class="page-halo page-halo--1" aria-hidden="true"></div>
-<div class="page-halo page-halo--2" aria-hidden="true"></div>
-<div class="page-halo page-halo--3" aria-hidden="true"></div>
 
 <!-- ============================= NAV ============================= -->
 <nav class="nav" id="nav">
@@ -110,8 +107,7 @@
         <div class="kicker reveal">
           <span class="pill pill--ai"><span class="dot"></span><span data-i18n="hero.pill">Executive Workforce Intelligence</span></span>
         </div>
-        <h1 class="reveal d1" data-comment-anchor="a333b5d094-h1" data-i18n-html="hero.h1">The AI Copilot for
-<span class="grad">Strategic HR Decisions.</span></h1>
+        <h1 class="reveal d1" data-comment-anchor="a333b5d094-h1" data-i18n-html="hero.h1">The AI Copilot for Strategic HR Decisions.</h1>
         <p class="lead reveal d2" data-i18n="hero.lead">Stance reads every workforce signal and returns the forecasts your leadership needs to act. Not a dashboard. A decision engine.</p>
         <div class="hero-cta reveal d3">
           <a class="btn btn-primary btn-lg" href="/dashboard" id="tryDemoBtn" data-i18n="hero.cta1">Try the demo</a>
@@ -129,10 +125,22 @@
           </div>
           <div class="stage-body">
             <div class="exec-scores">
-              <div class="kpi exec-score">
+              <div class="kpi exec-score exec-score--gauge">
                 <div class="klabel" data-i18n="stage.health">Workforce Health Score</div>
-                <div class="exec-big"><b data-count="78">78</b><span class="unit">/100</span><em class="exec-tag good" data-i18n="stage.healthy">Healthy</em></div>
-                <div class="exec-bar"><i style="width:78%"></i></div>
+                <div class="hero-gauge">
+                  <svg viewBox="0 0 132 74" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+                    <!-- track: red / amber / green zone band (the repères / seuils) -->
+                    <path d="M12 64 A54 54 0 0 1 49.31 12.65" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" opacity=".34"/>
+                    <path d="M49.31 12.65 A54 54 0 0 1 97.75 20.31" fill="none" stroke="var(--amber)" stroke-width="7" opacity=".34"/>
+                    <path d="M97.75 20.31 A54 54 0 0 1 120 64" fill="none" stroke="var(--green)" stroke-width="7" stroke-linecap="round" opacity=".34"/>
+                    <!-- zone boundary ticks -->
+                    <line x1="51.17" y1="18.35" x2="47.46" y2="6.94" stroke="var(--ink-950)" stroke-width="2"/>
+                    <line x1="94.22" y1="25.17" x2="101.27" y2="15.46" stroke="var(--ink-950)" stroke-width="2"/>
+                    <!-- value marker -->
+                    <circle cx="107.6" cy="29.58" r="6" fill="var(--ink-850)" stroke="var(--cyan)" stroke-width="3"/>
+                  </svg>
+                  <div class="hg-read"><b data-count="78">78</b><span>/ 100</span></div>
+                </div>
                 <div class="kdelta up" data-i18n="stage.health.delta">▲ 3 pts vs last quarter</div>
               </div>
               <div class="kpi exec-score">
@@ -209,7 +217,7 @@
   <div class="wrap">
     <div class="shead center reveal">
       <span class="eyebrow" data-i18n="ask.eyebrow">Ask Stance</span>
-      <h2 data-i18n-html="ask.h2">Ask a question. <span class="grad">Get a decision.</span></h2>
+      <h2 data-i18n-html="ask.h2">Ask a question. Get a decision.</h2>
       <p class="lead" style="margin-left:auto;margin-right:auto" data-i18n="ask.lead">Stance reads every workforce signal and answers in plain language — with the reasoning, the confidence and the recommended action behind every call.</p>
     </div>
 
@@ -261,7 +269,7 @@
   <div class="wrap">
     <div class="shead center reveal">
       <span class="eyebrow" data-i18n="how.eyebrow">How it works</span>
-      <h2 data-i18n-html="how.h2">From scattered data to <span class="grad">strategic decisions.</span></h2>
+      <h2 data-i18n-html="how.h2">From scattered data to strategic decisions.</h2>
       <p class="lead" style="margin-left:auto;margin-right:auto" data-i18n="how.lead">Three steps from raw workforce data to executive recommendations — no data team, no quarter-long projects.</p>
     </div>
     <div class="steps steps-3 reveal">
@@ -297,7 +305,7 @@
   <div class="wrap">
     <div class="shead center reveal">
       <span class="eyebrow" data-i18n="uc.eyebrow">Use cases</span>
-      <h2 data-i18n-html="uc.h2">Built for the decisions <span class="grad">that move the business.</span></h2>
+      <h2 data-i18n-html="uc.h2">Built for the decisions that move the business.</h2>
       <p class="lead" style="margin-left:auto;margin-right:auto" data-i18n="uc.lead">From talent risk to succession, Stance turns workforce data into the strategic outcomes leadership is measured on.</p>
     </div>
     <div class="uc-grid reveal">
@@ -340,22 +348,36 @@
   <div class="wrap">
     <div class="shead center reveal">
       <span class="eyebrow" data-i18n="feat.eyebrow">The capabilities</span>
-      <h2 data-i18n-html="feat.h2">Workforce intelligence, <span class="grad" style="font-family: Sora">end to end.</span></h2>
+      <h2 data-i18n-html="feat.h2">Workforce intelligence, end to end.</h2>
       <p class="lead" style="margin-left:auto;margin-right:auto" data-i18n="feat.lead">Stance sits on top of your HRIS, surveys and spreadsheets — turning the signals that move retention, performance and cost into decisions leadership can act on.</p>
     </div>
     <div class="cards-3">
-      <div class="bcard reveal d1">
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3 data-i18n="feat1.t">Detect workforce risk</h3>
-        <p data-i18n="feat1.p">Surface attrition, burnout and engagement risk before they hit your P&amp;L — with explainable AI scoring on every flag.</p>
+      <div class="bcard bcard--wide reveal d1">
+        <div class="bcard-copy">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3 data-i18n="feat1.t">Detect workforce risk</h3>
+          <p data-i18n="feat1.p">Surface attrition, burnout and engagement risk before they hit your P&amp;L — with explainable AI scoring on every flag.</p>
+        </div>
+        <div class="feat-heat" aria-hidden="true">
+          <span class="fh-cap" data-i18n="feat1.heat">Attrition risk · region × unit</span>
+          <div class="fh-grid">
+            <span class="fh-h"></span><span class="fh-h">Sales</span><span class="fh-h">Eng</span><span class="fh-h">Ops</span><span class="fh-h">CS</span>
+            <span class="fh-r">EMEA</span>
+            <i style="background:rgba(255,122,138,.77)">82</i><i style="background:rgba(246,196,90,.54)">60</i><i style="background:rgba(124,58,237,.28)">35</i><i style="background:rgba(246,196,90,.47)">46</i>
+            <span class="fh-r">AMER</span>
+            <i style="background:rgba(246,196,90,.52)">55</i><i style="background:rgba(255,122,138,.71)">71</i><i style="background:rgba(124,58,237,.31)">42</i><i style="background:rgba(124,58,237,.27)">33</i>
+            <span class="fh-r">APAC</span>
+            <i style="background:rgba(124,58,237,.29)">38</i><i style="background:rgba(246,196,90,.48)">48</i><i style="background:rgba(246,196,90,.54)">60</i><i style="background:rgba(124,58,237,.24)">26</i>
+          </div>
+        </div>
       </div>
       <div class="bcard reveal d2">
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg></div>
         <h3 data-i18n="feat2.t">Generate executive insight</h3>
         <p data-i18n="feat2.p">Ask any workforce question in plain language. Stance reads your data and returns board-ready answers — with reasoning and sources.</p>
       </div>
       <div class="bcard reveal d3">
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor" stroke="none" opacity=".9"/></svg></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
         <h3 data-i18n="feat3.t">Act on the forecast</h3>
         <p data-i18n="feat3.p">Trigger interventions, alerts and board-ready briefings from the signals that matter — on a schedule or in real time.</p>
       </div>
@@ -369,7 +391,7 @@
   <div class="wrap">
     <div class="cta-final reveal">
       <span class="eyebrow" data-i18n="cta.eyebrow">Executive Workforce Intelligence</span>
-      <h2 style="margin-top:16px" data-i18n-html="cta.h2">Lead workforce strategy with <span class="grad">decision support.</span></h2>
+      <h2 style="margin-top:16px" data-i18n-html="cta.h2">Lead workforce strategy with decision support.</h2>
       <p class="lead" data-i18n="cta.lead">Join the leadership teams using Stance to forecast workforce risk, act on AI recommendations, and decide with confidence — quarters ahead.</p>
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg" href="/dashboard" data-i18n="cta.see">See Stance in Action</a>
@@ -606,9 +628,10 @@
 })();
 </script>
 
-<!-- ===== HERO TITLE — cinematic character reveal ===== -->
+<!-- ===== HERO TITLE — per-character reveal removed (plain .reveal fade only) ===== -->
 <script>
 (function () {
+  return;
   /* ---- CSS injection ---- */
   var CSS = [
     '.hero-title-char{',
@@ -648,6 +671,10 @@
     s.textContent = CSS;
     document.head.appendChild(s);
   }
+
+  /* Per-character "cinematic reveal" removed — the h1 now uses the plain
+     opacity .reveal fade from humind.css (no blur/scale, no per-word cascade). */
+  return;
 
   var storedHTML = null;
 

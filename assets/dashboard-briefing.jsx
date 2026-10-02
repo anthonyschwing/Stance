@@ -198,14 +198,17 @@ function OverviewView({ openInsight, openSummary, onNav }) {
   const recs     = H.recommendationsL().slice(0, 3);
 
   const kd = H._kpis || {};
+  /* Attrition / Retention 12M are only shown when the loaded dataset actually
+     carries an attrition signal. Otherwise the cards are omitted (the bento
+     reflows) rather than rendering a misleading "No data" chip. */
   const kpis = [
     { label: T('kpi.headcount', 'Headcount'),     value: kd.total ? kd.total.toLocaleString() : '—', delta: kd.total ? `${kd.total} employees` : '', deltaType: 'up' },
-    { label: T('kpi.attrition', 'Attrition 12M'), value: kd.attritionRate || '—', unit: kd.attritionRate ? '%' : '', delta: kd.attritionRate ? 'Actual' : 'No data', deltaType: 'good', accent: 'var(--amber)' },
+    kd.attritionRate && { label: T('kpi.attrition', 'Attrition 12M'), value: kd.attritionRate, unit: '%', delta: 'Actual', deltaType: 'good', accent: 'var(--amber)' },
     { label: T('kpi.risk',      'Risk Index'),     value: kd.avgRisk || '—', unit: '/100', delta: 'Avg risk score', deltaType: 'good' },
-    { label: T('kpi.retention', 'Retention 12M'), value: kd.retentionRate || '—', unit: kd.retentionRate ? '%' : '', delta: kd.retentionRate ? 'Actual' : 'No data', deltaType: 'good', accent: 'var(--green)' },
+    kd.retentionRate && { label: T('kpi.retention', 'Retention 12M'), value: kd.retentionRate, unit: '%', delta: 'Actual', deltaType: 'good', accent: 'var(--green)' },
     { label: T('kpi.engagement','Engagement'),    value: '74',     unit: '/100', delta: '▲ 3 pts',     deltaType: 'up' },
     { label: T('kpi.enps',      'eNPS'),          value: '+34',                  delta: '▲ 6 vs Q3',   deltaType: 'good', accent: 'var(--green)' }
-  ];
+  ].filter(Boolean);
 
   const wcItems = [
     { key: 'bf.wc.attrition',  fb: 'Attrition risk',    v: '18.6%', delta: '▼ 1.4', t: 'good' },
@@ -235,7 +238,7 @@ function OverviewView({ openInsight, openSummary, onNav }) {
           <div className="bc-health-inner">
             <span className="brief-eyebrow">{T('bf.metaline', 'Executive briefing')} · {kd.total ? `${kd.total.toLocaleString()} employees` : 'loading…'}</span>
             <div className="brief-gauge-label">{T('bf.gauge', 'Workforce Health Score')}</div>
-            <Gauge value={78} max={100} label="" size={132} colorFrom="var(--cyan)" colorTo="var(--green)" />
+            <Gauge value={78} max={100} label="/ 100" size={150} />
             <div className="brief-status">
               <span style={{ width:8, height:8, borderRadius:'50%', background:'var(--green)', boxShadow:'0 0 8px var(--green)', display:'inline-block', marginRight:7 }}></span>
               {T('bf.healthStatus', 'Healthy · improving')}
@@ -305,7 +308,7 @@ function OverviewView({ openInsight, openSummary, onNav }) {
         {/* Retention projection */}
         <BentoCard className="bc-retproj" sub={T('bf.retSub', 'Forecast · 12 months')} title={T('bf.retTitle', 'Retention projection')}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 10 }}>
-            <Gauge value={91} max={100} label="" size={86} colorFrom="var(--cyan)" colorTo="var(--green)" />
+            <Gauge value={91} max={100} size={104} />
             <div>
               <div className="metric-val" style={{ fontFamily: 'var(--f-display)', fontSize: 26, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1 }}>91.4%</div>
               <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9.5, color: 'var(--text-4)', marginTop: 4, letterSpacing: '.12em' }}>12M FORECAST</div>

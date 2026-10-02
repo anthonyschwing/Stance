@@ -389,7 +389,7 @@
 
     /* ---- hero ---- */
     'hero.pill':  'Intelligence RH Executive',
-    'hero.h1':    'Le Copilote IA<br><span class="grad">pour les Décisions<br>RH Stratégiques.</span>',
+    'hero.h1':    'Le Copilote IA pour les Décisions RH Stratégiques.',
     'hero.lead':  "Stance analyse chaque signal RH et fournit les prévisions dont votre direction a besoin pour agir. Pas un tableau de bord. Un moteur de décision.",
     'hero.cta1':  'Essayer la démo',
     'hero.cta2':  'Voir Stance en action',
@@ -426,13 +426,13 @@
 
     /* ---- ask stance section ---- */
     'ask.eyebrow': 'Interrogez Stance',
-    'ask.h2':      'Posez la question. <span class="grad">Obtenez la décision.</span>',
+    'ask.h2':      'Posez la question. Obtenez la décision.',
     'ask.lead':    "Stance analyse chaque signal RH et répond en langage naturel — avec le raisonnement, la confiance et l'action recommandée derrière chaque réponse.",
     'ask.query':   'Question exécutive',
 
     /* ---- how it works ---- */
     'how.eyebrow':  'Comment ça marche',
-    'how.h2':       'De données éparses aux <span class="grad">décisions stratégiques.</span>',
+    'how.h2':       'De données éparses aux décisions stratégiques.',
     'how.lead':     'Trois étapes de la donnée brute aux recommandations exécutives — sans équipe data, sans projets trimestriels.',
     'how.s1.t':     'Connectez',
     'how.s1.p':     'Synchronisez votre SIRH, enquêtes, paie et tableurs en quelques minutes. Stance cartographie et unifie vos données RH automatiquement.',
@@ -446,7 +446,7 @@
 
     /* ---- use cases ---- */
     'uc.eyebrow': "Cas d'usage",
-    'uc.h2':      'Conçu pour les décisions <span class="grad">qui font avancer l\'entreprise.</span>',
+    'uc.h2':      'Conçu pour les décisions qui font avancer l\'entreprise.',
     'uc.lead':    "Du risque talent à la succession, Stance transforme les données RH en résultats stratégiques sur lesquels le leadership est évalué.",
     'uc1.t':  "Réduire l'Attrition",
     'uc1.p':  "Identifiez les départs regrettés avant qu'ils n'arrivent et agissez sur les leviers de rémunération, charge et management.",
@@ -472,10 +472,11 @@
 
     /* ---- features ---- */
     'feat.eyebrow': 'Les capacités',
-    'feat.h2':      'Intelligence RH, <span class="grad" style="font-family:Sora">de bout en bout.</span>',
+    'feat.h2':      'Intelligence RH, de bout en bout.',
     'feat.lead':    "Stance s'intègre au-dessus de votre SIRH, enquêtes et tableurs — transformant les signaux qui influencent la rétention, la performance et les coûts en décisions actionnables.",
     'feat1.t':  'Détecter le risque RH',
     'feat1.p':  "Identifiez les risques d'attrition, d'épuisement et d'engagement avant qu'ils n'impactent votre P&L — avec un scoring IA explicable sur chaque signal.",
+    'feat1.heat': "Risque d'attrition · région × unité",
     'feat2.t':  'Générer des insights exécutifs',
     'feat2.p':  "Posez n'importe quelle question RH en langage naturel. Stance lit vos données et retourne des réponses prêtes pour le conseil — avec raisonnement et sources.",
     'feat3.t':  'Agir sur les prévisions',
@@ -483,7 +484,7 @@
 
     /* ---- final CTA ---- */
     'cta.eyebrow': 'Intelligence RH Executive',
-    'cta.h2':      'Pilotez la stratégie RH avec <span class="grad">une aide à la décision.</span>',
+    'cta.h2':      'Pilotez la stratégie RH avec une aide à la décision.',
     'cta.lead':    "Rejoignez les équipes de direction qui utilisent Stance pour anticiper les risques RH, agir sur les recommandations IA et décider avec confiance — des trimestres à l'avance.",
     'cta.see':     'Voir Stance en action',
     'cta.demo':    'Demander une démo',

@@ -65,7 +65,7 @@ body{background:#F5F7FA;color:var(--text)}
   background:var(--brand-grad);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.eyebrow{color:var(--cyan-deep)}
+.eyebrow{color:var(--text-3)}
 .lead{color:var(--text-2)}
 
 /* ---- pills ---- */
@@ -148,10 +148,9 @@ body{background:#F5F7FA;color:var(--text)}
 
 /* ---- final CTA ---- */
 .cta-final{background:linear-gradient(180deg,#0E1830,#0B1220);border-color:rgba(13,24,43,.4)}
-.cta-final::before{background:radial-gradient(70% 90% at 50% 0%,rgba(124,58,237,.22),transparent 62%)}
 .cta-final h2{color:#fff}
 .cta-final .lead{color:#AEB9CE}
-.cta-final .eyebrow{color:#A78BFA}
+.cta-final .eyebrow{color:rgba(255,255,255,.5)}
 .cta-final .btn-ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.22);box-shadow:none}
 .cta-final .btn-ghost:hover{background:rgba(255,255,255,.14)}
 
