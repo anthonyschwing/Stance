@@ -167,7 +167,7 @@ function App() {
         </div>
       </header>
 
-      <div className="ck-body">
+      <div className="ck-body" role="main">
         <SynthesisBanner briefing={briefing} loading={briefingLoading} />
         <KPIRow summary={summary} financial={financial} />
 

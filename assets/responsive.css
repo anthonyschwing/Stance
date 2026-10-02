@@ -364,3 +364,8 @@ body[data-theme="light"] { --text-4: #626E83; --text-3: #5F6B7E; }
   .cop-fab { padding: 6px; font-size: 0; gap: 0; }
   .cop-fab .ci { width: 44px; height: 44px; border-radius: 50%; }
 }
+
+/* ---- Light theme: semantic colours darkened to reach AA (≥ 4.5:1) on white
+        and on their own tinted chips (were 2.8–3.9:1) ---- */
+body[data-theme="light"] { --green: #0E7E5C; --amber: #936514; --red: #B54759; }
+body[data-theme="light"] .demo-banner { color: var(--cyan); }

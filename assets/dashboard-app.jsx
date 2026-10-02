@@ -617,7 +617,7 @@ function App() {
           </div>
         </header>
 
-        <div className="content">{views[view]}</div>
+        <div className="content" role="main">{views[view]}</div>
       </div>
 
       {/* Phone-only bottom tab bar (hidden from 768px via responsive.css): the four
