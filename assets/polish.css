@@ -420,7 +420,7 @@ body[data-hero="split"] .hero-copy{ max-width:600px; padding-top:6px; }
 /* ---- Canvas: flat dark, one faint top wash — same register as the product dashboard ---- */
 body:not([data-theme="light"]) {
   background: var(--ink-950);
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;
 }
 body[data-theme="light"] {
   background: #ffffff !important;

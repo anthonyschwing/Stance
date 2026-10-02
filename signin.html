@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Sign in — Stance</title>
   <link rel="icon" type="image/svg+xml" href="assets/stance-symbol.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -10,11 +10,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/humind.css" />
   <link rel="stylesheet" href="assets/theme-light.css" id="themeLight" media="not all" />
+  <link rel="stylesheet" href="assets/responsive.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      height: 100%; min-height: 100vh;
+      height: 100%; min-height: 100vh; min-height: 100dvh;
       background: var(--ink-950);
       color: var(--text);
       font-family: var(--f-body);
@@ -33,7 +34,7 @@
     /* ── layout ── */
     .auth-layout {
       position: relative; z-index: 1;
-      min-height: 100vh;
+      min-height: 100vh; min-height: 100dvh;
       display: grid;
       grid-template-columns: 1fr 1fr;
     }

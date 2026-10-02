@@ -2,7 +2,7 @@
    Isolated from dashboard.css on purpose: Cockpit is a different navigation
    space for a different audience, not another tab of the RH dashboard. */
 
-.ck-app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+.ck-app { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 
 .ck-topbar {
   display: flex; align-items: center; justify-content: space-between;

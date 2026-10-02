@@ -1,0 +1,81 @@
+/* ============================================================
+   Stance · Responsive layer — loaded LAST on every page.
+   Mobile first: base rules target phones, then min-width queries.
+   Breakpoints (CSS custom properties can't be used inside @media,
+   so these are the reference values — keep queries in sync):
+     --bp-sm  480px   large phone
+     --bp-md  768px   tablet portrait
+     --bp-lg 1024px   tablet landscape / small desktop — current desktop layout from here
+     --bp-xl 1280px   desktop
+   Rules here must leave ≥1024px rendering unchanged unless noted.
+   ============================================================ */
+
+:root {
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+
+  /* spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  /* page gutter: 16px on phones, grows to the existing 24px */
+  --gut-fluid: clamp(16px, 4vw, 24px);
+
+  /* touch */
+  --tap: 44px;
+
+  /* safe areas (viewport-fit=cover) */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  /* fluid key numbers — max = the current desktop size */
+  --fs-num-xl: clamp(30px, 8vw, 40px);   /* cockpit KPI */
+  --fs-num-lg: clamp(20px, 5.5vw, 26px); /* factor weight, big metrics */
+  --fs-num-md: clamp(19px, 4.8vw, 22px); /* dashboard KPI */
+}
+
+/* ---- minimal reset ---- */
+*, *::before, *::after { box-sizing: border-box; }
+img, svg, video, canvas { max-width: 100%; }
+/* radar draws its glow outside the box (overflow:visible) — capping it clips the filter */
+.radar-wrap svg { max-width: none; }
+img, video { height: auto; }
+
+/* ---- fluid key numbers (identical to current sizes from ~500px up) ---- */
+.dkpi .kval    { font-size: var(--fs-num-md); }
+.ck-kpi-val    { font-size: var(--fs-num-xl); }
+.ck-kpi.money .ck-kpi-val { font-size: clamp(26px, 7vw, 32px); }
+.fc-w          { font-size: var(--fs-num-lg); }
+.wc-val        { font-size: clamp(18px, 4.5vw, 20px); }
+.topbar h1     { font-size: clamp(15px, 4.2vw, 17px); }
+
+/* ---- safe areas: fixed bottom UI clears the home indicator,
+        side gutters clear the notch in landscape ---- */
+.cop-fab   { right: calc(16px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); }
+.cop-panel { right: calc(16px + var(--safe-r)); bottom: calc(16px + var(--safe-b)); }
+.toast     { bottom: calc(72px + var(--safe-b)); }
+.nav-in, .topbar, .ck-topbar, .content, .ck-body {
+  padding-left: max(var(--gut-pad, 0px), var(--safe-l));
+  padding-right: max(var(--gut-pad, 0px), var(--safe-r));
+}
+.nav-in    { --gut-pad: var(--gut); }
+.topbar    { --gut-pad: 14px; }
+.content   { --gut-pad: 14px; }
+.ck-topbar { --gut-pad: var(--gut-fluid); }
+.ck-body   { --gut-pad: var(--gut-fluid); }
+@media (min-width: 641px) {
+  .topbar  { --gut-pad: 24px; }
+  .content { --gut-pad: 24px; }
+}
+@media (min-width: 1024px) {
+  .ck-topbar, .ck-body { --gut-pad: 40px; }
+}

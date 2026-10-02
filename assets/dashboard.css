@@ -15,13 +15,13 @@
 .app {
   display: grid;
   grid-template-columns: 228px 1fr;
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;
   background: var(--ink-900);
 }
 
 /* ---- Sidebar ---- */
 .side {
-  position: sticky; top: 0; height: 100vh;
+  position: sticky; top: 0; height: 100vh; height: 100dvh;
   background: rgba(9,12,22,.96);
   border-right: 1px solid var(--line);
   display: flex; flex-direction: column;
@@ -640,7 +640,7 @@
 .modal {
   background: linear-gradient(180deg, rgba(17,24,39,.98), rgba(11,15,25,.99));
   border: 1px solid var(--line-2); border-radius: var(--r-xl);
-  width: min(540px, 94vw); max-height: 88vh; overflow-y: auto;
+  width: min(540px, 94vw); max-height: 88vh; max-height: 88dvh; overflow-y: auto;
   box-shadow: 0 40px 100px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07);
 }
 .modal-top {
@@ -680,7 +680,7 @@
 
 /* ---- Import gate (single entry point — replaces the old drop zone) ---- */
 .gate-screen {
-  min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
 }
 .import-gate {
   background: linear-gradient(180deg, rgba(17,24,39,.98), rgba(11,15,25,.99));
@@ -710,7 +710,7 @@
   background: linear-gradient(180deg, rgba(13,18,30,.96), rgba(9,12,20,.98));
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 40px 100px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
-  display: flex; flex-direction: column; max-height: 72vh;
+  display: flex; flex-direction: column; max-height: 72vh; max-height: 72dvh;
 }
 .cop-head {
   display: flex; align-items: center; gap: 12px; padding: 14px 16px;
