@@ -201,10 +201,10 @@ function SummaryModal({ s, onClose }) {
 
   return (
     <div className="scrim" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ width: 'min(620px,94vw)' }}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={s.title} onClick={(e) => e.stopPropagation()} style={{ width: 'min(620px,94vw)' }}>
         <div className="modal-top">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span className="mark" style={{ width: 24, height: 24, borderRadius: 7, display: 'inline-block' }}></span><h3>{s.title}</h3></div>
-          <button className="modal-x" onClick={onClose}>✕</button>
+          <button className="modal-x" aria-label={window.T('d.close', 'Close')} onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <span className="chip cyan">{window.T('d.sum.ai', 'AI-generated')} · {s.date}</span>
@@ -328,13 +328,13 @@ function CopilotBar({ askRef }) {
   }
 
   return (
-    <div className="cop-panel">
+    <div className="cop-panel" role="dialog" aria-label="Stance Copilot">
       <div className="cop-head">
         <span className="ci"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span>
         <div style={{ flex: 1 }}><b>Stance Copilot</b><br/><span>{T('d.cop.sub', 'Reading 12,480 employee records')}</span></div>
-        <button className="modal-x" onClick={() => setOpen(false)}>✕</button>
+        <button className="modal-x" aria-label={T('d.close', 'Close')} onClick={() => setOpen(false)}>✕</button>
       </div>
-      <div className="cop-msgs" ref={msgsRef}>
+      <div className="cop-msgs" ref={msgsRef} aria-live="polite">
         {msgs.map((m, i) => (
           <div className={'msg ' + m.role} key={i}>
             {m.role === 'a' && <div className="mh">Stance</div>}
@@ -355,6 +355,7 @@ function CopilotBar({ askRef }) {
         <textarea
           ref={inputRef}
           rows={1}
+          aria-label={T('d.cop.ph', 'Ask about attrition, engagement, retention…')}
           value={val}
           onChange={e => setVal(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
@@ -648,6 +649,22 @@ function App() {
     </div>);
 
 }
+
+/* Mobile keyboard: iOS keeps the layout viewport (and 100dvh) when the keyboard
+   opens, so a fixed panel's composer ends up hidden behind it. Expose the visible
+   viewport as CSS vars; responsive.css sizes the phone Ask Stance sheet with them. */
+(function trackVisualViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  const sync = () => {
+    root.style.setProperty('--vv-h', vv.height + 'px');
+    root.style.setProperty('--vv-top', vv.offsetTop + 'px');
+  };
+  vv.addEventListener('resize', sync);
+  vv.addEventListener('scroll', sync);
+  sync();
+})();
 
 (function mount() {
   const el = document.getElementById('root');

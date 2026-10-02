@@ -112,10 +112,10 @@ function ImportFlow({ onClose }) {
 
   return (
     <div className="scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal modal--wide">
+      <div className="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="imp-title">
         <div className="modal-top">
-          <h3>Import your own HR data</h3>
-          <button className="modal-x" onClick={onClose}>✕</button>
+          <h3 id="imp-title">Import your own HR data</h3>
+          <button className="modal-x" aria-label="Close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           {error && <div className="imp-error">{error}</div>}

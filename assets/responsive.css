@@ -119,12 +119,16 @@ img, video { height: auto; }
   .side.open { height: 100dvh; padding-bottom: var(--safe-b); }
   .side-scrim { background: rgba(6,9,16,.6) !important; }
 
-  /* topbar: title + lang + theme on row 1, search + density on row 2 */
+  /* topbar: title + theme / search / lang + density. Not sticky on phones —
+     the bottom bar carries navigation, so the screen goes to content. */
   .topbar {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "title lang theme" "search search dens";
-    gap: 8px; min-height: 0; padding-top: 8px; padding-bottom: 8px;
+    position: relative;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title theme" "search search" "lang dens";
+    gap: 8px; min-height: 0; padding-top: 8px; padding-bottom: 10px;
   }
+  .topbar .density-toggle { justify-self: end; }
+  .topbar .lang-switch { justify-self: start; }
   .topbar > div:not([class]) { grid-area: title; min-width: 0; }
   .topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .crumb { white-space: nowrap; overflow: hidden; }
@@ -271,4 +275,92 @@ img, video { height: auto; }
   .ck-kpi.warn   { order: 2; }
   .ck-kpi.money  { order: 3; }
   .ck-kpi:not(.danger):not(.warn):not(.money) { order: 4; }
+}
+
+/* ============================================================
+   Step 5 — interactions & accessibility
+   ============================================================ */
+
+/* ---- Contrast (WCAG AA ≥ 4.5:1). --text-4 was ~3:1 in both themes; lifted to
+        the nearest compliant tone. Light --text-3 nudged (4.35 → 5:1 on #F5F7FA). ---- */
+body:not([data-theme="light"]) { --text-4: #7F8AA0; }
+body[data-theme="light"] { --text-4: #626E83; --text-3: #5F6B7E; }
+
+/* ---- Visible keyboard focus everywhere (mouse clicks don't trigger it) ---- */
+:focus-visible { outline: 2px solid var(--cyan-3); outline-offset: 2px; }
+.cop-input textarea:focus-visible, .tb-search input:focus-visible { outline: none; }
+.tb-search:focus-within { box-shadow: 0 0 0 2px var(--cyan-3); }
+
+/* ---- Reduced motion: no animation or smooth scrolling ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Touch: 44×44 targets, 16px fields (no iOS zoom), no hover-only content.
+        Applies to touch-first devices at any width and to every screen < 1024px. ---- */
+@media (pointer: coarse), (max-width: 1023px) {
+  .lang-opt, .density-toggle button, .seg button, .time-filter,
+  .theme-toggle, .modal-x, .nav-burger, .np-close, .ck-exit, .cop-msgs-clear,
+  .auth-forgot {
+    min-height: var(--tap); min-width: var(--tap);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lang-switch, .density-toggle, .seg { gap: 4px; }
+  .cop-sugg { gap: 8px; }
+  .cop-sugg button { min-height: var(--tap); padding: 8px 14px; font-size: 13px; }
+  .cop-input .btn { min-height: var(--tap); height: auto; min-width: 64px; }
+  .scout-chip, .sr-item, .feed, .snav { min-height: var(--tap); }
+  .np-link { min-height: var(--tap); display: flex; align-items: center; }
+  .hero-textlink { min-height: var(--tap); }
+  .brand { min-height: var(--tap); display: inline-flex; align-items: center; }
+  .btn-sm, .ask-chip { min-height: var(--tap); }
+  .foot-slim nav a, .auth-new a { display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: 4px; }
+  input.auth-input { font-size: 16px; }
+
+  input, select, textarea,
+  .tb-search input, .cop-input textarea, .auth-input, .imp-input, .imp-table select, .copilot input { font-size: 16px; }
+
+  /* hover-only affordances → always visible / no-op on touch */
+  .k { display: none; }                         /* ⌘K hint: no keyboard */
+  .pc-meta b { white-space: normal; overflow: visible; text-overflow: clip; } /* full value, not a hover title */
+  .bento-card:hover, .bento-card:hover .metric-val { transform: none; animation: none; }
+}
+
+/* ---- Modals: full-screen sheet on phones, obvious close ---- */
+@media (max-width: 767px) {
+  .scrim { padding: 0; place-items: stretch; }
+  .modal, .modal--wide {
+    width: 100% !important; max-width: none; height: 100dvh; max-height: none;
+    border-radius: 0; border: 0; display: flex; flex-direction: column;
+  }
+  .modal-top {
+    position: sticky; top: 0; z-index: 1; background: inherit;
+    padding: calc(12px + var(--safe-t)) 16px 12px; gap: 12px;
+  }
+  .modal-top h3 { min-width: 0; overflow-wrap: anywhere; }
+  .modal-body { flex: 1; overflow-y: auto; padding: 18px 16px calc(24px + var(--safe-b)); }
+  .modal-x { font-size: 18px; }
+  .imp-pick .btn, .imp-review .btn, .imp-done .btn { width: 100%; min-height: var(--tap); }
+
+  /* ---- Ask Stance: full-screen sheet sized to the VISIBLE viewport so the
+          composer always sits right above the keyboard ---- */
+  .cop-panel {
+    top: var(--vv-top, 0px); left: 0; right: 0; bottom: auto;
+    width: 100%; height: var(--vv-h, 100dvh); max-height: none;
+    border-radius: 0; border: 0; z-index: 1000;
+  }
+  .cop-head { padding-top: calc(12px + var(--safe-t)); }
+  .cop-msgs { min-height: 0; overscroll-behavior: contain; }
+  .msg { max-width: 92%; font-size: 15px; }
+  .cop-sugg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cop-sugg::-webkit-scrollbar { display: none; }
+  .cop-sugg button { flex: 0 0 auto; }
+  .cop-input { padding-bottom: calc(12px + var(--safe-b)); }
+
+  /* FAB: icon-only disc so it stops covering content */
+  .cop-fab { padding: 6px; font-size: 0; gap: 0; }
+  .cop-fab .ci { width: 44px; height: 44px; border-radius: 50%; }
 }

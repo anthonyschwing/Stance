@@ -147,6 +147,7 @@
     'd.group.People':    'Personnes',
     'd.group.Workspace': 'Espace de travail',
     'd.menu':            'Menu',
+    'd.close':           'Fermer',
     'd.bnav.overview':   'Briefing',
     'd.bnav.attrition':  'Analyses',
     'd.bnav.employee':   'Employés',
