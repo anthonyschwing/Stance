@@ -48,6 +48,9 @@
 img, svg, video, canvas { max-width: 100%; }
 /* radar draws its glow outside the box (overflow:visible) — capping it clips the filter */
 .radar-wrap svg { max-width: none; }
+/* take the svg out of flow: its pixel width (set from a ResizeObserver) must not
+   feed back into the grid track it is measured from, or the track can never shrink */
+.radar-wrap svg { position: absolute; left: 0; top: 0; }
 img, video { height: auto; }
 
 /* ---- fluid key numbers (identical to current sizes from ~500px up) ---- */
@@ -78,4 +81,108 @@ img, video { height: auto; }
 }
 @media (min-width: 1024px) {
   .ck-topbar, .ck-body { --gut-pad: 40px; }
+}
+
+/* ============================================================
+   Step 3 — layout & navigation
+   ============================================================ */
+
+/* ---- Landing: closed slide-out panel must not be focusable / scrollable ---- */
+.nav-panel:not(.on) { visibility: hidden; transition: transform .34s cubic-bezier(.4,0,.2,1), visibility 0s .34s; }
+
+/* ---- Dashboard · phone (<768): bottom tab bar + drawer ---- */
+.bnav { display: none; }
+@media (max-width: 767px) {
+  .bnav {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 350;
+    padding: 4px max(4px, var(--safe-r)) calc(4px + var(--safe-b)) max(4px, var(--safe-l));
+    background: rgba(9,12,22,.96);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line);
+  }
+  .bnav-i {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 52px; min-width: var(--tap); padding: 4px 2px;
+    background: none; border: 0; border-radius: var(--r-control);
+    color: var(--text-3); font-family: var(--f-body); font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .bnav-i span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bnav-i.on { color: var(--cyan-3); }
+  body[data-theme="light"] .bnav { background: rgba(255,255,255,.96); }
+
+  /* keep content and floating UI clear of the bar */
+  .content  { padding-bottom: calc(100px + var(--safe-b)); }
+  .cop-fab  { bottom: calc(70px + var(--safe-b)); }
+  .toast    { bottom: calc(134px + var(--safe-b)); }
+  #burger   { display: none !important; }
+  .side.open { height: 100dvh; padding-bottom: var(--safe-b); }
+  .side-scrim { background: rgba(6,9,16,.6) !important; }
+
+  /* topbar: title + lang + theme on row 1, search + density on row 2 */
+  .topbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "title lang theme" "search search dens";
+    gap: 8px; min-height: 0; padding-top: 8px; padding-bottom: 8px;
+  }
+  .topbar > div:not([class]) { grid-area: title; min-width: 0; }
+  .topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb { white-space: nowrap; overflow: hidden; }
+  .topbar .tb-search { grid-area: search; display: flex; min-width: 0; max-width: none; margin-left: 0; }
+  .topbar .lang-switch { grid-area: lang; }
+  .topbar .theme-toggle { grid-area: theme; }
+  .topbar .density-toggle { grid-area: dens; }
+  .search-drop { min-width: 0; }
+  .demo-banner { padding: 8px 14px; font-size: 12px; }
+
+  /* one content column on phones (KPI tiles stay 2-up: short values read better side by side) */
+  .g-2, .g-3 { grid-template-columns: 1fr; }
+
+  /* employee identity: vitals 2-up, grid tracks allowed to shrink */
+  .emp-vitals-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .emp-id-row > *, .emp-main-grid > * { min-width: 0; }
+
+  /* employee radar: inset so axis labels stay inside the screen */
+  .radar-stage, .emp-radar-col .radar-stage { padding-inline: 34px; }
+}
+@media (max-width: 479px) {
+  .stat-row { grid-template-columns: 110px 1fr 40px; gap: 10px; }
+  .sr-lab { font-size: 13px; }
+}
+
+/* ---- Dashboard · tablet (768–1023): sidebar collapses to an icon rail ---- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app { grid-template-columns: 72px minmax(0, 1fr); }
+  .side { display: flex; position: sticky; top: 0; width: 72px; height: 100vh; height: 100dvh; }
+  .side-top { padding: 18px 0 12px; display: flex; justify-content: center; }
+  .side-top .brand > span:not(.mark) { display: none; }
+  .side-nav { padding: 10px 8px; }
+  .side-sec { font-size: 0; padding: 0; margin: 8px 10px; height: 1px; background: var(--line); }
+  .snav { justify-content: center; padding: 0; min-height: var(--tap); position: relative; }
+  .snav > span:not(.badge) { display: none; }
+  .snav .badge { position: absolute; top: 3px; right: 3px; padding: 1px 4px; min-width: 14px; font-size: 8.5px; }
+  .side-foot { padding: 10px 8px 14px; }
+  .userchip { justify-content: center; }
+  .userchip > div, .userchip > svg { display: none; }
+  #burger, .side-scrim { display: none !important; }
+}
+
+/* ---- Cockpit ---- */
+.ck-topbar { flex-wrap: wrap; gap: 10px 14px; }
+.ck-topbar-right { flex-wrap: wrap; }
+@media (max-width: 767px) {
+  .ck-topbar { padding-top: 14px; padding-bottom: 14px; }
+  .ck-topbar-right { gap: 8px; }
+  .ck-body { padding-top: 20px; padding-bottom: 48px; }
+  .ck-brief { padding: 16px; gap: 12px; margin-bottom: 20px; }
+  .ck-brief-text { font-size: clamp(15px, 4.2vw, 18px); }
+  .ck-kpis { gap: 12px; margin-bottom: 20px; }
+  .ck-grid { gap: 12px; margin-bottom: 12px; }
+  .ck-kpi, .ck-panel { padding: 16px 18px; }
+  .ck-barrow { grid-template-columns: minmax(0, 1fr) minmax(60px, 1fr) 48px; gap: 10px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ck-kpis { grid-template-columns: repeat(2, 1fr); }
+  .ck-grid { grid-template-columns: 1fr 1fr; }
+  .ck-barrow { grid-template-columns: minmax(0, 1.1fr) minmax(60px, 1fr) 50px; }
 }

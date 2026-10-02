@@ -36,6 +36,9 @@ const NAV = [
 { id: 'insights',  label: 'Saved Reports',         group: 'Workspace' },
 { id: 'reports',   label: 'Config',                group: 'Workspace', badge: '3' }];
 
+const BNAV = ['overview', 'attrition', 'employee', 'heatmaps'];
+const BNAV_LABELS = { overview: 'Briefing', attrition: 'Analytics', employee: 'People', heatmaps: 'Pipelines' };
+
 const TITLES = {
   overview: 'Executive Briefing', attrition: 'Analytics Hub', engagement: 'Workforce Pulse',
   retention: 'Risk Intelligence', employee: 'Employee Intelligence', heatmaps: 'Pipelines', insights: 'Saved Reports', reports: 'Config'
@@ -566,7 +569,7 @@ function App() {
           <React.Fragment key={g}>
               <div className="side-sec">{T('d.group.' + g, g)}</div>
               {NAV.filter((n) => n.group === g).map((n) =>
-            <button key={n.id} className={'snav' + (view === n.id ? ' on' : '')} onClick={() => {setView(n.id);setSideOpen(false);}}>
+            <button key={n.id} className={'snav' + (view === n.id ? ' on' : '')} aria-label={T('d.nav.' + n.id, n.label)} title={T('d.nav.' + n.id, n.label)} aria-current={view === n.id ? 'page' : undefined} onClick={() => {setView(n.id);setSideOpen(false);}}>
                   {navIcon(n.id)}<span>{T('d.nav.' + n.id, n.label)}</span>{n.badge && <span className="badge">{n.badge}</span>}
                 </button>
             )}
@@ -599,7 +602,7 @@ function App() {
           <DataSourceToggle source={dataSource} hasClientData={hasClientData} onChange={changeDataSource} />
         </div>
         <header className="topbar">
-          <button className="modal-x" style={{ display: 'none' }} id="burger" onClick={() => setSideOpen((o) => !o)}>☰</button>
+          <button className="modal-x" style={{ display: 'none' }} id="burger" aria-label={T('d.menu', 'Menu')} aria-expanded={sideOpen} onClick={() => setSideOpen((o) => !o)}>☰</button>
           <div>
             <div className="crumb">Stance / {t.density === 'cockpit' ? T('d.crumb.cockpit', 'Cockpit') : T('d.crumb.workspace', 'Workspace')}<span className="crumb-live"><span className="cl-dot"></span>{T('d.live', 'Live')} · {T('d.synced', 'Synced 2m ago')}</span></div>
             <h1>{T('d.title.' + view, TITLES[view])}</h1>
@@ -615,6 +618,20 @@ function App() {
 
         <div className="content">{views[view]}</div>
       </div>
+
+      {/* Phone-only bottom tab bar (hidden from 768px via responsive.css): the four
+          most-used views within thumb reach, plus Menu to open the full drawer. */}
+      <nav className="bnav" aria-label={T('d.menu', 'Menu')}>
+        {BNAV.map((id) =>
+          <button key={id} type="button" className={'bnav-i' + (view === id ? ' on' : '')} aria-current={view === id ? 'page' : undefined} onClick={() => {setView(id);setSideOpen(false);}}>
+            {navIcon(id)}<span>{T('d.bnav.' + id, BNAV_LABELS[id])}</span>
+          </button>
+        )}
+        <button type="button" className={'bnav-i' + (sideOpen ? ' on' : '')} aria-expanded={sideOpen} onClick={() => setSideOpen((o) => !o)}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <span>{T('d.menu', 'Menu')}</span>
+        </button>
+      </nav>
 
       <CopilotBar askRef={copilotAsk} />
 

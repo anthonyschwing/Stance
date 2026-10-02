@@ -805,7 +805,7 @@
   .radar-stage { justify-content: center; }
   .factor-grid { grid-template-columns: repeat(2,1fr); }
 }
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .app { grid-template-columns: 1fr; }
   .side { display: none; position: fixed; left: 0; top: 0; width: 240px; }
   .side.open { display: flex; z-index: 999; }
@@ -1010,8 +1010,8 @@ body[data-theme="light"] .rl-v { text-shadow: none; }
 
 .bc-health-inner { display: flex; flex-direction: column; align-items: center; gap: 8px; justify-content: center; flex: 1; }
 
-/* ---- responsive: tablet (769-1024px) — 6-col grid, spans recalculated ---- */
-@media (max-width: 1024px) {
+/* ---- responsive: tablet (768-1023px) — 6-col grid, spans recalculated ---- */
+@media (max-width: 1023px) {
   .bento-grid     { grid-template-columns: repeat(6, 1fr); }
   .bc-primary     { grid-column: span 6; grid-row: span 3; }
   .bc-health      { grid-column: span 3; grid-row: span 2; }
