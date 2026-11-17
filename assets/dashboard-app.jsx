@@ -1,6 +1,29 @@
 /* HUMIND dashboard — app shell */
 const { useState: uState, useEffect: uEffect, useRef: uRef } = React;
 
+/* Persisted UI preferences (density/accent). Moved verbatim from the former
+   dev-only tweaks-panel.jsx — same localStorage key, same behaviour. */
+function useTweaks(defaults) {
+  const [state, setState] = React.useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('_humindTweaks') || 'null');
+      return stored ? { ...defaults, ...stored } : { ...defaults };
+    } catch { return { ...defaults }; }
+  });
+
+  const setTweak = React.useCallback((keyOrObj, value) => {
+    setState(prev => {
+      const next = typeof keyOrObj === 'object'
+        ? { ...prev, ...keyOrObj }
+        : { ...prev, [keyOrObj]: value };
+      try { localStorage.setItem('_humindTweaks', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, []);
+
+  return [state, setTweak];
+}
+
 /* **bold** + newline renderer */
 function md(text) {
   return text.split('\n').flatMap((line, li, arr) => {
@@ -668,7 +691,7 @@ function App() {
 
 (function mount() {
   const el = document.getElementById('root');
-  if (!el || !window.ReactDOM || !window.useTweaks || !window.OverviewView) {setTimeout(mount, 60);return;}
+  if (!el || !window.ReactDOM || !window.OverviewView) {setTimeout(mount, 60);return;}
   if (document.visibilityState !== 'hidden') document.documentElement.classList.add('anim');
   ReactDOM.createRoot(el).render(<App />);
 })();
