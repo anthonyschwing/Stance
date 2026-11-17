@@ -968,7 +968,10 @@ app.get('/api/health', (req, res) => {
 
 // ─── Static files ────────────────────────────────────────────────────────────
 
-app.use(express.static(path.join(__dirname)));
+// Liste blanche : seul assets/ est servi en statique. Les pages HTML passent
+// par les routes explicites ci-dessous (sendFile). Servir __dirname exposait
+// tout le repo (server.js, package.json, api/, rag/, tests, .git/config...).
+app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'Stance Landing.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'Stance Dashboard.html')));
 app.get('/employee', (req, res) => res.redirect('/dashboard#employee'));
