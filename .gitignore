@@ -3,6 +3,7 @@ node_modules/
 
 .vercel
 .env*
+!mcp-server/.env.example
 
 # RAG module (Python) — rag/chroma_db/ is committed on purpose: it's the
 # pre-built index the Vercel deployment bundles into api/ask.py (see README).
