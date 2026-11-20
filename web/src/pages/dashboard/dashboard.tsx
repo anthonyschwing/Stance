@@ -1,8 +1,8 @@
 import * as React from "react"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { useT } from "@/lib/i18n"
-import type { Insight } from "@/lib/dashboard/demo-data"
+import { useLang, useT } from "@/lib/i18n"
+import { summaries, summariesL, type Insight, type Summary } from "@/lib/dashboard/demo-data"
 import { loadEmployees } from "@/lib/dashboard/real-data"
 import {
   onImportDone,
@@ -19,10 +19,15 @@ import { banner, copilotText, viewTitle, type ViewId } from "./content"
 import { Copilot, type CopilotHandle } from "./copilot"
 import { DensityProvider } from "./density"
 import { ImportGate } from "./import-gate"
+import { SummaryDialog } from "./summary-dialog"
 import { Topbar } from "./topbar"
+import { AnalyticsView } from "./views/analytics"
 import { EmployeeView } from "./views/employee"
+import { EngagementView } from "./views/engagement"
+import { InsightsView } from "./views/insights"
 import { OverviewView } from "./views/overview"
-import { PendingView } from "./views/pending"
+import { PipelinesView } from "./views/pipelines"
+import { ReportsView } from "./views/reports"
 import { RetentionView } from "./views/retention"
 
 /*
@@ -31,7 +36,7 @@ import { RetentionView } from "./views/retention"
   - écran d'entrée tant que sessionStorage.dataLoaded n'est pas "true" ;
   - bandeau de source de données + bascule démo / données client ;
   - lien Cockpit si stance-role === "Direction".
-  Vues migrées : Executive Briefing (lot 1), Employee Intelligence et Risk Intelligence (lot 2).
+  Les 8 vues sont migrées (lots 1 à 3).
 */
 
 function initialView(): ViewId {
@@ -72,6 +77,8 @@ function DataSourceToggle({
 
 export function Dashboard() {
   const t = useT()
+  const { lang } = useLang()
+  const [summary, setSummary] = React.useState<Summary | null>(null)
   const [view, setView] = React.useState<ViewId>(initialView)
   const [selectedEmpId, setSelectedEmpId] = React.useState<string | null>(null)
   const [dataLoaded, setDataLoaded] = React.useState(readDataLoaded)
@@ -108,6 +115,17 @@ export function Dashboard() {
 
   if (!dataLoaded) return <ImportGate onLoad={loadIBMDataset} />
 
+  const views: Record<ViewId, React.ReactNode> = {
+    overview: <OverviewView openInsight={openInsight} onNav={setView} />,
+    attrition: <AnalyticsView />,
+    engagement: <EngagementView />,
+    retention: <RetentionView />,
+    employee: <EmployeeView onNav={setView} selectedEmpId={selectedEmpId} />,
+    heatmaps: <PipelinesView />,
+    insights: <InsightsView openInsight={openInsight} />,
+    reports: <ReportsView openSummary={setSummary} onGenerate={() => setSummary(summariesL(summaries, lang)[0])} />,
+  }
+
   const bannerText =
     dataSource === "Client Import" ? (dataEmpty ? t(banner.clientEmpty) : t(banner.client)) : t(banner.demo)
 
@@ -128,19 +146,12 @@ export function Dashboard() {
             }}
           />
           <main className="flex-1 p-4 md:p-6">
-            {view === "overview" ? (
-              <OverviewView openInsight={openInsight} onNav={setView} />
-            ) : view === "employee" ? (
-              <EmployeeView onNav={setView} selectedEmpId={selectedEmpId} />
-            ) : view === "retention" ? (
-              <RetentionView />
-            ) : (
-              <PendingView view={view} />
-            )}
+            {views[view]}
           </main>
         </SidebarInset>
         <BottomNav view={view} onNav={setView} />
         <Copilot askRef={copilotAsk} />
+        <SummaryDialog s={summary} onClose={() => setSummary(null)} />
       </SidebarProvider>
     </DensityProvider>
   )

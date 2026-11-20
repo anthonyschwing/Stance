@@ -140,15 +140,6 @@ export const copilotText = {
   ] as L[],
 }
 
-export const pending = {
-  title: { EN: "This view hasn't been migrated yet", FR: "Cette vue n'est pas encore migrée" },
-  body: {
-    EN: "It is still available in the current dashboard.",
-    FR: "Elle reste disponible dans le dashboard actuel.",
-  },
-  cta: { EN: "Open in the current dashboard", FR: "Ouvrir dans le dashboard actuel" },
-}
-
 export const bf = {
   metaline: { EN: "Executive briefing", FR: "Briefing exécutif · déc. 2026 · 12 480 employés" },
   employees: same("employees"),
@@ -300,4 +291,126 @@ export const ret = {
   p1Sub: { EN: "Forecast · 12 months", FR: "Prévision · 12 mois" },
   p1Title: { EN: "Projected headcount stability", FR: "Projection de la stabilité des effectifs" },
   projected: { EN: "Projected", FR: "Projeté" },
+}
+
+// val.driver.*
+export const driverLabel: Record<string, L> = {
+  Compensation: { EN: "Compensation", FR: "Rémunération" },
+  "Career path": { EN: "Career path", FR: "Parcours" },
+  Workload: { EN: "Workload", FR: "Charge" },
+  Manager: { EN: "Manager", FR: "Manager" },
+}
+
+// val.status.*
+export const statusLabel: Record<string, L> = {
+  Ready: { EN: "Ready", FR: "Prêt" },
+  Draft: { EN: "Draft", FR: "Brouillon" },
+}
+
+// attr.*
+export const attr = {
+  exits: { EN: "Predicted exits (12M)", FR: "Départs projetés (12M)" },
+  exitsD: { EN: "▼ 132 vs no-action", FR: "▼ 132 vs. sans action" },
+  highrisk: { EN: "High-risk employees", FR: "Employés à haut risque" },
+  highriskD: { EN: "▲ 32 flagged", FR: "▲ 32 signalés" },
+  regret: { EN: "Regretted attrition", FR: "Attrition regrettable" },
+  regretD: { EN: "▼ 0.8 vs LY", FR: "▼ 0,8 vs. N-1" },
+  cost: { EN: "Cost-to-replace at risk", FR: "Coût de remplacement à risque" },
+  costD: { EN: "addressable now", FR: "adressable maintenant" },
+  p1Sub: { EN: "High-risk employees", FR: "Employés à haut risque" },
+  p1Title: { EN: "Ranked by model risk score", FR: "Classés par score de risque modèle" },
+  p1Chip: { EN: "Showing top 8 of 847", FR: "Top 8 sur 847" },
+  thEmp: { EN: "Employee", FR: "Employé" },
+  thDept: { EN: "Department", FR: "Département" },
+  thTenure: { EN: "Tenure", FR: "Ancienneté" },
+  thDriver: { EN: "Top driver", FR: "Facteur principal" },
+  thRisk: { EN: "Risk", FR: "Risque" },
+  p2Sub: { EN: "Risk by department", FR: "Risque par département" },
+  p2Title: { EN: "Where the risk lives", FR: "Où réside le risque" },
+  p3Sub: { EN: "Cohort analysis", FR: "Analyse par cohorte" },
+  p3Title: { EN: "Risk by tenure band", FR: "Risque par tranche d'ancienneté" },
+  bands: [
+    { EN: "<1 year", FR: "< 1 an" },
+    { EN: "1–2 years", FR: "1–2 ans" },
+    { EN: "2–4 years", FR: "2–4 ans" },
+    { EN: "4–8 years", FR: "4–8 ans" },
+    { EN: "8+ years", FR: "8 ans et +" },
+  ] as L[],
+  p4Sub: { EN: "Recommendations", FR: "Recommandations" },
+  p4Title: { EN: "Prioritized actions", FR: "Actions prioritaires" },
+  effort: { EN: "effort", FR: "effort" },
+}
+
+// eng.*
+export const eng = {
+  enps: same("eNPS"),
+  enpsD: { EN: "▲ 6 vs Q3", FR: "▲ 6 vs T3" },
+  pulse: { EN: "Pulse score", FR: "Score Pulse" },
+  pulseD: same("▲ 3 pts"),
+  part: same("Participation"),
+  partD: same("▲ 4 pts"),
+  atrisk: { EN: "At-risk teams", FR: "Équipes à risque" },
+  atriskD: same("Ops · APAC"),
+  p1Sub: { EN: "Pulse trend · 12 months", FR: "Tendance Pulse · 12 mois" },
+  p1Title: { EN: "Engagement is recovering", FR: "L'engagement se redresse" },
+  p2Sub: { EN: "By department", FR: "Par département" },
+  p2Title: { EN: "Engagement score", FR: "Score d'engagement" },
+  p3Sub: { EN: "Drivers", FR: "Facteurs" },
+  p3Title: { EN: "What moves engagement", FR: "Ce qui fait bouger l'engagement" },
+  recognition: { EN: "Recognition", FR: "Reconnaissance" },
+  manager: same("Manager"),
+  growth: { EN: "Growth", FR: "Évolution" },
+  workload: { EN: "Workload", FR: "Charge" },
+  p4Sub: { EN: "Weak signal", FR: "Signal faible" },
+  p4Title: { EN: "Engagement drift · Ops APAC", FR: "Dérive engagement · Ops APAC" },
+  p4Body: {
+    EN: "Pulse −6 pts since Q3, 1:1 cadence −22%, correlated with two manager transitions.",
+    FR: "Pulse −6 pts depuis T3, cadence 1:1 −22 %, corrélé avec deux transitions managériales.",
+  },
+  chipPulse: same("Pulse −6"),
+  chipCadence: { EN: "1:1s −22%", FR: "1:1 −22 %" },
+  chipPto: { EN: "PTO unused ↑", FR: "Congés non pris ↑" },
+  score: { EN: "Score", FR: "Score" },
+}
+
+// hm.p*
+export const hm = {
+  p1Sub: { EN: "Attrition risk", FR: "Risque d'attrition" },
+  p1Title: { EN: "Risk × region", FR: "Risque × région" },
+  p2Sub: { EN: "Overtime load", FR: "Charge horaire" },
+  p2Title: { EN: "Hours × region", FR: "Heures × région" },
+  p3Sub: same("Engagement"),
+  p3Title: { EN: "Pulse × region (inverse)", FR: "Pulse × région (inversé)" },
+  p4Sub: { EN: "Compensation gap", FR: "Écart de rémunération" },
+  p4Title: { EN: "Below-band % × region", FR: "% sous-bande × région" },
+}
+
+// ins.*
+export const ins = {
+  active: { EN: "Active signals", FR: "Signaux actifs" },
+  activeD: { EN: "3 high severity", FR: "3 haute sévérité" },
+  week: { EN: "Detected this week", FR: "Détectés cette semaine" },
+  weekD: { EN: "▲ 4 vs last wk", FR: "▲ 4 vs semaine préc." },
+  conf: { EN: "Avg confidence", FR: "Confiance moyenne" },
+  confD: { EN: "model health: good", FR: "santé modèle : bonne" },
+  actions: { EN: "Actions generated", FR: "Actions générées" },
+  actionsD: { EN: "9 prioritized", FR: "9 priorisées" },
+  recSub: { EN: "Generated recommendations", FR: "Recommandations générées" },
+  recTitle: { EN: "What to do next", FR: "Que faire ensuite" },
+  impact: same("Impact"),
+  effort: same("Effort"),
+}
+
+// rep.* et d.sum.*
+export const rep = {
+  intro: {
+    EN: "Board-ready executive summaries, generated from your live workforce data. Every number is explainable and sourced.",
+    FR: "Synthèses exécutives prêtes pour le conseil, générées depuis vos données RH en temps réel. Chaque chiffre est explicable et sourcé.",
+  },
+  generate: { EN: "Generate summary", FR: "Générer une synthèse" },
+  ai: { EN: "AI-generated", FR: "Généré par IA" },
+  preparedFor: { EN: "PREPARED FOR", FR: "PRÉPARÉ POUR" },
+  employees: { EN: "12,480 EMPLOYEES", FR: "12 480 EMPLOYÉS" },
+  export: { EN: "Export PDF", FR: "Exporter PDF" },
+  close: { EN: "Close", FR: "Fermer" },
 }

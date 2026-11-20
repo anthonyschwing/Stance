@@ -179,8 +179,8 @@ function StabilityChart({ className }: { className?: string }) {
 
 /* ── Heatmap région × département : grille ≥ md, classement < md (comme l'original) ── */
 const HM_LIST_PREVIEW = 6
-const HM_ROWS = ["EMEA", "AMER", "APAC"]
-const HM_COLS = ["Sales", "Eng", "Ops", "Prod", "CS", "G&A"]
+export const HM_ROWS = ["EMEA", "AMER", "APAC"]
+export const HM_COLS = ["Sales", "Eng", "Ops", "Prod", "CS", "G&A"]
 const HM_VALUES = [
   [0.82, 0.6, 0.35, 0.28, 0.46, 0.2],
   [0.55, 0.71, 0.42, 0.34, 0.33, 0.22],
@@ -197,29 +197,37 @@ function heatFill(v: number) {
   return `color-mix(in oklch, ${HEAT_TOKEN[heatLevelOf(v)]} ${Math.round(25 + v * 60)}%, transparent)`
 }
 
-function Heatmap() {
+export function Heatmap({
+  rows = HM_ROWS,
+  cols = HM_COLS,
+  values = HM_VALUES,
+}: {
+  rows?: string[]
+  cols?: string[]
+  values?: number[][]
+}) {
   const t = useT()
   const [showAll, setShowAll] = React.useState(false)
-  const ranked = HM_ROWS.flatMap((r, ri) => HM_VALUES[ri].map((v, ci) => ({ r, c: HM_COLS[ci], v }))).sort((a, b) => b.v - a.v)
+  const ranked = rows.flatMap((r, ri) => values[ri].map((v, ci) => ({ r, c: cols[ci], v }))).sort((a, b) => b.v - a.v)
   const shown = showAll ? ranked : ranked.slice(0, HM_LIST_PREVIEW)
 
   return (
     <>
       <div className="hidden grid-cols-7 gap-1 md:grid">
         <div />
-        {HM_COLS.map((c) => (
+        {cols.map((c) => (
           <div key={c} className="pb-1 text-center text-xs text-muted-foreground">
             {c}
           </div>
         ))}
-        {HM_ROWS.map((r, ri) => (
+        {rows.map((r, ri) => (
           <React.Fragment key={r}>
             <div className="flex items-center text-xs text-muted-foreground">{r}</div>
-            {HM_VALUES[ri].map((v, ci) => (
+            {values[ri].map((v, ci) => (
               <div
                 key={ci}
-                title={`${r} · ${HM_COLS[ci]}: ${Math.round(v * 100)}`}
-                aria-label={`${r} · ${HM_COLS[ci]}: ${Math.round(v * 100)} (${t(heatLevel[heatLevelOf(v)])})`}
+                title={`${r} · ${cols[ci]}: ${Math.round(v * 100)}`}
+                aria-label={`${r} · ${cols[ci]}: ${Math.round(v * 100)} (${t(heatLevel[heatLevelOf(v)])})`}
                 style={{ background: heatFill(v) }}
                 className="flex h-10 items-center justify-center rounded-sm text-xs font-medium text-foreground tabular-nums"
               >
@@ -259,7 +267,7 @@ function Heatmap() {
 }
 
 /* ── Signal (ex-Feed) ── */
-function Signal({ it, onOpen }: { it: Insight; onOpen: () => void }) {
+export function Signal({ it, onOpen }: { it: Insight; onOpen: () => void }) {
   return (
     <button
       type="button"
