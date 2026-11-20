@@ -991,14 +991,20 @@ app.get('/cockpit', (req, res) => {
 
 // ─── Refonte UI : prévisualisation du nouveau front (web/dist) sous /v2 ─────
 // Les routes ci-dessus restent inchangées jusqu'à validation page par page.
-// Seules les pages déjà migrées ont une entrée ; /v2/cockpit sera ajoutée à
-// sa session de migration.
+// Toutes les pages migrées ont leur entrée.
 const WEB_DIST = path.join(__dirname, 'web', 'dist');
 app.use('/v2/assets', express.static(path.join(WEB_DIST, 'assets'), { immutable: true, maxAge: '1y' }));
 app.get('/v2/favicon.svg', (req, res) => res.sendFile(path.join(WEB_DIST, 'favicon.svg')));
 app.get(['/v2', '/v2/'], (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
 app.get('/v2/sign-in', (req, res) => res.sendFile(path.join(WEB_DIST, 'sign-in.html')));
 app.get('/v2/dashboard', (req, res) => res.sendFile(path.join(WEB_DIST, 'dashboard.html')));
+// Même garde que /cockpit (cookie stance_role), redirections vers les pages /v2.
+app.get('/v2/cockpit', (req, res) => {
+  const role = getCookie(req, 'stance_role');
+  if (!role) return res.redirect('/v2/sign-in');
+  if (role !== 'Direction') return res.redirect('/v2/dashboard');
+  res.sendFile(path.join(WEB_DIST, 'cockpit.html'));
+});
 
 if (require.main === module) {
   app.listen(PORT, () => {

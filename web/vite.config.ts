@@ -21,7 +21,7 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
         'sign-in': path.resolve(__dirname, 'sign-in.html'),
         dashboard: path.resolve(__dirname, 'dashboard.html'),
-        // cockpit : entrée ajoutée à sa session de migration.
+        cockpit: path.resolve(__dirname, 'cockpit.html'),
       },
     },
   },
