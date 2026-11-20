@@ -136,6 +136,8 @@ export async function loadEmployees(source?: string) {
       risk: e["Risk Score"] || 0,
       driver: (e.AI_Insights || "").split(",")[0].replace(/^[A-Z][a-z]+ (is |are )?/, "").slice(0, 30) || "Unknown",
       salary: e.MonthlyIncome ? `$${Number(e.MonthlyIncome).toLocaleString()}` : "—",
+      // Ajout (règle unique validée) : même niveau Airtable que la fiche et la recherche.
+      riskLevel: mapRiskLevel(e["Risk Level"]),
     }))
 
     // ── Départements (agrégés) ──

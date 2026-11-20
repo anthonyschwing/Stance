@@ -1,10 +1,9 @@
 import { Area, AreaChart, YAxis } from "recharts"
-import { Card } from "@/components/ui/card"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { useT } from "@/lib/i18n"
 import { retention } from "@/lib/dashboard/demo-data"
 import { ret } from "../content"
-import { Kpi, Panel } from "./overview"
+import { Kpi, KpiStrip, Panel } from "./overview"
 
 /*
   Risk Intelligence : port de RetentionView (assets/dashboard-views.jsx).
@@ -22,14 +21,12 @@ export function RetentionView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="py-0">
-        <div className="flex flex-wrap divide-x">
-          <Kpi label={t(ret.proj)} value="91.4%" delta={t(ret.projD)} />
-          <Kpi label={t(ret.interv)} value="93.1%" delta={t(ret.intervD)} />
-          <Kpi label={t(ret.ci)} value="±1.6%" delta={t(ret.ciD)} />
-          <Kpi label={t(ret.stab)} value={t(ret.stabV)} delta={t(ret.stabD)} />
-        </div>
-      </Card>
+      <KpiStrip count={4}>
+        <Kpi label={t(ret.proj)} value="91.4%" delta={t(ret.projD)} />
+        <Kpi label={t(ret.interv)} value="93.1%" delta={t(ret.intervD)} />
+        <Kpi label={t(ret.ci)} value="±1.6%" delta={t(ret.ciD)} />
+        <Kpi label={t(ret.stab)} value={t(ret.stabV)} delta={t(ret.stabD)} />
+      </KpiStrip>
 
       <Panel title={t(ret.p1Title)} sub={t(ret.p1Sub)}>
         <ChartContainer config={config} className="aspect-auto h-60 w-full">

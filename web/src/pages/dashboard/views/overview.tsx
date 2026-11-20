@@ -289,9 +289,30 @@ export function Signal({ it, onOpen }: { it: Insight; onOpen: () => void }) {
   )
 }
 
+/*
+  Bandeau de KPI : grille dont les séparateurs sont les bordures droite/basse
+  des cellules ; la grille déborde de 1 px pour que les bordures extérieures
+  soient rognées par la carte. Plus de trait parasite quand les cellules
+  passent à la ligne (ancien flex-wrap + divide-x), cellules vides neutres.
+*/
+const KPI_COLS: Record<number, string> = {
+  4: "grid-cols-2 lg:grid-cols-4",
+  5: "grid-cols-2 md:grid-cols-3 xl:grid-cols-5",
+  6: "grid-cols-2 md:grid-cols-3 xl:grid-cols-6",
+  7: "grid-cols-2 md:grid-cols-4 xl:grid-cols-7",
+}
+
+export function KpiStrip({ count, children }: { count: number; children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card text-card-foreground">
+      <div className={cn("-mr-px -mb-px grid *:border-r *:border-b", KPI_COLS[count] ?? KPI_COLS[4])}>{children}</div>
+    </div>
+  )
+}
+
 export function Kpi({ label, value, unit, delta }: { label: string; value: string | number; unit?: string; delta?: string }) {
   return (
-    <div className="flex min-w-36 flex-1 flex-col gap-1 p-4">
+    <div className="flex min-w-0 flex-col gap-1 p-4">
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="flex items-baseline gap-1">
         <span className="text-2xl font-semibold tabular-nums">{value}</span>
@@ -365,13 +386,11 @@ export function OverviewView({
 
   return (
     <div className={cn("flex flex-col", gap)}>
-      <Card className="py-0">
-        <div className="flex flex-wrap divide-x">
-          {kpis.map((k) => (
-            <Kpi key={k.label} {...k} />
-          ))}
-        </div>
-      </Card>
+      <KpiStrip count={kpis.length}>
+        {kpis.map((k) => (
+          <Kpi key={k.label} {...k} />
+        ))}
+      </KpiStrip>
 
       <div className={cn("grid lg:grid-cols-3", gap)}>
         <Panel

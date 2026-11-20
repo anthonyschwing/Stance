@@ -1,13 +1,12 @@
 import { Area, AreaChart, Cell, Line, LineChart, Pie, PieChart, YAxis } from "recharts"
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { useT } from "@/lib/i18n"
 import { engagementTrend } from "@/lib/dashboard/demo-data"
 import { useDashboardData } from "@/lib/dashboard/store"
 import { eng } from "../content"
 import { BarList } from "./analytics"
-import { Kpi, Panel } from "./overview"
+import { Kpi, KpiStrip, Panel } from "./overview"
 
 /*
   Workforce Pulse : port de EngagementView (assets/dashboard-views.jsx).
@@ -44,19 +43,17 @@ export function EngagementView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="py-0">
-        <div className="flex flex-wrap divide-x">
-          <Kpi label={t(eng.enps)} value="+34" delta={t(eng.enpsD)} />
-          <div className="relative flex min-w-36 flex-1">
-            <Kpi label={t(eng.pulse)} value="74" unit="/100" delta={t(eng.pulseD)} />
-            <div className="absolute top-4 right-4">
-              <Sparkline values={engagementTrend} />
-            </div>
+      <KpiStrip count={4}>
+        <Kpi label={t(eng.enps)} value="+34" delta={t(eng.enpsD)} />
+        <div className="relative">
+          <Kpi label={t(eng.pulse)} value="74" unit="/100" delta={t(eng.pulseD)} />
+          <div className="absolute top-4 right-4">
+            <Sparkline values={engagementTrend} />
           </div>
-          <Kpi label={t(eng.part)} value="89%" delta={t(eng.partD)} />
-          <Kpi label={t(eng.atrisk)} value="3" delta={t(eng.atriskD)} />
         </div>
-      </Card>
+        <Kpi label={t(eng.part)} value="89%" delta={t(eng.partD)} />
+        <Kpi label={t(eng.atrisk)} value="3" delta={t(eng.atriskD)} />
+      </KpiStrip>
 
       <div className="grid gap-4 xl:grid-cols-3">
         <div className="flex flex-col gap-4 xl:col-span-2">

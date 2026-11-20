@@ -1,6 +1,5 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { RiskBadge } from "@/components/risk-badge"
@@ -8,13 +7,15 @@ import { useLang, useT } from "@/lib/i18n"
 import { recommendations, recommendationsL } from "@/lib/dashboard/demo-data"
 import { useDashboardData } from "@/lib/dashboard/store"
 import { attr, driverLabel, effortLabel, riskLevelLabel } from "../content"
-import { Kpi, Panel } from "./overview"
+import { levelFromName } from "../risk"
+import { Kpi, KpiStrip, Panel } from "./overview"
 
 /*
   Analytics Hub : port de AttritionView (assets/dashboard-views.jsx).
   Tableau haut risque et départements alimentés par /api/employees (highRisk,
-  departments), le reste en données de démo comme aujourd'hui. Règle de niveau
-  conservée : risque > 85 → critique, sinon élevé. Barres neutres, sans dégradé.
+  departments), le reste en données de démo comme aujourd'hui. Niveau de risque :
+  champ Airtable « Risk Level » (règle unique validée, comme la fiche et la recherche),
+  seuil d'origine > 85 en repli pour les données de démo. Barres neutres, sans dégradé.
 */
 
 export function BarList({ items }: { items: { label: string; v: number; display?: string | number }[] }) {
@@ -43,14 +44,12 @@ export function AnalyticsView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="py-0">
-        <div className="flex flex-wrap divide-x">
-          <Kpi label={t(attr.exits)} value="1,043" delta={t(attr.exitsD)} />
-          <Kpi label={t(attr.highrisk)} value="847" delta={t(attr.highriskD)} />
-          <Kpi label={t(attr.regret)} value="6.4%" delta={t(attr.regretD)} />
-          <Kpi label={t(attr.cost)} value="€1.4M" delta={t(attr.costD)} />
-        </div>
-      </Card>
+      <KpiStrip count={4}>
+        <Kpi label={t(attr.exits)} value="1,043" delta={t(attr.exitsD)} />
+        <Kpi label={t(attr.highrisk)} value="847" delta={t(attr.highriskD)} />
+        <Kpi label={t(attr.regret)} value="6.4%" delta={t(attr.regretD)} />
+        <Kpi label={t(attr.cost)} value="€1.4M" delta={t(attr.costD)} />
+      </KpiStrip>
 
       <div className="grid gap-4 xl:grid-cols-3">
         <div className="flex flex-col gap-4 xl:col-span-2">
@@ -75,7 +74,9 @@ export function AnalyticsView() {
               </TableHeader>
               <TableBody>
                 {data.highRisk.map((e, i) => {
-                  const critical = e.risk > 85
+                  // Règle unique : niveau Airtable (comme la fiche et la recherche) ;
+                  // seuil d'origine « > 85 → critique, sinon élevé » pour les données de démo.
+                  const name = e.riskLevel ?? (e.risk > 85 ? "Critical" : "High")
                   return (
                     <TableRow key={i}>
                       <TableCell>
@@ -99,11 +100,7 @@ export function AnalyticsView() {
                       <TableCell>
                         <div className="flex items-center justify-end gap-3">
                           <span className="font-medium tabular-nums">{e.risk}</span>
-                          <RiskBadge
-                            level={critical ? "critical" : "high"}
-                            label={t(critical ? riskLevelLabel.Critical : riskLevelLabel.High)}
-                            className="w-16"
-                          />
+                          <RiskBadge level={levelFromName[name]} label={t(riskLevelLabel[name])} className="w-20" />
                         </div>
                       </TableCell>
                     </TableRow>

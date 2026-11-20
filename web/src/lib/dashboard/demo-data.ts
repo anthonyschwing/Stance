@@ -9,7 +9,8 @@ export type RiskLevelName = "Critical" | "High" | "Moderate" | "Low"
 export type Severity = "red" | "amber" | "cyan" | "green"
 
 export type Department = { name: string; head: number; risk: number; eng: number; otime: number; region: string }
-export type HighRiskRow = { name: string; dept: string; tenure: string; risk: number; driver: string; salary: string }
+/** riskLevel : niveau Airtable (données réelles uniquement ; absent des données de démo). */
+export type HighRiskRow = { name: string; dept: string; tenure: string; risk: number; driver: string; salary: string; riskLevel?: RiskLevelName }
 export type Recommendation = { id: string; title: string; impact: string; effort: string; titleFr?: string; impactFr?: string }
 export type Insight = {
   sev: Severity; tag: string; title: string; body: string; meta: string[]
