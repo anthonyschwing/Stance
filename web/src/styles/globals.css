@@ -45,6 +45,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
 
   --color-risk-critical: var(--risk-critical);
   --color-risk-high: var(--risk-high);
@@ -98,6 +99,8 @@
   --border: oklch(0.91 0.004 90);
   --input: oklch(0.91 0.004 90);
   --ring: oklch(0.42 0.12 285);
+  /* Voile derrière les dialogues et panneaux : sans flou */
+  --overlay: oklch(0.21 0.01 270 / 24%);
 
   --risk-critical: oklch(0.55 0.19 27);
   --risk-high: oklch(0.68 0.15 55);
@@ -140,6 +143,7 @@
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.74 0.1 285);
+  --overlay: oklch(0.1 0.004 270 / 60%);
 
   --risk-critical: oklch(0.68 0.17 27);
   --risk-high: oklch(0.75 0.14 55);
