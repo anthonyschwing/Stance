@@ -19,7 +19,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'index.html'),
-        // sign-in, dashboard et cockpit : entrées ajoutées à leur session de migration.
+        'sign-in': path.resolve(__dirname, 'sign-in.html'),
+        // dashboard et cockpit : entrées ajoutées à leur session de migration.
       },
     },
   },
