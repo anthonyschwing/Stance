@@ -233,10 +233,71 @@ export const heatLevel = {
   low: { EN: "Low", FR: "Faible" },
 }
 
-// Libellés des niveaux de risque des données (RiskBadge)
+// val.risk.* : libellés des niveaux de risque des données (RiskBadge)
 export const riskLevelLabel = {
-  Critical: same("Critical"),
-  High: same("High"),
-  Moderate: same("Moderate"),
-  Low: same("Low"),
+  Critical: { EN: "Critical", FR: "Critique" },
+  High: { EN: "High", FR: "Élevé" },
+  Moderate: { EN: "Moderate", FR: "Modéré" },
+  Low: { EN: "Low", FR: "Faible" },
+}
+
+// val.effort.* et val.pri.*
+export const effortLabel: Record<string, L> = {
+  Low: { EN: "Low", FR: "Faible" },
+  Medium: { EN: "Medium", FR: "Moyen" },
+  High: { EN: "High", FR: "Élevé" },
+}
+export const priorityLabel: Record<string, L> = {
+  hi: { EN: "High", FR: "Élevé" },
+  md: { EN: "Med", FR: "Moyen" },
+}
+
+// emp.*
+export const emp = {
+  back: { EN: "Back to Dashboard", FR: "Retour au tableau de bord" },
+  shortlist: { EN: "Shortlist", FR: "Sélection" },
+  dna: { EN: "Employee DNA · AI archetype", FR: "ADN Employé · archétype IA" },
+  dept: { EN: "Department", FR: "Département" },
+  role: { EN: "Role", FR: "Poste" },
+  riskScore: { EN: "Risk score", FR: "Score de risque" },
+  riskLevel: { EN: "Risk level", FR: "Niveau de risque" },
+  tenure: { EN: "Tenure", FR: "Ancienneté" },
+  base: { EN: "Location", FR: "Lieu" },
+  profile: { EN: "Profile", FR: "Profil" },
+  radarSub: { EN: "Workforce Profile", FR: "Profil Workforce" },
+  radarTitle: { EN: "Performance & retention radar", FR: "Radar performance & rétention" },
+  radarChip: { EN: "8-dimension model", FR: "Modèle 8 dimensions" },
+  vsLast: same("vs last review"),
+  summarySub: { EN: "AI summary", FR: "Synthèse IA" },
+  summaryTitle: { EN: "Scouting read", FR: "Lecture scouting" },
+  summaryConf: { EN: "Confidence 92%", FR: "Confiance 92 %" },
+  summaryModel: { EN: "Model · Stance People-Intelligence v4", FR: "Modèle · Stance People-Intelligence v4" },
+  summaryUpdated: { EN: "Updated 2h ago", FR: "Mis à jour il y a 2h" },
+  actionsSub: { EN: "Recommended actions", FR: "Actions recommandées" },
+  actionsTitle: { EN: "The retention play", FR: "Le plan de rétention" },
+  actionsMoves: { EN: "moves", FR: "actions" },
+  priority: { EN: "Priority", FR: "Priorité" },
+  effort: same("Effort"),
+  factorsSub: { EN: "Top risk factors", FR: "Facteurs de risque principaux" },
+  factorsTitle: { EN: "What is driving the score", FR: "Ce qui influence le score" },
+  trendUp: { EN: "Rising", FR: "En hausse" },
+  trendDown: { EN: "Falling", FR: "En baisse" },
+  trendFlat: { EN: "Stable", FR: "Stable" },
+  empty: { EN: "No employee data for this source yet.", FR: "Aucune donnée collaborateur pour cette source." },
+}
+
+// ret.*
+export const ret = {
+  proj: { EN: "Retention 12M (proj.)", FR: "Rétention 12M (proj.)" },
+  projD: { EN: "▲ vs 89.8 trailing", FR: "▲ vs 89,8 % tendance" },
+  interv: { EN: "With interventions", FR: "Avec interventions" },
+  intervD: { EN: "▲ +1.7 pts", FR: "▲ +1,7 pts" },
+  ci: { EN: "Confidence interval", FR: "Intervalle de confiance" },
+  ciD: { EN: "model 94%", FR: "modèle 94 %" },
+  stab: { EN: "Workforce stability", FR: "Stabilité de la workforce" },
+  stabV: { EN: "High", FR: "Haute" },
+  stabD: { EN: "2 units at risk", FR: "2 unités à risque" },
+  p1Sub: { EN: "Forecast · 12 months", FR: "Prévision · 12 mois" },
+  p1Title: { EN: "Projected headcount stability", FR: "Projection de la stabilité des effectifs" },
+  projected: { EN: "Projected", FR: "Projeté" },
 }

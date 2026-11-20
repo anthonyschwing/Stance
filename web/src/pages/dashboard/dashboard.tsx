@@ -20,8 +20,10 @@ import { Copilot, type CopilotHandle } from "./copilot"
 import { DensityProvider } from "./density"
 import { ImportGate } from "./import-gate"
 import { Topbar } from "./topbar"
+import { EmployeeView } from "./views/employee"
 import { OverviewView } from "./views/overview"
 import { PendingView } from "./views/pending"
+import { RetentionView } from "./views/retention"
 
 /*
   Shell du dashboard : port de App() (assets/dashboard-app.jsx).
@@ -29,7 +31,7 @@ import { PendingView } from "./views/pending"
   - écran d'entrée tant que sessionStorage.dataLoaded n'est pas "true" ;
   - bandeau de source de données + bascule démo / données client ;
   - lien Cockpit si stance-role === "Direction".
-  Lot 1 : seule la vue Executive Briefing est migrée.
+  Vues migrées : Executive Briefing (lot 1), Employee Intelligence et Risk Intelligence (lot 2).
 */
 
 function initialView(): ViewId {
@@ -71,8 +73,7 @@ function DataSourceToggle({
 export function Dashboard() {
   const t = useT()
   const [view, setView] = React.useState<ViewId>(initialView)
-  // Utilisé par la fiche collaborateur (lot 2).
-  const [, setSelectedEmpId] = React.useState<string | null>(null)
+  const [selectedEmpId, setSelectedEmpId] = React.useState<string | null>(null)
   const [dataLoaded, setDataLoaded] = React.useState(readDataLoaded)
   const [dataSource, setDataSource] = React.useState(readDataSource)
   const [hasClientData, setHasClientData] = React.useState(readHasClientData)
@@ -127,7 +128,15 @@ export function Dashboard() {
             }}
           />
           <main className="flex-1 p-4 md:p-6">
-            {view === "overview" ? <OverviewView openInsight={openInsight} onNav={setView} /> : <PendingView view={view} />}
+            {view === "overview" ? (
+              <OverviewView openInsight={openInsight} onNav={setView} />
+            ) : view === "employee" ? (
+              <EmployeeView onNav={setView} selectedEmpId={selectedEmpId} />
+            ) : view === "retention" ? (
+              <RetentionView />
+            ) : (
+              <PendingView view={view} />
+            )}
           </main>
         </SidebarInset>
         <BottomNav view={view} onNav={setView} />

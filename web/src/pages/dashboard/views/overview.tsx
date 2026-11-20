@@ -32,7 +32,7 @@ const levelFromSeverity: Record<Insight["sev"], RiskLevel> = {
   green: "low",
 }
 
-function Panel({
+export function Panel({
   title,
   sub,
   action,
@@ -281,7 +281,7 @@ function Signal({ it, onOpen }: { it: Insight; onOpen: () => void }) {
   )
 }
 
-function Kpi({ label, value, unit, delta }: { label: string; value: string | number; unit?: string; delta?: string }) {
+export function Kpi({ label, value, unit, delta }: { label: string; value: string | number; unit?: string; delta?: string }) {
   return (
     <div className="flex min-w-36 flex-1 flex-col gap-1 p-4">
       <span className="text-xs text-muted-foreground">{label}</span>
