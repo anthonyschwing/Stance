@@ -989,6 +989,15 @@ app.get('/cockpit', (req, res) => {
   res.sendFile(path.join(__dirname, 'Stance Cockpit.html'));
 });
 
+// ─── Refonte UI : prévisualisation du nouveau front (web/dist) sous /v2 ─────
+// Les routes ci-dessus restent inchangées jusqu'à validation page par page.
+// Seules les pages déjà migrées ont une entrée ; /v2/sign-in, /v2/dashboard et
+// /v2/cockpit seront ajoutées à leur session de migration.
+const WEB_DIST = path.join(__dirname, 'web', 'dist');
+app.use('/v2/assets', express.static(path.join(WEB_DIST, 'assets'), { immutable: true, maxAge: '1y' }));
+app.get('/v2/favicon.svg', (req, res) => res.sendFile(path.join(WEB_DIST, 'favicon.svg')));
+app.get(['/v2', '/v2/'], (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
+
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`\n  Stance running → http://localhost:${PORT}`);

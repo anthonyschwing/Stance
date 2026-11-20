@@ -1,0 +1,26 @@
+import path from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// Servi par Express sous /v2 (voir server.js). Une entrée HTML par route.
+export default defineConfig({
+  base: '/v2/',
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': path.resolve(__dirname, './src') },
+  },
+  server: {
+    port: 5173,
+    // Toutes les routes /api/* (y compris /api/ask → /api/rag-ask) passent par Express.
+    proxy: { '/api': 'http://localhost:3000' },
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        // sign-in, dashboard et cockpit : entrées ajoutées à leur session de migration.
+      },
+    },
+  },
+})
