@@ -133,6 +133,11 @@ export const copilotText = {
   clear: { EN: "Clear conversation", FR: "Effacer la conversation" }, // d.cop.clear
   insightQ: { EN: "Tell me more about", FR: "En savoir plus sur" }, // d.cop.insightQ
   typing: { EN: "Stance is writing…", FR: "Stance rédige…" },
+  // Réponse structurée du RAG (libellés codés en dur en anglais dans formatStanceResponse jusqu'ici)
+  risk: { EN: "Risk", FR: "Risque" },
+  confidence: { EN: "Confidence", FR: "Confiance" },
+  recommendations: { EN: "Recommendations", FR: "Recommandations" },
+  you: { EN: "You", FR: "Vous" },
   suggestions: [
     { EN: "Why is attrition rising?", FR: "Pourquoi l'attrition augmente-t-elle ?" }, // d.cop.s1
     { EN: "Where is burnout risk highest?", FR: "Où le risque d'épuisement est-il le plus élevé ?" }, // d.cop.s2

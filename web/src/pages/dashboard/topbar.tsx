@@ -72,7 +72,7 @@ function Search({ onNav }: { onNav: (view: ViewId, empId: string | null) => void
       <Button
         variant="outline"
         onClick={() => setOpen(true)}
-        className="w-full justify-start gap-2 font-normal text-muted-foreground md:w-72"
+        className="w-full justify-start gap-2 font-normal text-muted-foreground @4xl/inset:w-64"
       >
         <SearchIcon />
         <span className="flex-1 truncate text-left">{t(search.placeholder)}</span>
@@ -197,7 +197,7 @@ export function Topbar({ view, onNav }: { view: ViewId; onNav: (view: ViewId, em
   const t = useT()
   const [density] = useDensity()
   return (
-    <header className="flex flex-col gap-4 border-b px-4 py-4 md:flex-row md:items-center md:px-6">
+    <header className="flex flex-col gap-4 border-b px-4 py-4 md:px-6 @4xl/inset:flex-row @4xl/inset:items-center">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>
@@ -211,7 +211,7 @@ export function Topbar({ view, onNav }: { view: ViewId; onNav: (view: ViewId, em
         <h1 className="truncate text-xl font-semibold tracking-tight">{t(viewTitle[view])}</h1>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="w-full md:w-auto">
+        <div className="w-full @4xl/inset:w-auto">
           <Search onNav={onNav} />
         </div>
         <LangSwitch />
