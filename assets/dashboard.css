@@ -64,6 +64,13 @@
 /* ---- Main column ---- */
 .main { display: flex; flex-direction: column; min-width: 0; }
 
+/* ---- Demo warning (dataset gate + every dashboard view) ---- */
+.demo-notice {
+  padding: 10px 20px; text-align: center; font-size: 13.5px; font-weight: 600; line-height: 1.4;
+  color: #1F1300; background: #F6B43A;
+}
+.gate-screen .demo-notice { border-radius: 10px; }
+
 /* ---- Data source context banner: IBM demo vs. imported client data ---- */
 .demo-banner {
   background: rgba(124,58,237,0.08);
@@ -680,7 +687,7 @@
 
 /* ---- Import gate (single entry point — replaces the old drop zone) ---- */
 .gate-screen {
-  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; align-content: center; gap: 20px; padding: 24px;
 }
 .import-gate {
   background: linear-gradient(180deg, rgba(17,24,39,.98), rgba(11,15,25,.99));

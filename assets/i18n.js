@@ -14,7 +14,6 @@
     'nav.use-cases':  "Cas d'usage",
     'nav.pricing':    'Tarifs',
     'nav.company':    'À propos',
-    'nav.login':      'Connexion',
     'nav.cta':        'Demander une démo',
 
     /* hero */
@@ -24,13 +23,6 @@
     'hero.lead':      "Stance transforme vos données RH en intelligence prédictive. Anticipez l'attrition, identifiez les signaux faibles et prenez des décisions éclairées — avant que les problèmes n'escaladent.",
     'hero.cta1':      'Démarrer gratuitement',
     'hero.cta2':      'Voir la démo',
-    'hero.trust1':    'RGPD conforme',
-    'hero.trust2':    'SSO entreprise',
-    'hero.trust3':    'SOC 2 Type II',
-
-    /* stage */
-    'stage.live':     'Données en direct',
-    'stage.url':      'app.humind.ai/exec',
 
     /* kpi labels */
     'kpi.health':     'Indice de Santé RH',
@@ -38,89 +30,18 @@
     'kpi.engagement': 'Engagement',
     'kpi.risk':       'Indice de Risque',
 
-    /* exec scores */
-    'exec.health-label': 'Santé Globale',
-    'exec.risk-label':   'Indice de Risque',
-    'exec.good':         'SOLIDE',
-    'exec.warn':         'SURVEILLER',
-    'exec.sig1t':        'Attrition Q3 en hausse',
-    'exec.sig1s':        'Engineering +9% vs trimestre précédent.',
-    'exec.sig2t':        'Action recommandée',
-    'exec.sig2s':        "Lancer des entretiens de rétention ciblés — 14 profils prioritaires identifiés.",
-
-    /* copilot */
-    'copilot.label':  'Stance AI',
-    'copilot.ph':     "Demandez Stance… ex : Quels sont les risques d'attrition dans notre équipe Ventes ?",
-    'copilot.demo':   "Risque d'attrition en EMEA — analyse en cours…",
-
-    /* ask stance */
-    'ask.eyebrow':    'Interrogez vos données RH',
-    'ask.h2a':        'Posez la question.',
-    'ask.h2b':        'Obtenez la réponse.',
-    'ask.lead':       "Stance comprend votre organisation. Posez n'importe quelle question sur votre workforce en langage naturel — et recevez une réponse précise, avec les données qui la soutiennent.",
-    'ask.q0':         'Attrition Ventes EMEA',
-    'ask.q1':         'Risque de burnout',
-    'ask.q2':         'Rétention toptalent',
-
-    /* how it works */
-    'hiw.eyebrow':    'Mise en place en 48h',
-    'hiw.h2':         'Simple. Rapide. Immédiat.',
-    'hiw.lead':       "Stance se connecte à vos SIRH en quelques clics. L'IA fait le reste.",
-    'hiw.s1.num':     '01',
-    'hiw.s1.title':   'Connectez vos sources',
-    'hiw.s1.desc':    'Workday, SAP, BambooHR, Personio ou votre propre SIRH.',
-    'hiw.s1.meta':    'Intégrations certifiées',
-    'hiw.s2.num':     '02',
-    'hiw.s2.title':   "L'IA structure et enrichit",
-    'hiw.s2.desc':    'Normalisation automatique et calcul des 40+ métriques Workforce.',
-    'hiw.s2.meta':    'Traitement en continu',
-    'hiw.s3.num':     '03',
-    'hiw.s3.title':   'Décidez avec confiance',
-    'hiw.s3.desc':    'Tableaux de bord exécutifs, alertes proactives et rapports CODIR.',
-    'hiw.s3.meta':    'Rapport CODIR inclus',
-
     /* use cases */
     'uc.eyebrow':     "Cas d'usage",
     'uc.h2':          'Une réponse pour chaque enjeu RH',
-    'uc.lead':        'Des équipes de 50 à 50 000 collaborateurs. Stance s\'adapte.',
-    'uc.0.title':     'Rétention des Talents',
-    'uc.0.desc':      "Identifiez les collaborateurs à risque avant qu'ils ne partent.",
-    'uc.0.stat':      '-34%',
-    'uc.0.unit':      "d'attrition non planifiée",
-    'uc.1.title':     'Intelligence Managériale',
-    'uc.1.desc':      'Détectez les signaux faibles dans vos équipes.',
-    'uc.1.stat':      '+28%',
-    'uc.1.unit':      "d'engagement équipe",
-    'uc.2.title':     'Planification Stratégique',
-    'uc.2.desc':      'Modélisez vos scénarios de croissance RH à 12–24 mois.',
-    'uc.2.stat':      '2.4×',
-    'uc.2.unit':      'meilleure précision prédictive',
 
     /* features */
     'feat.eyebrow':   'La plateforme',
     'feat.h2a':       'Tout ce dont vos RH',
     'feat.h2b':       'ont besoin',
-    'feat.0.title':   'Prédictions en Temps Réel',
-    'feat.0.desc':    'Modèles ML entraînés sur 10M+ profils RH.',
-    'feat.1.title':   'Rapports Exécutifs',
-    'feat.1.desc':    "Tableaux de bord CODIR prêts à l'emploi.",
-    'feat.2.title':   'Stance AI Copilot',
-    'feat.2.desc':    'Votre analyste RH disponible 24/7.',
-
-    /* stats */
-    'stat.0.val':     '98%',
-    'stat.0.label':   "précision des prédictions d'attrition",
-    'stat.1.val':     '48h',
-    'stat.1.label':   'pour un déploiement complet',
-    'stat.2.val':     '10M+',
-    'stat.2.label':   'profils analysés',
-    'stat.3.val':     '3×',
-    'stat.3.label':   'ROI moyen constaté',
 
     /* cta final */
     'cta.eyebrow':    'Commencer maintenant',
     'cta.h2':         'Prêt à voir votre workforce en temps réel ?',
-    'cta.lead':       'Rejoignez les équipes RH qui prennent de l\'avance.',
     'cta.btn1':       'Demander une démo',
     'cta.btn2':       'Créer un compte gratuit',
 
@@ -389,10 +310,8 @@
     'val.driver.Manager':      'Manager',
 
     /* ---- landing page nav ---- */
-    'nav.ask':      'Demandez à Stance',
     'nav.how':      'Comment ça marche',
     'nav.usecases': "Cas d'usage",
-    'nav.signin':   'Connexion',
     'nav.demo':     'Demander une démo',
     'nav.lang':     'Langue',
     'nav.lightmode': 'Mode clair',
@@ -413,37 +332,12 @@
     'gate.own.cta':        'Importer vos propres données RH (CSV ou Excel) →',
 
     /* ---- dashboard context banner ---- */
+    'demo.notice':     'Démo en cours de correction, chiffres non représentatifs.',
     'demo.banner':     "Démo basée sur le dataset IBM HR Analytics (1 470 employés)",
     'data.source.demo':      'Démo IBM',
     'data.source.client':    'Mes données',
     'data.banner.client':      'Affichage de vos données RH importées.',
     'data.banner.clientEmpty': "Aucune donnée importée pour l'instant — le traitement peut prendre quelques minutes après l'envoi. Revenez à la démo, ou vérifiez à nouveau sous peu.",
-
-    /* ---- stage (dashboard preview) ---- */
-    'stage.health':       'Score de Santé de la Workforce',
-    'stage.healthy':      'Sain',
-    'stage.health.delta': '▲ 3 pts vs. trimestre précédent',
-    'stage.risk':         'Indice de Risque de la Workforce',
-    'stage.moderate':     'Modéré',
-    'stage.risk.delta':   '▼ 5 pts — risque en baisse',
-    'stage.fc.label':     'Prévision de la Workforce · 12 mois',
-    'stage.fc.title':     "Attrition projetée à 14 % au T4",
-    'stage.now':          'MAINTENANT',
-    'stage.exec':         'Résumé Exécutif',
-    'stage.exec.narr':    'La santé de la workforce est <b>stable et en amélioration</b>. Le risque reste concentré sur <b>2 des 14 unités</b>. Agir maintenant permettrait de protéger <span class="pos">4,2 M€</span> de coûts de remplacement et <b>140 postes</b> sur les 12 prochains mois.',
-    'stage.rec':          'Recommandations IA',
-    'stage.rec1.t':       'Prioriser la rétention Ventes EMEA',
-    'stage.rec1.s':       'Révision ciblée des rémunérations · ~140 postes à risque.',
-    'stage.rec2.t':       'Rééquilibrer la charge Engineering',
-    'stage.rec2.s':       'Heures supp. +42 % · cluster d\'épuisement en formation.',
-    'stage.ph':           'Posez votre question ici',
-    'stage.ask':          'Demander',
-
-    /* ---- ask stance section ---- */
-    'ask.eyebrow': 'Interrogez Stance',
-    'ask.h2':      'Posez la question. Obtenez la décision.',
-    'ask.lead':    "Stance analyse chaque signal RH et répond en langage naturel — avec le raisonnement, la confiance et l'action recommandée derrière chaque réponse.",
-    'ask.query':   'Question exécutive',
 
     /* ---- how it works ---- */
     'how.eyebrow':  'Comment ça marche',
@@ -451,7 +345,6 @@
     'how.lead':     'Trois étapes de la donnée brute aux recommandations exécutives — sans équipe data, sans projets trimestriels.',
     'how.s1.t':     'Connectez',
     'how.s1.p':     'Synchronisez votre SIRH, enquêtes, paie et tableurs en quelques minutes. Stance cartographie et unifie vos données RH automatiquement.',
-    'how.s1.meta':  'SIRH · <b>40+ connecteurs</b>',
     'how.s2.t':     'Analysez',
     'how.s2.p':     "L'IA détecte les tendances, risques et opportunités cachés à travers les unités — en scorant chaque signal et en expliquant les facteurs sous-jacents.",
     'how.s2.meta':  'Moteur IA · <b>explicable</b>',
@@ -465,25 +358,16 @@
     'uc.lead':    "Du risque talent à la succession, Stance transforme les données RH en résultats stratégiques sur lesquels le leadership est évalué.",
     'uc1.t':  "Réduire l'Attrition",
     'uc1.p':  "Identifiez les départs regrettés avant qu'ils n'arrivent et agissez sur les leviers de rémunération, charge et management.",
-    'uc1.v':  '−4,2 M€',
-    'uc1.s':  'de coûts de remplacement protégés',
     'uc2.t':  "Détecter l'Épuisement",
     'uc2.p':  "Détectez les clusters d'épuisement depuis les heures supplémentaires, les congés et la charge — des semaines avant qu'ils n'apparaissent dans les enquêtes.",
-    'uc2.s':  'de pic de suractivité détecté',
     'uc3.t':  'Améliorer la Rétention',
     'uc3.p':  "Modélisez l'impact des interventions avant d'investir, et allouez le budget de rétention là où il fait la différence.",
-    'uc3.s':  'de rétention projetée sur 12 mois',
     'uc4.t':  'Prévision de la Workforce',
-    'uc4.p':  'Projetez effectifs, attrition et coûts sur 3–24 mois, avec modélisation de scénarios pour chaque plan stratégique.',
-    'uc4.v':  '24 mois',
-    'uc4.s':  "d'horizon prédictif",
+    'uc4.p':  'Projetez effectifs, attrition et coûts, avec modélisation de scénarios pour chaque plan stratégique.',
     'uc5.t':  'Détection du Risque Talent',
     'uc5.p':  'Scorez le risque de départ dans chaque unité et cohorte — classé, expliqué et prêt pour la revue de direction.',
-    'uc5.s':  'unités scorées en continu',
     'uc6.t':  'Planification de la Succession',
     'uc6.p':  "Identifiez l'exposition aux rôles critiques et la profondeur du banc pour que les transitions de leadership ne surprennent jamais le conseil.",
-    'uc6.v':  '2 sur 14',
-    'uc6.s':  'unités signalées à risque',
 
     /* ---- features ---- */
     'feat.eyebrow': 'Les capacités',
@@ -500,14 +384,13 @@
     /* ---- final CTA ---- */
     'cta.eyebrow': 'Intelligence RH Executive',
     'cta.h2':      'Pilotez la stratégie RH avec une aide à la décision.',
-    'cta.lead':    "Rejoignez les équipes de direction qui utilisent Stance pour anticiper les risques RH, agir sur les recommandations IA et décider avec confiance — des trimestres à l'avance.",
     'cta.see':     'Voir Stance en action',
     'cta.demo':    'Demander une démo',
 
     /* ---- footer ---- */
     'foot.features':  'Fonctionnalités',
     'foot.dashboard': 'Tableau de bord',
-    'foot.meta':      '© 2026 Stance · SOC 2 Type II · RGPD · ISO 27001',
+    'foot.meta':      '© 2026 Stance',
   };
 
   /* ---- state ---- */

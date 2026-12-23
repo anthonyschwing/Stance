@@ -5,6 +5,9 @@ import { LINKEDIN, Logo, PiedDePage } from "./elements"
 // Adresse de la vidéo de démo. Tant qu'elle vaut null, l'emplacement reste masqué.
 const VIDEO_DEMO: string | null = null
 
+// Démo en cours de correction : les deux boutons vers /dashboard restent masqués.
+const DEMO_OUVERTE: boolean = false
+
 const pourcent = (n: number) =>
   `${n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0%`
 
@@ -62,10 +65,12 @@ export function Accueil() {
                 personnel d’Anthony Schwing, à la croisée des RH, de la data et de l’IA.
               </p>
               <div className="ac-actions">
-                <a className="ac-bouton" href="/dashboard">
-                  Voir la démo
-                </a>
-                <a className="ac-bouton ac-bouton-contour" href={LINKEDIN}>
+                {DEMO_OUVERTE && (
+                  <a className="ac-bouton" href="/dashboard">
+                    Voir la démo
+                  </a>
+                )}
+                <a className={DEMO_OUVERTE ? "ac-bouton ac-bouton-contour" : "ac-bouton"} href={LINKEDIN}>
                   Me contacter
                 </a>
               </div>
@@ -180,7 +185,7 @@ export function Accueil() {
 
             <p className="ac-local">
               J’ai conçu Stance avec N8N pour les agents, Airtable pour les données, l’API Claude pour la rédaction et
-              Claude Code pour le développement. Les agents tournent en local.
+              Claude Code pour le développement. Les agents sont en cours de passage sur N8N.
             </p>
             {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
           </div>
@@ -238,9 +243,11 @@ export function Accueil() {
               Calculé sur le jeu de données fictif IBM HR Analytics, {donnees.total.toLocaleString("fr-FR")} salariés
               dont {donnees.partis} partis. Les groupes de moins de 20 personnes ne sont pas affichés.
             </p>
-            <a className="ac-bouton" href="/dashboard">
-              Ouvrir le dashboard
-            </a>
+            {DEMO_OUVERTE && (
+              <a className="ac-bouton" href="/dashboard">
+                Ouvrir le dashboard
+              </a>
+            )}
           </div>
         </section>
 

@@ -4,7 +4,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // Servi par Express sous /v2 (voir server.js). Une entrée HTML par route.
-export default defineConfig({
+// `--mode public` (déploiement Vercel) ne compile que les pages ouvertes aux visiteurs.
+export default defineConfig(({ mode }) => ({
   base: '/v2/',
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -20,10 +21,12 @@ export default defineConfig({
       input: {
         main: path.resolve(__dirname, 'index.html'),
         'mentions-legales': path.resolve(__dirname, 'mentions-legales.html'),
-        'sign-in': path.resolve(__dirname, 'sign-in.html'),
-        dashboard: path.resolve(__dirname, 'dashboard.html'),
-        cockpit: path.resolve(__dirname, 'cockpit.html'),
+        ...(mode === 'public' ? {} : {
+          'sign-in': path.resolve(__dirname, 'sign-in.html'),
+          dashboard: path.resolve(__dirname, 'dashboard.html'),
+          cockpit: path.resolve(__dirname, 'cockpit.html'),
+        }),
       },
     },
   },
-})
+}))

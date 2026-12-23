@@ -6,6 +6,17 @@ const XLSX = require('xlsx');
 const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('./field-schema');
 
 const app = express();
+// ─── Import kill switch ─────────────────────────────────────────────────────
+// Hiding the button is not enough: these routes need no login. Keep in sync
+// with IMPORT_ENABLED in assets/dashboard-app.jsx. Runs before the body parser
+// so that nothing sent to a blocked route is read.
+const IMPORT_ENABLED = false;
+
+app.use(['/api/upload', '/api/import'], (req, res, next) => {
+  if (IMPORT_ENABLED) return next();
+  res.status(403).json({ error: 'Import is disabled' });
+});
+
 // Default 100kb limit is too small for a base64-encoded Excel HR export
 app.use(express.json({ limit: '15mb' }));
 
@@ -968,6 +979,9 @@ app.get('/api/health', (req, res) => {
 
 // ─── Static files ────────────────────────────────────────────────────────────
 
+// Pages withdrawn from the public site.
+app.get(['/sign-in', '/signin.html', '/landing.html'], (req, res) => res.redirect('/'));
+
 // Liste blanche : seul assets/ est servi en statique. Les pages HTML passent
 // par les routes explicites ci-dessous (sendFile). Servir __dirname exposait
 // tout le repo (server.js, package.json, api/, rag/, tests, .git/config...).
@@ -975,7 +989,6 @@ app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'index.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'Stance Dashboard.html')));
 app.get('/employee', (req, res) => res.redirect('/dashboard#employee'));
-app.get('/sign-in', (req, res) => res.sendFile(path.join(__dirname, 'signin.html')));
 
 // Cockpit is a distinct navigation space for Direction/COMEX — gated by the
 // lightweight `stance_role` cookie set at sign-in (see signin.html). This is
@@ -997,15 +1010,24 @@ app.use('/v2/assets', express.static(path.join(WEB_DIST, 'assets'), { immutable:
 app.get('/v2/favicon.svg', (req, res) => res.sendFile(path.join(WEB_DIST, 'favicon.svg')));
 app.get(['/v2', '/v2/'], (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
 app.get('/v2/mentions-legales', (req, res) => res.sendFile(path.join(WEB_DIST, 'mentions-legales.html')));
-app.get('/v2/sign-in', (req, res) => res.sendFile(path.join(WEB_DIST, 'sign-in.html')));
-app.get('/v2/dashboard', (req, res) => res.sendFile(path.join(WEB_DIST, 'dashboard.html')));
-// Même garde que /cockpit (cookie stance_role), redirections vers les pages /v2.
-app.get('/v2/cockpit', (req, res) => {
-  const role = getCookie(req, 'stance_role');
-  if (!role) return res.redirect('/v2/sign-in');
-  if (role !== 'Direction') return res.redirect('/v2/dashboard');
-  res.sendFile(path.join(WEB_DIST, 'cockpit.html'));
-});
+// Pages /v2 encore en préparation (chiffres de démo, connexion, import) : le build
+// Vercel (`vercel-build`) ne les compile pas. Leurs adresses renvoient alors vers
+// les pages publiques corrigées. En local, `npm run build` dans web/ les compile.
+if (fs.existsSync(path.join(WEB_DIST, 'dashboard.html'))) {
+  app.get('/v2/sign-in', (req, res) => res.sendFile(path.join(WEB_DIST, 'sign-in.html')));
+  app.get('/v2/dashboard', (req, res) => res.sendFile(path.join(WEB_DIST, 'dashboard.html')));
+  // Même garde que /cockpit (cookie stance_role), redirections vers les pages /v2.
+  app.get('/v2/cockpit', (req, res) => {
+    const role = getCookie(req, 'stance_role');
+    if (!role) return res.redirect('/v2/sign-in');
+    if (role !== 'Direction') return res.redirect('/v2/dashboard');
+    res.sendFile(path.join(WEB_DIST, 'cockpit.html'));
+  });
+} else {
+  app.get('/v2/sign-in', (req, res) => res.redirect('/'));
+  app.get('/v2/dashboard', (req, res) => res.redirect('/dashboard'));
+  app.get('/v2/cockpit', (req, res) => res.redirect('/cockpit'));
+}
 
 if (require.main === module) {
   app.listen(PORT, () => {

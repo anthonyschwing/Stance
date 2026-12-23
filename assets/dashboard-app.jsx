@@ -151,10 +151,19 @@ function ThemeToggle() {
 /* Single entry point: Stance only knows how to interpret the IBM HR
    Analytics dataset today, so the gate offers exactly one action instead
    of implying arbitrary-file import is supported. */
+/* File import is hidden while the demo is being fixed — set to true to restore,
+   together with IMPORT_ENABLED in server.js (API routes). */
+const IMPORT_ENABLED = false;
+
+function DemoNotice() {
+  return <div className="demo-notice" role="status">{window.T('demo.notice', 'Demo being fixed, figures are not representative.')}</div>;
+}
+
 function ImportGate({ onLoad }) {
   const [showImport, setShowImport] = uState(false);
   return (
     <div className="gate-screen">
+      <DemoNotice />
       <div className="import-gate">
         <h2>{window.T('gate.title', 'Load the dataset')}</h2>
         <p>{window.T('gate.desc', "This Stance demo analyzes the IBM HR Analytics Employee Attrition dataset — the standard reference in HR research, used to illustrate the analysis engine's capabilities.")}</p>
@@ -162,13 +171,13 @@ function ImportGate({ onLoad }) {
           {window.T('gate.cta', 'Load the IBM HR dataset')}
           <span className="btn-sub">{window.T('gate.cta.sub', '1,470 employees · results in 3 seconds')}</span>
         </button>
-        <div className="future-feature">
+        {IMPORT_ENABLED && <div className="future-feature">
           <button className="btn-ghost" style={{ fontSize: 13 }} onClick={() => setShowImport(true)}>
             {window.T('gate.own.cta', 'Import your own HR data (CSV or Excel) →')}
           </button>
-        </div>
+        </div>}
       </div>
-      {showImport && <ImportFlow onClose={() => setShowImport(false)} />}
+      {IMPORT_ENABLED && showImport && <ImportFlow onClose={() => setShowImport(false)} />}
     </div>);
 }
 
@@ -607,16 +616,16 @@ function App() {
               <span>{T('d.nav.cockpit', 'Cockpit — Direction view')}</span>
             </a>
           }
-          <a className="userchip" href="/sign-in" style={{ textDecoration: 'none' }}>
+          <div className="userchip">
             <span className="av">CL</span>
             <div style={{ flex: 1 }}><div className="un">Claire Lefèvre</div><div className="ur">{T('d.userrole', 'Chief People Officer')}</div></div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2"><path d="M8 9l4-4 4 4M8 15l4 4 4-4" /></svg>
-          </a>
+          </div>
         </div>
       </aside>
       {sideOpen && <button className="side-scrim" aria-label="Close menu" onClick={() => setSideOpen(false)}></button>}
 
       <div className="main">
+        <DemoNotice />
         <div className="demo-banner">
           {dataSource === 'Client Import'
             ? (dataEmpty

@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "vercel-build": "npm --prefix web ci --include=dev && npm --prefix web run build:public",
     "test": "node --test",
     "test:responsive": "playwright test"
   },
