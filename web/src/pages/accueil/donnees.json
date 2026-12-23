@@ -1,0 +1,702 @@
+{
+  "total": 1470,
+  "partis": 237,
+  "presents": 1233,
+  "bareme": [
+    {
+      "cle": "heures",
+      "points": 17,
+      "libelle": "Heures supplémentaires"
+    },
+    {
+      "cle": "niveau",
+      "points": 12,
+      "libelle": "Premier niveau de poste"
+    },
+    {
+      "cle": "equilibre",
+      "points": 11,
+      "libelle": "Équilibre de vie noté 1"
+    },
+    {
+      "cle": "anciennete",
+      "points": 11,
+      "libelle": "Deux ans d'ancienneté ou moins"
+    },
+    {
+      "cle": "actions",
+      "points": 11,
+      "libelle": "Aucune stock-option"
+    },
+    {
+      "cle": "environnement",
+      "points": 10,
+      "libelle": "Environnement noté 1"
+    },
+    {
+      "cle": "deplacements",
+      "points": 8,
+      "libelle": "Déplacements fréquents"
+    },
+    {
+      "cle": "satisfaction",
+      "points": 7,
+      "libelle": "Satisfaction au travail notée 1"
+    },
+    {
+      "cle": "promotion",
+      "points": 7,
+      "libelle": "Pas de promotion depuis cinq ans ou plus"
+    },
+    {
+      "cle": "implication",
+      "points": 6,
+      "libelle": "Implication notée 1 ou 2"
+    }
+  ],
+  "seuils": [
+    {
+      "seuil": 25,
+      "signales": 479,
+      "partDeparts": 29.6,
+      "manques": 36
+    },
+    {
+      "seuil": 30,
+      "signales": 327,
+      "partDeparts": 36.5,
+      "manques": 49
+    },
+    {
+      "seuil": 35,
+      "signales": 193,
+      "partDeparts": 45.5,
+      "manques": 76
+    },
+    {
+      "seuil": 40,
+      "signales": 114,
+      "partDeparts": 53.1,
+      "manques": 108
+    },
+    {
+      "seuil": 45,
+      "signales": 63,
+      "partDeparts": 60.4,
+      "manques": 141
+    },
+    {
+      "seuil": 50,
+      "signales": 26,
+      "partDeparts": 71.7,
+      "manques": 171
+    },
+    {
+      "seuil": 55,
+      "signales": 11,
+      "partDeparts": 79.6,
+      "manques": 194
+    },
+    {
+      "seuil": 60,
+      "signales": 2,
+      "partDeparts": 90,
+      "manques": 219
+    }
+  ],
+  "barres": [
+    {
+      "score": 0,
+      "annees": 4,
+      "criteres": [],
+      "mobile": false
+    },
+    {
+      "score": 18,
+      "annees": 5,
+      "criteres": [
+        "niveau",
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 31,
+      "annees": 11,
+      "criteres": [
+        "actions",
+        "satisfaction",
+        "promotion",
+        "implication"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 10,
+      "annees": 4,
+      "criteres": [
+        "environnement"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 23,
+      "annees": 5,
+      "criteres": [
+        "heures",
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 40,
+      "annees": 4,
+      "criteres": [
+        "heures",
+        "niveau",
+        "actions"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 15,
+      "annees": 11,
+      "criteres": [
+        "deplacements",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 28,
+      "annees": 10,
+      "criteres": [
+        "actions",
+        "environnement",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 6,
+      "annees": 5,
+      "criteres": [
+        "implication"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 21,
+      "annees": 1,
+      "criteres": [
+        "anciennete",
+        "environnement"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 34,
+      "annees": 9,
+      "criteres": [
+        "heures",
+        "environnement",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 11,
+      "annees": 22,
+      "criteres": [
+        "actions"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 24,
+      "annees": 22,
+      "criteres": [
+        "heures",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 55,
+      "annees": 1,
+      "criteres": [
+        "niveau",
+        "equilibre",
+        "anciennete",
+        "actions",
+        "environnement"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 18,
+      "annees": 0,
+      "criteres": [
+        "anciennete",
+        "satisfaction"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 31,
+      "annees": 1,
+      "criteres": [
+        "niveau",
+        "anciennete",
+        "deplacements"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 8,
+      "annees": 4,
+      "criteres": [
+        "deplacements"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 23,
+      "annees": 3,
+      "criteres": [
+        "niveau",
+        "actions"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 40,
+      "annees": 0,
+      "criteres": [
+        "niveau",
+        "anciennete",
+        "actions",
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 14,
+      "annees": 10,
+      "criteres": [
+        "satisfaction",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 28,
+      "annees": 4,
+      "criteres": [
+        "heures",
+        "actions"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 0,
+      "annees": 11,
+      "criteres": [],
+      "mobile": false
+    },
+    {
+      "score": 19,
+      "annees": 8,
+      "criteres": [
+        "niveau",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 34,
+      "annees": 2,
+      "criteres": [
+        "niveau",
+        "anciennete",
+        "actions"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 11,
+      "annees": 8,
+      "criteres": [
+        "actions"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 24,
+      "annees": 10,
+      "criteres": [
+        "actions",
+        "satisfaction",
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 48,
+      "annees": 12,
+      "criteres": [
+        "niveau",
+        "actions",
+        "environnement",
+        "deplacements",
+        "promotion"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 17,
+      "annees": 10,
+      "criteres": [
+        "environnement",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 30,
+      "annees": 3,
+      "criteres": [
+        "niveau",
+        "actions",
+        "satisfaction"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 7,
+      "annees": 10,
+      "criteres": [
+        "satisfaction"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 23,
+      "annees": 1,
+      "criteres": [
+        "niveau",
+        "anciennete"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 39,
+      "annees": 1,
+      "criteres": [
+        "heures",
+        "anciennete",
+        "actions"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 13,
+      "annees": 14,
+      "criteres": [
+        "promotion",
+        "implication"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 27,
+      "annees": 10,
+      "criteres": [
+        "actions",
+        "environnement",
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 0,
+      "annees": 9,
+      "criteres": [],
+      "mobile": false
+    },
+    {
+      "score": 19,
+      "annees": 4,
+      "criteres": [
+        "actions",
+        "deplacements"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 34,
+      "annees": 0,
+      "criteres": [
+        "niveau",
+        "anciennete",
+        "actions"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 11,
+      "annees": 5,
+      "criteres": [
+        "actions"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 24,
+      "annees": 4,
+      "criteres": [
+        "heures",
+        "satisfaction"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 46,
+      "annees": 4,
+      "criteres": [
+        "heures",
+        "niveau",
+        "actions",
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 17,
+      "annees": 5,
+      "criteres": [
+        "heures"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 29,
+      "annees": 5,
+      "criteres": [
+        "niveau",
+        "actions",
+        "implication"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 7,
+      "annees": 6,
+      "criteres": [
+        "satisfaction"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 22,
+      "annees": 3,
+      "criteres": [
+        "niveau",
+        "environnement"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 37,
+      "annees": 2,
+      "criteres": [
+        "niveau",
+        "anciennete",
+        "deplacements",
+        "implication"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 12,
+      "annees": 10,
+      "criteres": [
+        "niveau"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 26,
+      "annees": 5,
+      "criteres": [
+        "actions",
+        "deplacements",
+        "satisfaction"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 0,
+      "annees": 7,
+      "criteres": [],
+      "mobile": true
+    },
+    {
+      "score": 18,
+      "annees": 10,
+      "criteres": [
+        "actions",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 33,
+      "annees": 2,
+      "criteres": [
+        "niveau",
+        "anciennete",
+        "environnement"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 11,
+      "annees": 2,
+      "criteres": [
+        "anciennete"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 23,
+      "annees": 10,
+      "criteres": [
+        "niveau",
+        "actions"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 43,
+      "annees": 20,
+      "criteres": [
+        "heures",
+        "equilibre",
+        "deplacements",
+        "promotion"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 17,
+      "annees": 4,
+      "criteres": [
+        "heures"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 29,
+      "annees": 2,
+      "criteres": [
+        "niveau",
+        "anciennete",
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 6,
+      "annees": 13,
+      "criteres": [
+        "implication"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 21,
+      "annees": 10,
+      "criteres": [
+        "actions",
+        "environnement"
+      ],
+      "mobile": true
+    },
+    {
+      "score": 35,
+      "annees": 36,
+      "criteres": [
+        "heures",
+        "actions",
+        "satisfaction"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 12,
+      "annees": 5,
+      "criteres": [
+        "niveau"
+      ],
+      "mobile": false
+    },
+    {
+      "score": 25,
+      "annees": 7,
+      "criteres": [
+        "environnement",
+        "deplacements",
+        "promotion"
+      ],
+      "mobile": true
+    }
+  ],
+  "cockpit": {
+    "taux": 16.1,
+    "critique": 11,
+    "eleve": 103,
+    "tranches": [
+      "0 à 2 ans",
+      "3 à 5 ans",
+      "6 à 10 ans",
+      "11 ans et plus"
+    ],
+    "services": [
+      {
+        "libelle": "Commercial",
+        "cases": [
+          35,
+          20.5,
+          13.9,
+          14.6
+        ]
+      },
+      {
+        "libelle": "RH",
+        "cases": [
+          null,
+          17.4,
+          null,
+          null
+        ]
+      },
+      {
+        "libelle": "R&D",
+        "cases": [
+          26.5,
+          10.9,
+          11.9,
+          4.5
+        ]
+      }
+    ]
+  },
+  "commercial": {
+    "taux": 20.6,
+    "avecHeures": 37.5,
+    "sansHeures": 13.8,
+    "jusquaDeuxAns": 35,
+    "aPartirDeSixAns": 14.2
+  }
+}
