@@ -167,42 +167,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  /* ---- hero copilot demo ---- */
-  var form = document.getElementById('heroCopilot');
-  if (form) {
-    var answers = {
-      en: {
-        emea: "EMEA Sales attrition is driven by the 1–2y tenure cohort (+31% risk). Top drivers: compensation (42%) and workload (18%). Recommended: targeted retention for 38 high-risk reps — projected −9% attrition, protecting ~€1.4M in cost-to-replace this quarter.",
-        burnout: "Engineering shows a burnout precursor: after-hours activity +42% over 3 weeks, concentrated in Platform. Recommend rebalancing on-call load and a manager check-in cadence — modeled to cut burnout index by 6 pts.",
-        default: "Across 12,480 employees, risk is concentrated, not systemic: 2 units drive 64% of projected exits. Workforce Health is 78/100 (▲5). Recommended focus: EMEA Sales retention + Engineering workload — projected to protect ~€1.4M over two quarters."
-      },
-      fr: {
-        emea: "L'attrition des Ventes EMEA est portée par la cohorte 1–2 ans (+31 % de risque). Facteurs principaux : rémunération (42 %) et charge de travail (18 %). Recommandé : rétention ciblée pour 38 commerciaux à risque — projetée à −9 % d'attrition, protégeant ~1,4 M€ de coûts de remplacement ce trimestre.",
-        burnout: "L'ingénierie présente un signe précurseur d'épuisement : activité hors heures +42 % sur 3 semaines, concentrée sur Platform. Recommandé : rééquilibrer la charge d'astreinte et instaurer un rythme de points managers — modélisé pour réduire l'indice d'épuisement de 6 pts.",
-        default: "Sur 12 480 employés, le risque est concentré, pas systémique : 2 unités concentrent 64 % des départs projetés. La santé des effectifs est de 78/100 (▲5). Priorités recommandées : rétention Ventes EMEA + charge Ingénierie — projetées pour protéger ~1,4 M€ sur deux trimestres."
-      }
-    };
-    function answerLang() { return (window.StanceI18N && window.StanceI18N.getLang() === 'fr') ? 'fr' : 'en'; }
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var q = (document.getElementById('heroInput').value || '').toLowerCase();
-      var key = 'default';
-      if (q.indexOf('emea') > -1 || q.indexOf('sales') > -1 || q.indexOf('vente') > -1 || q.indexOf('attrition') > -1) key = 'emea';
-      if (q.indexOf('burnout') > -1 || q.indexOf('engineer') > -1 || q.indexOf('épuis') > -1 || q.indexOf('ingéni') > -1 || q.indexOf('overtime') > -1) key = 'burnout';
-      var box = document.getElementById('heroAnswer');
-      var txt = document.getElementById('heroAnswerText');
-      box.style.display = 'flex';
-      txt.textContent = '';
-      var full = answers[answerLang()][key], i = 0;
-      (function type() {
-        txt.textContent = full.slice(0, i);
-        i += 3;
-        if (i < full.length + 3) setTimeout(type, 12);
-        else txt.textContent = full;
-      })();
-    });
-  }
-
   /* ===================== TWEAKS ENGINE ===================== */
 
   /* accent — 'purple' clears overrides so the Brand Kit purple shows */

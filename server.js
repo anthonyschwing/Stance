@@ -6,6 +6,17 @@ const XLSX = require('xlsx');
 const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('./field-schema');
 
 const app = express();
+// ─── Import kill switch ─────────────────────────────────────────────────────
+// Hiding the button is not enough: these routes need no login. Keep in sync
+// with IMPORT_ENABLED in assets/dashboard-app.jsx. Runs before the body parser
+// so that nothing sent to a blocked route is read.
+const IMPORT_ENABLED = false;
+
+app.use(['/api/upload', '/api/import'], (req, res, next) => {
+  if (IMPORT_ENABLED) return next();
+  res.status(403).json({ error: 'Import is disabled' });
+});
+
 // Default 100kb limit is too small for a base64-encoded Excel HR export
 app.use(express.json({ limit: '15mb' }));
 
@@ -942,11 +953,14 @@ app.get('/api/health', (req, res) => {
 
 // ─── Static files ────────────────────────────────────────────────────────────
 
+// Pages withdrawn from the public site. Must stay before express.static, which
+// would otherwise keep serving the .html files by their direct URL.
+app.get(['/sign-in', '/signin.html', '/landing.html'], (req, res) => res.redirect('/'));
+
 app.use(express.static(path.join(__dirname)));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'Stance Landing.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'Stance Dashboard.html')));
 app.get('/employee', (req, res) => res.redirect('/dashboard#employee'));
-app.get('/sign-in', (req, res) => res.sendFile(path.join(__dirname, 'signin.html')));
 
 // Cockpit is a distinct navigation space for Direction/COMEX — gated by the
 // lightweight `stance_role` cookie set at sign-in (see signin.html). This is
