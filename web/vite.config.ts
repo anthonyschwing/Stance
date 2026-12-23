@@ -19,6 +19,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'index.html'),
+        'mentions-legales': path.resolve(__dirname, 'mentions-legales.html'),
         'sign-in': path.resolve(__dirname, 'sign-in.html'),
         dashboard: path.resolve(__dirname, 'dashboard.html'),
         cockpit: path.resolve(__dirname, 'cockpit.html'),

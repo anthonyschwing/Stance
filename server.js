@@ -996,6 +996,7 @@ const WEB_DIST = path.join(__dirname, 'web', 'dist');
 app.use('/v2/assets', express.static(path.join(WEB_DIST, 'assets'), { immutable: true, maxAge: '1y' }));
 app.get('/v2/favicon.svg', (req, res) => res.sendFile(path.join(WEB_DIST, 'favicon.svg')));
 app.get(['/v2', '/v2/'], (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
+app.get('/v2/mentions-legales', (req, res) => res.sendFile(path.join(WEB_DIST, 'mentions-legales.html')));
 app.get('/v2/sign-in', (req, res) => res.sendFile(path.join(WEB_DIST, 'sign-in.html')));
 app.get('/v2/dashboard', (req, res) => res.sendFile(path.join(WEB_DIST, 'dashboard.html')));
 // Même garde que /cockpit (cookie stance_role), redirections vers les pages /v2.

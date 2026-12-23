@@ -13,14 +13,14 @@ const NB_BARRES = 60;
 const BAREME = [
   { cle: 'heures', points: 17, libelle: 'Heures supplémentaires', test: f => f.OverTime === 'Yes' },
   { cle: 'niveau', points: 12, libelle: 'Premier niveau de poste', test: f => +f.JobLevel === 1 },
-  { cle: 'equilibre', points: 11, libelle: 'Équilibre de vie noté 1', test: f => +f.WorkLifeBalance === 1 },
+  { cle: 'equilibre', points: 11, libelle: 'Équilibre de vie noté 1 sur 4', test: f => +f.WorkLifeBalance === 1 },
   { cle: 'anciennete', points: 11, libelle: "Deux ans d'ancienneté ou moins", test: f => +f.YearsAtCompany <= 2 },
   { cle: 'actions', points: 11, libelle: 'Aucune stock-option', test: f => +f.StockOptionLevel === 0 },
-  { cle: 'environnement', points: 10, libelle: 'Environnement noté 1', test: f => +f.EnvironmentSatisfaction === 1 },
+  { cle: 'environnement', points: 10, libelle: 'Environnement noté 1 sur 4', test: f => +f.EnvironmentSatisfaction === 1 },
   { cle: 'deplacements', points: 8, libelle: 'Déplacements fréquents', test: f => f.BusinessTravel === 'Travel_Frequently' },
-  { cle: 'satisfaction', points: 7, libelle: 'Satisfaction au travail notée 1', test: f => +f.JobSatisfaction === 1 },
+  { cle: 'satisfaction', points: 7, libelle: 'Satisfaction au travail notée 1 sur 4', test: f => +f.JobSatisfaction === 1 },
   { cle: 'promotion', points: 7, libelle: 'Pas de promotion depuis cinq ans ou plus', test: f => +f.YearsSinceLastPromotion >= 5 },
-  { cle: 'implication', points: 6, libelle: 'Implication notée 1 ou 2', test: f => +f.JobInvolvement <= 2 },
+  { cle: 'implication', points: 6, libelle: 'Implication notée 1 ou 2 sur 4', test: f => +f.JobInvolvement <= 2 },
 ];
 
 // Le fichier IBM ne contient ni guillemets ni virgules dans ses valeurs.
