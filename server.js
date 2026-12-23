@@ -972,7 +972,7 @@ app.get('/api/health', (req, res) => {
 // par les routes explicites ci-dessous (sendFile). Servir __dirname exposait
 // tout le repo (server.js, package.json, api/, rag/, tests, .git/config...).
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'Stance Landing.html')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'index.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'Stance Dashboard.html')));
 app.get('/employee', (req, res) => res.redirect('/dashboard#employee'));
 app.get('/sign-in', (req, res) => res.sendFile(path.join(__dirname, 'signin.html')));

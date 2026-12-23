@@ -37,7 +37,7 @@ export function Accueil() {
       </a>
       <header className="ac-aplat-lavande">
         <div className="ac-cadre ac-entete">
-          <a href="/v2" aria-label="Stance, accueil">
+          <a href="/" aria-label="Stance, accueil">
             <Logo />
           </a>
           <nav aria-label="Navigation principale">
