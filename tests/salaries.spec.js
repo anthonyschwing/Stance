@@ -337,3 +337,38 @@ test('depuis le Cockpit : « Voir les salariés » et le menu', async ({ page })
   await page.getByRole('navigation').getByRole('link', { name: 'Cockpit' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 });
+
+test('390 px : aucun intitulé de poste ne déborde, dans la liste ni dans la fiche', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/salaries?seuil=25&lignes=480');
+  await expect(lignes(page)).toHaveCount(479);
+  await page.evaluate(() => document.fonts.ready);
+  const r = await page.evaluate(() => {
+    const cadre = document.querySelector('.sl-table').getBoundingClientRect();
+    const defauts = [];
+    const postes = new Set();
+    for (const tr of document.querySelectorAll('.sl-table tbody tr')) {
+      const [poste, service] = ['.sl-poste', '.sl-service'].map((c) => {
+        const zone = document.createRange();
+        zone.selectNodeContents(tr.querySelector(c));
+        return zone.getBoundingClientRect();
+      });
+      const nom = tr.querySelector('.sl-poste').textContent;
+      postes.add(nom);
+      if (poste.left < cadre.left - 1 || poste.right > service.left || service.right > cadre.right + 1 || cadre.right > innerWidth) defauts.push(nom);
+    }
+    return { defauts, postes: [...postes], deborde: document.documentElement.scrollWidth - innerWidth };
+  });
+  expect(r.defauts).toEqual([]);
+  expect(r.deborde).toBe(0);
+  for (const p of ['Délégué médical', 'Chargé d’affaires', 'Chargé de ressources humaines']) {
+    expect(r.postes).toContain(p);
+    await page.goto('/salaries?seuil=25&lignes=480');
+    await lignes(page).filter({ hasText: p }).first().getByRole('link').click();
+    await expect(page.locator('.sl-identite p').first()).toContainText(p);
+    expect((await page.evaluate(controler)).deborde).toBe(0);
+  }
+  await page.goto('/salaries?seuil=25&service=RH');
+  await expect(h1(page)).toHaveText(/salariés/);
+  await page.screenshot({ path: path.join(CAPTURES, 'liste-rh-390.png') });
+});
