@@ -1,0 +1,119 @@
+/* Liste et fiche des salariés. Complète accueil.css et vue-cockpit.css.
+   Tailles relevées dans docs/salaries-maquette.html et docs/fiche-maquette.html. */
+
+/* Liste */
+.sl-ouverture { padding-bottom: 0; overflow: hidden; }
+.sl-reglage { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 32px 64px; }
+.sl-reglage h1 { flex: 1.4 1 300px; }
+.sl-reglage > div { flex: 1 1 340px; min-width: 0; }
+.sl-reglage label { font-size: 18px; font-weight: 600; }
+.sl-reglage input { display: block; width: 100%; max-width: none; }
+.sl-barres { --haut: 128px; height: 150px; margin-top: 36px; }
+.sl-barres .ac-barre { cursor: default; }
+.sl-barres .ac-barre:hover .ac-trait { outline: none; }
+
+.sl-liste { padding: 48px 0 72px; }
+.sl-filtres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; margin-bottom: 36px; }
+.sl-champ { display: flex; flex-direction: column; gap: 6px; max-width: 100%; font-size: 16px; font-weight: 600; }
+.sl-champ select, .sl-champ input { max-width: 100%; height: 50px; padding: 0 14px; border: 1.5px solid var(--encre); border-radius: 12px; background: var(--blanc); color: var(--encre); font: inherit; font-weight: 400; }
+.sl-champ input { width: 150px; }
+.sl-champ input::placeholder { color: var(--gris); opacity: 1; }
+
+.sl-table, .sl-tableau { width: 100%; border-collapse: collapse; text-align: left; }
+.sl-table th, .sl-tableau thead th { padding: 0 12px 12px 0; font-weight: 600; }
+.sl-table td { padding: 14px 12px 14px 0; border-top: 1.5px solid var(--encre); }
+.sl-numero a { font-weight: 600; }
+.sl-score { white-space: nowrap; }
+.sl-score b { font-size: 20px; }
+.sl-suite { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 24px; }
+.sl-lien { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.sl-lien:hover, .sl-numero a:hover, .sl-parcours > a:hover { color: var(--violet); }
+
+/* Fiche */
+.sl-ouverture-fiche { padding: 36px 0 52px; }
+.sl-parcours { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.sl-parcours > a, .ck-ouverture a { font-weight: 600; }
+.sl-parcours > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.sl-voisin { min-height: 44px; padding: 10px 18px; border: 1.5px solid var(--encre); border-radius: 26px; background: none; color: var(--encre); font: inherit; font-weight: 600; cursor: pointer; }
+.sl-voisin:hover { background: var(--encre); color: var(--blanc); }
+.sl-voisin:focus-visible { border-radius: 26px; }
+.sl-voisin[aria-disabled="true"] { border-style: dashed; border-color: var(--gris); background: none; color: var(--gris); cursor: not-allowed; }
+.sl-identite { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 64px; margin-top: 28px; }
+.sl-identite > div:first-child { flex: 1.4 1 300px; }
+.sl-identite > div:last-child { flex: 1 1 300px; }
+.sl-identite h1 { font-size: clamp(36px, 4.6vw, 52px); line-height: 1.06; letter-spacing: -0.03em; }
+.sl-identite h1 + p { margin-top: 14px; font-size: 20px; }
+.sl-total { font-size: 76px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+.sl-total span { font-size: 28px; letter-spacing: 0; }
+
+.sl-appuis { display: flex; flex-wrap: wrap; align-items: center; gap: 32px 64px; }
+.sl-appuis > div { flex: 1 1 320px; min-width: 0; }
+.sl-appuis > div:last-child > p:nth-child(1) { margin-bottom: 6px; }
+.sl-appuis > div:last-child > p:nth-child(2) { margin-bottom: 20px; }
+.sl-appuis .ck-note { margin-top: 20px; }
+.sl-etoile { display: block; width: 100%; max-width: 560px; height: auto; }
+.sl-grille { fill: none; stroke: #c9bcec; stroke-width: 1; }
+.sl-axe { stroke: #c9bcec; stroke-width: 1; }
+.sl-axe-choisi { stroke: var(--violet); stroke-width: 3; }
+.sl-moyenne { fill: none; stroke: var(--encre); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.sl-aire { fill: var(--violet); fill-opacity: 0.22; stroke: var(--violet); stroke-width: 3; stroke-linejoin: round; }
+.sl-sommet { fill: var(--violet); }
+.sl-branche { fill: var(--encre); font-size: 19px; }
+.sl-branche-choisie { font-weight: 700; }
+.sl-cible { fill: transparent; cursor: pointer; }
+.sl-onde { fill: none; stroke: var(--violet); stroke-width: 2.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: sl-onde 650ms cubic-bezier(0, 0.5, 0.5, 1); }
+@keyframes sl-onde { from { transform: scale(1); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+.sl-legende { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-top: 8px; font-size: 15px; }
+.sl-legende i { display: inline-block; width: 28px; margin-right: 8px; vertical-align: middle; }
+.sl-trait-salarie { height: 4px; border-radius: 2px; background: var(--violet); }
+.sl-trait-service { border-top: 3px dashed var(--encre); }
+
+.sl-tableau th, .sl-tableau td { padding: 12px 12px 12px 0; }
+.sl-tableau tbody th { font-weight: 400; }
+.sl-tableau tbody th, .sl-tableau tbody td { border-top: 1.5px solid var(--encre); }
+.sl-notes tbody th { padding: 0; }
+.sl-notes tbody td { padding: 10px 12px 10px 0; }
+.sl-notes button { width: 100%; min-height: 44px; padding: 10px 12px 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sl-notes button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sl-notes-choix tbody tr { color: var(--gris); }
+.sl-notes-choix .sl-note-choisie { color: var(--encre); }
+.sl-note-choisie button { font-weight: 700; }
+
+.sl-raisons, .sl-evolution { display: flex; flex-wrap: wrap; gap: 48px 64px; }
+.sl-raisons > div:first-child { flex: 1.4 1 300px; }
+.sl-raisons > .sl-agent { flex: 1 1 320px; }
+.sl-raisons li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 12px 0; border-top: 1.5px solid var(--encre); }
+.sl-raisons li > span:first-child { flex: 1 1 220px; }
+.sl-piste { flex: 1 1 140px; max-width: 200px; }
+/* Sans texte de Sentinelle, les barres prennent la place libre. */
+.sl-raisons > div:only-child .sl-piste { flex: 2.5 1 140px; max-width: none; }
+.sl-piste .ck-trait { display: block; }
+.sl-raisons li b { flex: 0 0 80px; text-align: right; }
+
+.sl-evolution { gap: 40px 64px; }
+.sl-evolution > div { flex: 1 1 320px; }
+.sl-evolution > table { flex: 1.6 1 320px; width: auto; min-width: 0; align-self: flex-start; }
+.sl-proximite { margin-top: 16px; }
+.sl-proximite b { font-size: 32px; letter-spacing: -0.02em; }
+.sl-evolution .sl-agent { margin-top: 24px; }
+.sl-agent p + p { margin-top: 16px; }
+
+@media (max-width: 760px) {
+  .sl-grand-ecran { display: none; }
+  .sl-champ { flex: 1 1 140px; }
+  .sl-champ select, .sl-champ input { width: 100%; }
+  /* Un bloc par salarié : numéro et score d'abord, toujours visibles. */
+  .sl-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sl-table, .sl-table tbody { display: block; }
+  .sl-table tbody tr { display: grid; grid-template: "numero score" "poste service" "raison anciennete" / 1fr auto; gap: 2px 16px; padding: 14px 0; border-top: 1.5px solid var(--encre); }
+  .sl-table td { padding: 0; border: 0; }
+  .sl-numero { grid-area: numero; font-size: 20px; }
+  .sl-poste { grid-area: poste; }
+  .sl-service { grid-area: service; text-align: right; }
+  .sl-anciennete { grid-area: anciennete; text-align: right; }
+  .sl-raison { grid-area: raison; }
+  .sl-score { grid-area: score; text-align: right; }
+}
+@media print {
+  .sl-parcours, .sl-filtres, .sl-lien { display: none; }
+}

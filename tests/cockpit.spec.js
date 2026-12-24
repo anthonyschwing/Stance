@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
+const { controler } = require('./outils');
 
 const CAPTURES = path.join(__dirname, 'captures');
 fs.mkdirSync(CAPTURES, { recursive: true });
@@ -20,8 +21,8 @@ test('chiffres et textes de la maquette', async ({ page }) => {
   for (const attendu of ['16,1 %', '1 233', '35,0 %', '17,4 %', '4,5 %', 'Trop peu', 'Un écart observé n’est pas une cause prouvée.', 'Le Cockpit compte, il ne désigne personne.', 'moins de 20 personnes']) expect(t).toContain(attendu);
   await expect(page.locator('.ck-facteur h3')).toHaveText(['Heures supplémentaires', 'Deux ans d’ancienneté ou moins', 'Premier niveau de poste', /Équilibre de vie noté 1.sur.4/]);
   await expect(page.locator('tbody tr')).toHaveText(['Commercial211354', 'RH0651', 'R&D986828']);
-  for (const absent of ['Voir les salariés', 'Demander à Stance', 'réservé à l’équipe RH', 'Demo being fixed', 'Salarié n°']) expect(t).not.toContain(absent);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit']);
+  for (const absent of ['Demander à Stance', 'réservé à l’équipe RH', 'Demo being fixed', 'Salarié n°']) expect(t).not.toContain(absent);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés']);
 });
 
 test('aucun chiffre écrit en dur : la page suit les données reçues', async ({ page }) => {
@@ -71,7 +72,7 @@ test('chargement, erreur, puis nouvel essai au clavier', async ({ page }) => {
 test('clavier : ordre logique et repère visible', async ({ page }) => {
   await ouvrir(page);
   const vus = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 7; i++) {
     await page.keyboard.press('Tab');
     const f = await page.evaluate(() => {
       const e = document.activeElement;
@@ -80,7 +81,7 @@ test('clavier : ordre logique et repère visible', async ({ page }) => {
     expect(f.trait, f.nom).toBe('solid');
     vus.push(f.nom);
   }
-  expect(vus.slice(0, 5)).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Télécharger la synthèse', 'Mentions légales']);
+  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Voir les salariés', 'Télécharger la synthèse', 'Mentions légales']);
 });
 
 test('« Télécharger la synthèse » ouvre l’impression', async ({ page }) => {
@@ -99,6 +100,7 @@ test('synthèse : une seule feuille A4', async ({ page }) => {
   expect([Math.round(l), Math.round(h)]).toEqual([595, 842]);
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('button', { name: 'Télécharger la synthèse' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Voir les salariés' })).toBeHidden();
   await expect(page.getByRole('navigation')).toBeHidden();
 });
 
@@ -107,29 +109,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await ouvrir(page);
     await page.evaluate(() => document.fonts.ready);
-    const m = await page.evaluate(() => {
-      const lire = (c) => c.match(/[\d.]+/g).map(Number);
-      const lum = ([r, g, b]) => [r, g, b].map((x) => x / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
-      const faibles = [];
-      let vus = 0;
-      const marcheur = document.createTreeWalker(document.getElementById('root'), NodeFilter.SHOW_TEXT);
-      while (marcheur.nextNode()) {
-        if (!marcheur.currentNode.data.trim()) continue;
-        const e = marcheur.currentNode.parentElement;
-        let f = e;
-        while (f && (lire(getComputedStyle(f).backgroundColor)[3] ?? 1) === 0) f = f.parentElement;
-        const [a, b] = [lum(lire(getComputedStyle(e).color)), f ? lum(lire(getComputedStyle(f).backgroundColor)) : 1].sort((x, y) => y - x);
-        const ratio = (a + 0.05) / (b + 0.05);
-        vus++;
-        if (ratio < 4.5) faibles.push(`${marcheur.currentNode.data} ${ratio.toFixed(2)}`);
-      }
-      const interdits = [...document.querySelectorAll('#root *')].filter((e) => {
-        const s = getComputedStyle(e);
-        return s.boxShadow !== 'none' || s.backgroundImage !== 'none' || s.textTransform !== 'none';
-      }).length;
-      const de = document.documentElement;
-      return { vus, faibles, interdits, deborde: de.scrollWidth - de.clientWidth };
-    });
+    const m = await page.evaluate(controler);
     expect(m.vus).toBeGreaterThan(50);
     expect(m.faibles).toEqual([]);
     expect(m.interdits, 'ombre, dégradé ou capitales').toBe(0);

@@ -10,9 +10,9 @@ Cette refonte est **uniquement visuelle**. Le produit ne doit plus ressembler à
 
 ## Mise à jour du 24 décembre 2026 (prime sur la suite)
 
-- L'accueil (`/`) et le Cockpit (`/dashboard`) suivent la nouvelle direction : `web/src/pages/accueil/accueil.css`, Schibsted Grotesk, six couleurs, ni ombre, ni dégradé, ni icône décorative, ni libellé en capitales. Pas de shadcn sur ces pages.
-- `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` renvoient à `/dashboard`. Les anciennes pages restent dans le dépôt sans être servies ; `assets/dashboard-charts.jsx` (étoile `Radar`) servira à la fiche salarié.
-- Les calculs vivent dans `lib/bareme.js`. Les règles ci-dessous sur les routes et les calculs valent toujours, sauf demande explicite d'Anthony.
+- L'accueil (`/`), le Cockpit (`/dashboard`) et les salariés (`/salaries`, `/salaries/:numero`) suivent la nouvelle direction : `web/src/pages/accueil/accueil.css`, Schibsted Grotesk, six couleurs, ni ombre, ni dégradé, ni icône décorative, ni libellé en capitales. Pas de shadcn sur ces pages.
+- `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` renvoient à `/dashboard`. Les anciennes pages restent dans le dépôt sans être servies ; l'étoile de la fiche salarié est dans `web/src/pages/salaries/etoile.tsx`.
+- Les calculs vivent dans `lib/bareme.js` et `lib/salaries.js`. Les règles ci-dessous sur les routes et les calculs valent toujours, sauf demande explicite d'Anthony.
 
 ## Règles absolues
 

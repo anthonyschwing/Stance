@@ -8,6 +8,7 @@ main:focus, h1:focus { outline: none; }
 .ck-logo { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
 .ck-entete .ac-logo { font-size: 24px; gap: 10px; }
 .ck-entete nav a { display: block; padding: 12px 2px; border-bottom: 3px solid transparent; font-weight: 600; text-decoration: none; }
+.ck-entete nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .ck-entete nav a[aria-current] { border-color: var(--encre); }
 .ck-entete p { margin-left: auto; font-size: 15px; }
 
@@ -42,6 +43,7 @@ main:focus, h1:focus { outline: none; }
 .ck-suivi table { flex: 1.6 1 320px; min-width: 0; align-self: flex-start; border-collapse: collapse; }
 .ck-suivi th, .ck-suivi td { padding: 14px 0; border-top: 1.5px solid var(--encre); text-align: left; }
 .ck-suivi thead th { padding: 0 0 12px; border: 0; font-weight: 600; }
+.ck-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 button.ac-bouton { font-family: inherit; font-size: inherit; cursor: pointer; }
 
 @media (max-width: 760px) {

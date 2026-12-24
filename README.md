@@ -54,11 +54,21 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 - `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` y renvoient.
 - L'ancien dashboard et l'ancien Cockpit (`Stance Dashboard.html`, `Stance Cockpit.html`, `assets/dashboard-*`, `assets/cockpit-*`, `web/src/pages/dashboard`, `web/src/pages/cockpit`) restent dans le dépôt, mais aucune adresse ne les sert. Les routes `/api/cockpit/*` qu'ils utilisaient existent toujours.
 
+## Salariés
+
+`/salaries` (liste) et `/salaries/:numero` (fiche) sont servies par `web/salaries.html` et `web/src/pages/salaries/`. Maquettes : `docs/salaries-maquette.html` et `docs/fiche-maquette.html`.
+
+- Seuil, filtres et nombre de lignes sont dans l'adresse. « Précédent » et « Suivant » suivent la liste filtrée ou, si le salarié n'y est pas, tous les présents.
+- Les textes des agents arrivent après la fiche. Sans texte, leur bloc n'est pas affiché.
+- Ces pages sont publiques, sans contrôle d'accès : à revoir avant d'y mettre de vraies données.
+
 ## Chiffres : une seule source
 
 - **Données RH** : `data/ibm-hr.csv`, inclus dans le déploiement mais jamais servi aux visiteurs. **Barème et calculs** : `lib/bareme.js`, utilisé par le serveur et par `scripts/accueil-donnees.js`.
 - `GET /api/v2/cockpit` : totaux, niveaux de risque, carte service × ancienneté, présents et risques critiques et élevés par service, taux avec et sans chaque facteur. Aucun salarié désigné, rien sous 20 personnes.
-- `GET /api/v2/salaries` : salariés présents, score et détail des points, plus les textes de Sentinelle et de Compass lus dans la table Airtable `ibm hr` (`AIRTABLE_IBM_TABLE`). Seuls les textes datés d'`AGENTS_N8N_DEPUIS` ou après sont renvoyés. `textesDisponibles` vaut `true` dès qu'Airtable répond, même sans texte à afficher, et `false` sans réponse en 8 secondes.
+- `GET /api/v2/salaries` : salariés présents, triés par score puis par numéro, avec poste en français, points et raison principale. Sans Airtable.
+- `GET /api/v2/salaries/:numero` : la fiche (points, cinq notes et moyenne du service, comparaison Compass), calculée dans `lib/salaries.js`. Sans Airtable. 404 si le numéro est invalide, inconnu ou celui d'un salarié parti.
+- `GET /api/v2/salaries/:numero/textes` : textes de Sentinelle et de Compass de ce seul salarié, lus dans la table Airtable `ibm hr` (`AIRTABLE_IBM_TABLE`) et datés d'`AGENTS_N8N_DEPUIS` ou après. Sans cette date, Airtable n'est pas lu. `textesDisponibles` vaut `false` si Airtable ne répond pas en 8 secondes.
 - Les lectures Airtable d'affichage sont gardées 15 minutes en mémoire, par instance du serveur.
 
 ## Import client — mapping de colonnes intelligent

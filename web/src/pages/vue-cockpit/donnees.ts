@@ -1,4 +1,5 @@
 import type { DonneesCarte } from "@/pages/accueil/carte"
+import { lireJson } from "@/pages/commun/lire"
 
 type Groupe = { effectif: number | null; partDeparts: number | null }
 
@@ -12,20 +13,7 @@ export type Cockpit = {
   facteurs: { cle: string; libelle: string; avec: Groupe; sans: Groupe; ecart: number | null }[]
 }
 
-const DELAI = 15000
-
-export async function lireCockpit(arret: AbortSignal): Promise<Cockpit> {
-  const demande = new AbortController()
-  const minuteur = setTimeout(() => demande.abort(), DELAI)
-  arret.addEventListener("abort", () => demande.abort())
-  try {
-    const res = await fetch("/api/v2/cockpit", { signal: demande.signal })
-    if (!res.ok) throw new Error(`/api/v2/cockpit répond ${res.status}`)
-    return await res.json()
-  } finally {
-    clearTimeout(minuteur)
-  }
-}
+export const lireCockpit = (arret: AbortSignal) => lireJson<Cockpit>("/api/v2/cockpit", arret)
 
 const EN_LETTRES = ["deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"]
 

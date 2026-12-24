@@ -28,7 +28,6 @@ test("les anciennes pages ne sont plus servies, mais restent dans le dépôt", a
     assert.ok(fs.existsSync(path.join(RACINE, page)), page);
     assert.equal((await fetch(`${base}/${encodeURIComponent(page)}`)).status, 404, page);
   }
-  // L'étoile de la fiche salarié servira à l'étape suivante.
   assert.match(fs.readFileSync(path.join(RACINE, 'assets', 'dashboard-charts.jsx'), 'utf8'), /function Radar\(/);
 });
 
@@ -36,6 +35,7 @@ test('la compilation publique contient le Cockpit, sans les anciennes pages', ()
   const config = fs.readFileSync(path.join(RACINE, 'web', 'vite.config.ts'), 'utf8');
   const [publiques, internes] = config.split("mode === 'public'").map(t => t.replace(/\/\/.*/g, ''));
   assert.match(publiques, /vue-cockpit\.html/);
+  assert.match(publiques, /salaries\.html/);
   assert.doesNotMatch(publiques, /dashboard\.html|'cockpit\.html'/);
   assert.match(internes, /dashboard\.html/);
 });

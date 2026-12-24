@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { Carte } from "@/pages/accueil/carte"
-import { Logo, PiedDePage } from "@/pages/accueil/elements"
+import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
+import { Entete } from "@/pages/commun/entete"
 import { type Cockpit, type Facteur, lireCockpit, plusGrandsEcarts, titre, typographier } from "./donnees"
 
 type Etat = { etape: "chargement" } | { etape: "erreur" } | { etape: "pret"; donnees: Cockpit }
@@ -86,9 +87,14 @@ function Sections({ donnees }: { donnees: Cockpit }) {
           <div>
             <h2 id="suivi-titre">Salariés présents à suivre</h2>
             <p>Le Cockpit compte, il ne désigne personne.</p>
-            <button type="button" className="ac-bouton ac-bouton-contour" onClick={() => window.print()}>
-              Télécharger la synthèse
-            </button>
+            <div className="ck-actions">
+              <a className="ac-bouton" href="/salaries">
+                Voir les salariés
+              </a>
+              <button type="button" className="ac-bouton ac-bouton-contour" onClick={() => window.print()}>
+                Télécharger la synthèse
+              </button>
+            </div>
           </div>
           <table aria-labelledby="suivi-titre">
             <thead>
@@ -142,23 +148,7 @@ export function VueCockpit() {
 
   return (
     <>
-      <a className="ac-evitement" href="#contenu">
-        Aller au contenu
-      </a>
-      <header className="ac-aplat-lavande">
-        <div className="ac-cadre ck-entete">
-          <a className="ck-logo" href="/" aria-label="Stance, accueil">
-            <Logo />
-          </a>
-          <nav aria-label="Navigation principale">
-            <a href="/dashboard" aria-current="page">
-              Cockpit
-            </a>
-          </nav>
-          <p>Données fictives, IBM HR Analytics</p>
-        </div>
-      </header>
-
+      <Entete page="cockpit" />
       <main id="contenu" tabIndex={-1}>
         <section className="ac-aplat-lavande ck-ouverture" aria-busy={etat.etape === "chargement"}>
           <div className="ac-cadre">

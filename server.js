@@ -5,6 +5,7 @@ const fs = require('fs');
 const XLSX = require('xlsx');
 const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('./field-schema');
 const bareme = require('./lib/bareme');
+const { trouverPresent, vueSalaries, vueFiche } = require('./lib/salaries');
 const { lireDateDepart, lireTexteSentinelle, lireTexteCompass } = require('./lib/textes-ia');
 
 const app = express();
@@ -582,49 +583,67 @@ app.get('/api/v2/cockpit', (req, res) => {
   }
 });
 
-const DELAI_TEXTES = 8000;
-
-// Textes de Sentinelle et de Compass, par numéro de salarié. Airtable est lu même sans
-// AGENTS_N8N_DEPUIS : textesDisponibles dit s'il répond, pas s'il y a des textes.
-async function lireTextes() {
-  const fiches = await airtableLireEnMemoire(TABLE_IBM, {
-    fields: ['EmployeeNumber', 'AI_Insights', 'HR_Recommendation', 'Last_AI_Analysis', 'Trajectoire_Analysis', 'Last_Trajectoire_Analysis'],
-    filterByFormula: "AND({EmployeeNumber}, OR({AI_Insights}!='', {HR_Recommendation}!='', {Trajectoire_Analysis}!=''))"
-  });
-  const depuis = lireDateDepart(process.env.AGENTS_N8N_DEPUIS);
-  if (!depuis) console.warn('[/api/v2/salaries] AGENTS_N8N_DEPUIS absente ou illisible : aucun texte renvoyé');
-  return new Map(fiches.map(f => [f.EmployeeNumber, {
-    sentinelle: lireTexteSentinelle(f, depuis), compass: lireTexteCompass(f, depuis)
-  }]));
-}
-
-app.get('/api/v2/salaries', async (req, res) => {
-  let salaries;
+// Liste et fiches des salariés présents. Ne dépendent pas d'Airtable.
+app.get('/api/v2/salaries', (req, res) => {
   try {
-    salaries = bareme.listerPresents(bareme.lireFiches());
+    res.json(vueSalaries(bareme.lireFiches()));
   } catch (err) {
     console.error('[/api/v2/salaries]', err.message);
+    res.status(503).json({ error: 'Données indisponibles' });
+  }
+});
+
+app.get('/api/v2/salaries/:numero', (req, res) => {
+  try {
+    const fiche = vueFiche(bareme.lireFiches(), req.params.numero);
+    if (!fiche) return res.status(404).json({ error: 'Salarié introuvable' });
+    res.json(fiche);
+  } catch (err) {
+    console.error('[/api/v2/salaries/:numero]', err.message);
+    res.status(503).json({ error: 'Données indisponibles' });
+  }
+});
+
+const DELAI_TEXTES = 8000;
+
+// Textes de Sentinelle et de Compass d'un seul salarié, dont le numéro est déjà vérifié.
+async function lireTextes(numero, depuis) {
+  const [fiche = {}] = await airtableLireEnMemoire(TABLE_IBM, {
+    fields: ['EmployeeNumber', 'AI_Insights', 'HR_Recommendation', 'Last_AI_Analysis', 'Trajectoire_Analysis', 'Last_Trajectoire_Analysis'],
+    filterByFormula: `{EmployeeNumber}=${numero}`,
+    maxRecords: 1
+  });
+  return { sentinelle: lireTexteSentinelle(fiche, depuis), compass: lireTexteCompass(fiche, depuis) };
+}
+
+app.get('/api/v2/salaries/:numero/textes', async (req, res) => {
+  let numero;
+  try {
+    const fiche = trouverPresent(bareme.lireFiches(), req.params.numero);
+    if (!fiche) return res.status(404).json({ error: 'Salarié introuvable' });
+    numero = +fiche.EmployeeNumber;
+  } catch (err) {
+    console.error('[/api/v2/salaries/:numero/textes]', err.message);
     return res.status(503).json({ error: 'Données indisponibles' });
   }
 
-  let textes = null;
+  // Sans date de départ, aucun texte ne serait renvoyé : inutile de lire Airtable.
+  const depuis = lireDateDepart(process.env.AGENTS_N8N_DEPUIS);
+  if (!depuis) return res.json({ textesDisponibles: true, sentinelle: null, compass: null });
+
   let minuteur;
   try {
     // Passé le délai, la lecture continue et servira à la demande suivante.
-    textes = await Promise.race([lireTextes(), new Promise((_, rejeter) => {
+    const textes = await Promise.race([lireTextes(numero, depuis), new Promise((_, rejeter) => {
       minuteur = setTimeout(() => rejeter(new Error('délai dépassé')), app.locals.delaiTextes || DELAI_TEXTES);
     })]);
+    res.json({ textesDisponibles: true, ...textes });
   } catch (err) {
-    console.warn('[/api/v2/salaries] textes indisponibles :', err.message);
+    console.warn('[/api/v2/salaries/:numero/textes] textes indisponibles :', err.message);
+    res.json({ textesDisponibles: false, sentinelle: null, compass: null });
   } finally {
     clearTimeout(minuteur);
   }
-
-  res.json({
-    presents: salaries.length,
-    textesDisponibles: textes !== null,
-    salaries: salaries.map(s => ({ ...s, sentinelle: null, compass: null, ...(textes && textes.get(s.numero)) }))
-  });
 });
 
 app.get('/api/departments', async (req, res) => {
@@ -986,6 +1005,8 @@ app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'index.html')));
 // Le Cockpit : des totaux seulement, ouvert à tous.
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'vue-cockpit.html')));
+// Liste et fiche : une seule page, qui lit l'adresse.
+app.get(['/salaries', '/salaries/:numero'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'salaries.html')));
 // Anciennes adresses. Les anciennes pages restent dans le dépôt, mais ne sont plus servies.
 app.get(['/cockpit', '/employee', '/v2/dashboard', '/v2/cockpit'], (req, res) => res.redirect('/dashboard'));
 

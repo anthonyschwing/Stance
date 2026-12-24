@@ -1,16 +1,10 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import donnees from "./donnees.json"
+import { BARRES } from "./echantillon"
 
 const nombre = new Intl.NumberFormat("fr-FR")
 const decimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-const ANNEES_MAX = Math.max(...donnees.barres.map((b) => b.annees))
-const BARRES = donnees.barres.map((b, id) => ({
-  ...b,
-  id,
-  // Racine carrée : l'ordre des anciennetés est respecté et les plus courtes restent visibles.
-  hauteur: 0.14 + 0.86 * Math.sqrt(b.annees / ANNEES_MAX),
-}))
 const BARRES_MOBILE = BARRES.filter((b) => b.mobile)
 // Barre ouverte au départ : le score le plus élevé visible sur tous les écrans.
 const DEPART = BARRES_MOBILE.reduce((a, b) => (b.score > a.score ? b : a))
