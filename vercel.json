@@ -21,8 +21,5 @@
   "routes": [
     { "src": "/api/rag-ask", "dest": "api/ask.py" },
     { "src": "/(.*)", "dest": "server.js" }
-  ],
-  "crons": [
-    { "path": "/api/snapshot-stability", "schedule": "0 6 * * *" }
   ]
 }

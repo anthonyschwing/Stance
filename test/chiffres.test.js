@@ -2,13 +2,14 @@
 // aucun appel réel, et toute écriture fait échouer le test.
 process.env.AIRTABLE_API_KEY = 'cle-de-test';
 process.env.AIRTABLE_BASE_ID = 'base-de-test';
+process.env.AGENTS_N8N_DEPUIS = '2027-01-05';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const bareme = require('../lib/bareme');
 const { generer, SORTIE } = require('../scripts/accueil-donnees.js');
-const { lireTexteSentinelle, lireTexteCompass } = require('../lib/textes-ia');
+const { lireDateDepart, lireTexteSentinelle, lireTexteCompass } = require('../lib/textes-ia');
 const app = require('../server.js');
 
 const fetchReel = globalThis.fetch;
@@ -112,18 +113,43 @@ test('/api/v2/salaries : textes, panne puis mémoire de 15 minutes', async (t) =
     finir();
   });
 
-  await t.test('textes rapprochés par numéro, anciens scores ignorés', async () => {
+  await t.test('textes rapprochés par numéro, ceux d’avant N8N ignorés', async () => {
     airtable = paginer([
-      { id: 'a', fields: { EmployeeNumber: 2, 'Risk Score': 82, 'Risk Level': 'High', AI_Insights: '**Risk score:** 82\n**Risk level:** High\n**Insight:** Long commute.\n**Recommendation:** Offer remote days.', Trajectoire_Analysis: 'Parcours régulier.', Last_Trajectoire_Analysis: '2026-08-21' } },
-      { id: 'b', fields: { EmployeeNumber: 5, AI_Insights: 'Risk score: 82\nInsight: High risk profile.\nRecommendation: Act.' } }
+      { id: 'a', fields: { EmployeeNumber: 2, 'Risk Score': 82, 'Risk Level': 'High', AI_Insights: 'Trajet long.\n\nRaisons du score : trajet (+5)', HR_Recommendation: 'Proposer du télétravail.', Last_AI_Analysis: '2027-01-05T08:00:00.000Z', Trajectoire_Analysis: 'Parcours régulier.\n\nPiste : manager.', Last_Trajectoire_Analysis: '2027-01-05' } },
+      { id: 'b', fields: { EmployeeNumber: 5, AI_Insights: 'Risk score: 82\nInsight: Long commute.\nRecommendation: Act.', Trajectoire_Analysis: 'Ancien parcours.', Last_Trajectoire_Analysis: '2026-08-21' } }
     ]);
     const r = await lire('/api/v2/salaries');
     assert.equal(r.textesDisponibles, true);
     const deux = r.salaries.find(s => s.numero === 2);
-    assert.deepEqual(deux.sentinelle, { analyse: 'Long commute.', recommandation: 'Offer remote days.', date: null, ancienneAnalyse: true });
-    assert.deepEqual(deux.compass, { texte: 'Parcours régulier.', date: '2026-08-21' });
-    assert.equal(r.salaries.find(s => s.numero === 5).sentinelle, null);
-    assert.doesNotMatch(JSON.stringify(r), /"score":82|High/);
+    assert.deepEqual(deux.sentinelle, { analyse: 'Trajet long.', recommandation: 'Proposer du télétravail.', date: '2027-01-05T08:00:00.000Z' });
+    assert.deepEqual(deux.compass, { texte: 'Parcours régulier.', piste: 'manager.', date: '2027-01-05' });
+    const cinq = r.salaries.find(s => s.numero === 5);
+    assert.deepEqual([cinq.sentinelle, cinq.compass], [null, null]);
+    assert.doesNotMatch(JSON.stringify(r), /"score":82|High|Raisons du score/);
+    assert.ok(appels.at(-1).searchParams.getAll('fields[]').includes('HR_Recommendation'));
+  });
+
+  await t.test('sans AGENTS_N8N_DEPUIS : aucun texte, mais textesDisponibles reste vrai', async () => {
+    const avant = process.env.AGENTS_N8N_DEPUIS;
+    try {
+      for (const valeur of [undefined, '', '05/01/2027']) {
+        if (valeur === undefined) delete process.env.AGENTS_N8N_DEPUIS;
+        else process.env.AGENTS_N8N_DEPUIS = valeur;
+        const r = await lire('/api/v2/salaries');
+        assert.equal(r.textesDisponibles, true);
+        assert.ok(r.salaries.every(s => s.sentinelle === null && s.compass === null));
+      }
+    } finally {
+      process.env.AGENTS_N8N_DEPUIS = avant;
+    }
+  });
+
+  await t.test('Airtable répond sans aucune fiche : textesDisponibles reste vrai', async () => {
+    t.mock.timers.tick(16 * 60 * 1000);
+    airtable = () => ({ records: [] });
+    const r = await lire('/api/v2/salaries');
+    assert.deepEqual([r.textesDisponibles, r.salaries.length], [true, 1233]);
+    assert.ok(r.salaries.every(s => s.sentinelle === null && s.compass === null));
   });
 
   await t.test('réponse gardée 15 minutes, puis relue', async () => {
@@ -178,18 +204,48 @@ test('/api/employees : mêmes totaux et même barème que le cockpit', async () 
   assert.equal(appels.length, 0);
 });
 
-test('textes : tout ce qui contredit le barème est écarté', () => {
-  const s = (i, r = 'Talk to them.') => lireTexteSentinelle({ AI_Insights: `Risk score: 72\nRisk level: High\nInsight: ${i}\nRecommendation: ${r}` });
-  assert.equal(s('Good satisfaction (4/4).').analyse, 'Good satisfaction (4/4).');
-  for (const mauvais of ['Low balance (3/5).', 'High attrition risk.', 'Score of 72.', 'Data is missing.', '[short HR insight]']) assert.equal(s(mauvais), null, mauvais);
-  assert.equal(s('Fine.', 'Reduce the risk score.'), null);
-  assert.equal(lireTexteSentinelle({ AI_Insights: '```json {"error": "Invalid input"} ```' }), null);
-  assert.equal(lireTexteSentinelle({}), null);
-  const heures = (i, fait) => lireTexteSentinelle({ AI_Insights: `Insight: ${i} Recommendation: Talk.` }, fait);
-  assert.ok(heures('Frequent overtime.', true));
-  assert.equal(heures('Frequent overtime.', false), null);
-  assert.ok(heures('No overtime burden.', false));
-  assert.equal(lireTexteCompass({}), null);
+const DEPUIS = lireDateDepart('2027-01-05');
+
+test('Sentinelle : analyse sans les raisons du score', () => {
+  const s = (AI_Insights, HR_Recommendation = 'Prévoir un entretien.') =>
+    lireTexteSentinelle({ AI_Insights, HR_Recommendation, Last_AI_Analysis: '2027-01-06T09:00:00.000Z' }, DEPUIS);
+  assert.deepEqual(s('Première phrase.\nDeuxième phrase.\n\nRaisons du score : heures supplémentaires (+20)'),
+    { analyse: 'Première phrase. Deuxième phrase.', recommandation: 'Prévoir un entretien.', date: '2027-01-06T09:00:00.000Z' });
+  assert.equal(s('Situation stable.\r\n\r\nAucun facteur de risque du barème.').analyse, 'Situation stable.');
+  assert.equal(s('**Analyse.**\n\n**Raisons du score\u00a0:** trajet').analyse, 'Analyse.');
+  // Analyse absente : la recommandation reste.
+  for (const seul of ['Raisons du score : trajet', '\n\nRaisons du score : trajet', 'Aucun facteur de risque du barème.', undefined]) {
+    assert.deepEqual([s(seul).analyse, s(seul).recommandation], [null, 'Prévoir un entretien.']);
+  }
+  assert.equal(s('Analyse seule.', undefined).analyse, 'Analyse seule.');
+  assert.equal(s('Raisons du score : trajet', ''), null);
+  // L'ancien filtre a disparu : une analyse récente peut parler de score ou de risque.
+  assert.equal(s('Le score vient surtout du trajet.').analyse, 'Le score vient surtout du trajet.');
+});
+
+test('Compass : analyse et piste séparées', () => {
+  const c = Trajectoire_Analysis => lireTexteCompass({ Trajectoire_Analysis, Last_Trajectoire_Analysis: '2027-01-06' }, DEPUIS);
+  assert.deepEqual(c('Parcours régulier.\n\nPiste : poste de manager.'), { texte: 'Parcours régulier.', piste: 'poste de manager.', date: '2027-01-06' });
+  assert.deepEqual(c('Parcours régulier.'), { texte: 'Parcours régulier.', piste: null, date: '2027-01-06' });
+  assert.equal(c('Plusieurs voies. Piste : la vente.').texte, 'Plusieurs voies. Piste : la vente.');
+  assert.equal(c(undefined), null);
+});
+
+test('AGENTS_N8N_DEPUIS : date de départ incluse, sans date aucun texte', () => {
+  const s = (Last_AI_Analysis, depuis) => lireTexteSentinelle({ AI_Insights: 'Analyse.', Last_AI_Analysis }, depuis) !== null;
+  const c = (Last_Trajectoire_Analysis, depuis) => lireTexteCompass({ Trajectoire_Analysis: 'Analyse.', Last_Trajectoire_Analysis }, depuis) !== null;
+  assert.deepEqual(['2027-01-04T23:59:59.999Z', '2027-01-05T00:00:00.000Z', '2027-02-01T00:00:00.000Z', undefined, 'hier'].map(d => s(d, DEPUIS)), [false, true, true, false, false]);
+  assert.deepEqual(['2027-01-04', '2027-01-05', '2027-02-01', undefined].map(d => c(d, DEPUIS)), [false, true, true, false]);
+  assert.deepEqual([s('2027-01-05T00:00:00.000Z', null), c('2027-01-05', null)], [false, false]);
+  // Avec une heure : à la minute pour Sentinelle, au jour pour Compass.
+  const midi = lireDateDepart('2027-01-05T13:00:00+01:00');
+  assert.deepEqual([s('2027-01-05T11:59:00.000Z', midi), s('2027-01-05T12:00:00.000Z', midi), c('2027-01-04', midi), c('2027-01-05', midi)], [false, true, false, true]);
+  for (const refusee of [undefined, '', '05/01/2027', '2027-13-45', '2027-01-05T14:00', 'demain']) assert.equal(lireDateDepart(refusee), null, refusee);
+});
+
+test('déploiement : aucune tâche planifiée, la route snapshot-stability est gardée', () => {
+  assert.equal(JSON.parse(fs.readFileSync(require.resolve('../vercel.json'), 'utf8')).crons, undefined);
+  assert.match(fs.readFileSync(require.resolve('../server.js'), 'utf8'), /app\.get\('\/api\/snapshot-stability'/);
 });
 
 test('déploiement : le fichier IBM est inclus', () => {

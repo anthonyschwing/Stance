@@ -35,7 +35,8 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 | `ANTHROPIC_API_KEY` | `api/ask.py` (runtime) | Génération de la réponse Ask Stance |
 | `ANTHROPIC_MODEL` | `api/ask.py` (runtime) | Défaut : `claude-sonnet-5` |
 | `MAKE_CSV_WEBHOOK_URL` | `server.js` | Upload CSV uniquement (`/api/upload`) — n'a plus de rôle dans Ask Stance |
-| `CRON_SECRET` | `server.js` | Authentifie le cron `/api/snapshot-stability` |
+| `AGENTS_N8N_DEPUIS` | `server.js` | Mise en service du workflow N8N (`AAAA-MM-JJ` ou `AAAA-MM-JJTHH:MM:SSZ`). Textes plus anciens ignorés ; absente ou illisible : aucun texte |
+| `CRON_SECRET` | `server.js` | Protège `/api/snapshot-stability` (route gardée, sans tâche planifiée : sa table n'existe pas dans Airtable) |
 | `AIRTABLE_TURNOVER_COST_TABLE` | `server.js` | Défaut : `Turnover_Cost_Assumptions` — hypothèse de coût de remplacement pour Cockpit |
 | `AIRTABLE_COCKPIT_BRIEFING_TABLE` | `server.js` | Défaut : `Cockpit_Briefings` — cache de la synthèse IA quotidienne de Cockpit |
 | `AIRTABLE_MAPPING_TABLE` | `server.js` | Défaut : `Client_Field_Mappings` — mapping de colonnes mémorisé par client |
@@ -59,7 +60,7 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 
 - **Données RH** : `data/ibm-hr.csv`, inclus dans le déploiement mais jamais servi aux visiteurs. **Barème et calculs** : `lib/bareme.js`, utilisé par le serveur et par `scripts/accueil-donnees.js`.
 - `GET /api/v2/cockpit` : totaux, niveaux de risque, carte service × ancienneté, taux avec et sans chaque facteur. Aucun salarié désigné, rien sous 20 personnes.
-- `GET /api/v2/salaries` : salariés présents, score et détail des points, plus les textes de Sentinelle et de Compass lus dans la table Airtable `ibm hr` (`AIRTABLE_IBM_TABLE`). Sans réponse d'Airtable en 8 secondes, `textesDisponibles` vaut `false`.
+- `GET /api/v2/salaries` : salariés présents, score et détail des points, plus les textes de Sentinelle et de Compass lus dans la table Airtable `ibm hr` (`AIRTABLE_IBM_TABLE`). Seuls les textes datés d'`AGENTS_N8N_DEPUIS` ou après sont renvoyés. `textesDisponibles` vaut `true` dès qu'Airtable répond, même sans texte à afficher, et `false` sans réponse en 8 secondes.
 - Les lectures Airtable d'affichage sont gardées 15 minutes en mémoire, par instance du serveur.
 
 ## Import client — mapping de colonnes intelligent

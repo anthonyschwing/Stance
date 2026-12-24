@@ -5,7 +5,7 @@ const fs = require('fs');
 const XLSX = require('xlsx');
 const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('./field-schema');
 const bareme = require('./lib/bareme');
-const { lireTexteSentinelle, lireTexteCompass } = require('./lib/textes-ia');
+const { lireDateDepart, lireTexteSentinelle, lireTexteCompass } = require('./lib/textes-ia');
 
 const app = express();
 // ─── Import kill switch ─────────────────────────────────────────────────────
@@ -584,15 +584,17 @@ app.get('/api/v2/cockpit', (req, res) => {
 
 const DELAI_TEXTES = 8000;
 
-// Textes de Sentinelle et de Compass, par numéro de salarié.
+// Textes de Sentinelle et de Compass, par numéro de salarié. Airtable est lu même sans
+// AGENTS_N8N_DEPUIS : textesDisponibles dit s'il répond, pas s'il y a des textes.
 async function lireTextes() {
   const fiches = await airtableLireEnMemoire(TABLE_IBM, {
-    fields: ['EmployeeNumber', 'AI_Insights', 'Last_AI_Analysis', 'Trajectoire_Analysis', 'Last_Trajectoire_Analysis'],
-    filterByFormula: "AND({EmployeeNumber}, OR({AI_Insights}!='', {Trajectoire_Analysis}!=''))"
+    fields: ['EmployeeNumber', 'AI_Insights', 'HR_Recommendation', 'Last_AI_Analysis', 'Trajectoire_Analysis', 'Last_Trajectoire_Analysis'],
+    filterByFormula: "AND({EmployeeNumber}, OR({AI_Insights}!='', {HR_Recommendation}!='', {Trajectoire_Analysis}!=''))"
   });
-  const heures = new Map(bareme.lireFiches().map(f => [+f.EmployeeNumber, f.OverTime === 'Yes']));
+  const depuis = lireDateDepart(process.env.AGENTS_N8N_DEPUIS);
+  if (!depuis) console.warn('[/api/v2/salaries] AGENTS_N8N_DEPUIS absente ou illisible : aucun texte renvoyé');
   return new Map(fiches.map(f => [f.EmployeeNumber, {
-    sentinelle: lireTexteSentinelle(f, heures.get(f.EmployeeNumber)), compass: lireTexteCompass(f)
+    sentinelle: lireTexteSentinelle(f, depuis), compass: lireTexteCompass(f, depuis)
   }]));
 }
 
