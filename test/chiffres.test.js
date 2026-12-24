@@ -56,6 +56,14 @@ test('/api/v2/cockpit : valeurs de référence, sans Airtable', async () => {
   assert.equal(appels.length, 0);
 });
 
+test('/api/v2/cockpit : présents et risques par service', async () => {
+  const c = await lire('/api/v2/cockpit');
+  assert.deepEqual(c.services.map(s => [s.libelle, s.presents, s.critiques, s.eleves]),
+    [['Commercial', 354, 2, 11], ['RH', 51, 0, 6], ['R&D', 828, 9, 86]]);
+  const somme = cle => c.services.reduce((t, s) => t + s[cle], 0);
+  assert.deepEqual([somme('presents'), somme('critiques'), somme('eleves')], [c.presents, c.niveaux[0].nombre, c.niveaux[1].nombre]);
+});
+
 test('/api/v2/cockpit : pas de chiffre sous 20 personnes', async () => {
   const { carte } = await lire('/api/v2/cockpit');
   const f = bareme.lireFiches();

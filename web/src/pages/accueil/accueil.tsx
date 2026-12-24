@@ -1,22 +1,14 @@
 import donnees from "./donnees.json"
 import { Interaction } from "./barres"
+import { Carte } from "./carte"
 import { LINKEDIN, Logo, PiedDePage } from "./elements"
+import { pourcent } from "./format"
 
 // Adresse de la vidéo de démo. Tant qu'elle vaut null, l'emplacement reste masqué.
 const VIDEO_DEMO: string | null = null
 
-// Démo en cours de correction : les deux boutons vers /dashboard restent masqués.
-const DEMO_OUVERTE: boolean = false
-
-const pourcent = (n: number) =>
-  `${n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0%`
-
-function teinte(taux: number) {
-  if (taux >= 30) return "ac-case ac-case-4"
-  if (taux >= 20) return "ac-case ac-case-3"
-  if (taux >= 10) return "ac-case ac-case-2"
-  return "ac-case ac-case-1"
-}
+// À false, les deux boutons vers le Cockpit (/dashboard) sont masqués.
+const DEMO_OUVERTE: boolean = true
 
 function Rangee({ hauteurs }: { hauteurs: number[] }) {
   return (
@@ -67,7 +59,7 @@ export function Accueil() {
               <div className="ac-actions">
                 {DEMO_OUVERTE && (
                   <a className="ac-bouton" href="/dashboard">
-                    Voir la démo
+                    Ouvrir le Cockpit
                   </a>
                 )}
                 <a className={DEMO_OUVERTE ? "ac-bouton ac-bouton-contour" : "ac-bouton"} href={LINKEDIN}>
@@ -223,21 +215,7 @@ export function Accueil() {
               <p className="ac-carte-titre" id="carte-titre">
                 Part de départs, selon le service et l’ancienneté
               </p>
-              <div className="ac-carte" role="group" aria-labelledby="carte-titre">
-                {cockpit.services.map((s) => (
-                  <dl key={s.libelle} className="ac-carte-ligne" aria-label={s.libelle}>
-                    <div className="ac-carte-service" aria-hidden="true">
-                      {s.libelle}
-                    </div>
-                    {s.cases.map((taux, i) => (
-                      <div key={i} className={taux === null ? "ac-case ac-case-vide" : teinte(taux)}>
-                        <dt>{cockpit.tranches[i]}</dt>
-                        <dd>{taux === null ? "Trop peu" : pourcent(taux)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ))}
-              </div>
+              <Carte carte={cockpit} titreId="carte-titre" />
             </div>
             <p className="ac-note">
               Calculé sur le jeu de données fictif IBM HR Analytics, {donnees.total.toLocaleString("fr-FR")} salariés
@@ -245,7 +223,7 @@ export function Accueil() {
             </p>
             {DEMO_OUVERTE && (
               <a className="ac-bouton" href="/dashboard">
-                Ouvrir le dashboard
+                Ouvrir le Cockpit
               </a>
             )}
           </div>

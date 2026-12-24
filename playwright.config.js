@@ -17,7 +17,8 @@ module.exports = defineConfig({
   },
   webServer: {
     command: 'node server.js',
-    env: { PORT: String(PORT) },
+    // Sans clé : aucun test ne peut lire ni écrire dans Airtable, ni appeler Claude.
+    env: { PORT: String(PORT), AIRTABLE_API_KEY: '', AIRTABLE_BASE_ID: '', ANTHROPIC_API_KEY: '' },
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: true,
     timeout: 30_000,

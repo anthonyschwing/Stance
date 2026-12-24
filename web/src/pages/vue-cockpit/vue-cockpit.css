@@ -1,0 +1,84 @@
+/* Page Cockpit. Complète accueil.css : couleurs, police, boutons, carte et pied de page
+   viennent de l'accueil. Tailles relevées dans docs/cockpit-maquette.html. */
+body { font-size: 17px; line-height: 1.5; }
+h1, h2, h3 { text-wrap: wrap; }
+main:focus, h1:focus { outline: none; }
+
+.ck-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 56px; padding-top: 18px; padding-bottom: 18px; }
+.ck-logo { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
+.ck-entete .ac-logo { font-size: 24px; gap: 10px; }
+.ck-entete nav a { display: block; padding: 12px 2px; border-bottom: 3px solid transparent; font-weight: 600; text-decoration: none; }
+.ck-entete nav a[aria-current] { border-color: var(--encre); }
+.ck-entete p { margin-left: auto; font-size: 15px; }
+
+.ck-ouverture { padding: 48px 0 56px; }
+.ck-ouverture h1 { max-width: 16em; font-size: clamp(36px, 4.6vw, 52px); line-height: 1.06; letter-spacing: -0.03em; }
+.ck-erreur { margin: 20px 0 28px; }
+.ck-chiffres { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 44px; }
+.ck-chiffres > div { flex: 1 1 180px; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.ck-chiffres dd { font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; }
+
+.ck-section { padding: 64px 0; }
+.ck-section h2 { margin-bottom: 24px; font-size: clamp(26px, 3vw, 32px); line-height: 1.15; letter-spacing: -0.02em; }
+.ck-note { margin-top: 16px; font-size: 15px; color: var(--gris); }
+.ck-section .ac-case { padding: 12px 16px; }
+.ck-section .ac-case dt { line-height: 25px; }
+.ck-section .ac-case dd { font-size: 23px; }
+
+.ck-facteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 36px 64px; }
+.ck-facteur h3 { margin-bottom: 8px; font-size: 18px; letter-spacing: 0; }
+.ck-facteurs + .ck-note { margin-top: 28px; }
+.ck-barre { display: flex; align-items: center; gap: 12px; }
+.ck-barre dt { flex: 0 0 44px; }
+.ck-barre dd { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.ck-barre b { white-space: nowrap; }
+/* La plus longue barre laisse toujours la place du taux. */
+.ck-trait { width: calc(min(68%, 100% - 76px) * var(--part)); height: 12px; border-radius: 6px; background: var(--encre); }
+.ck-trait-avec { background: var(--violet); }
+
+.ck-suivi { display: flex; flex-wrap: wrap; gap: 40px 64px; }
+.ck-suivi > div { flex: 1 1 300px; }
+.ck-suivi p { max-width: 24em; margin-bottom: 28px; }
+.ck-suivi table { flex: 1.6 1 320px; min-width: 0; align-self: flex-start; border-collapse: collapse; }
+.ck-suivi th, .ck-suivi td { padding: 14px 0; border-top: 1.5px solid var(--encre); text-align: left; }
+.ck-suivi thead th { padding: 0 0 12px; border: 0; font-weight: 600; }
+button.ac-bouton { font-family: inherit; font-size: inherit; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .ck-entete { padding-top: 14px; padding-bottom: 14px; gap: 4px 32px; }
+  .ck-entete p { flex-basis: 100%; margin: 0; }
+}
+
+/* Synthèse : une feuille A4 portrait. */
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 11pt; line-height: 1.35; }
+  .ac-evitement, .ck-entete nav, .ac-pied, .ac-bouton { display: none; }
+  .ac-cadre { max-width: none; padding-left: 5mm; padding-right: 5mm; }
+  .ck-entete { padding-top: 3mm; padding-bottom: 0; }
+  .ck-entete p { flex-basis: auto; margin-left: auto; font-size: 9pt; }
+  .ck-ouverture { padding: 4mm 0 6mm; }
+  .ck-ouverture h1 { font-size: 24pt; }
+  .ck-chiffres { flex-wrap: nowrap; gap: 4mm; margin-top: 6mm; }
+  .ck-chiffres > div { flex: 1 1 0; }
+  .ck-chiffres dd { font-size: 22pt; }
+  .ck-section { padding: 7mm 0; break-inside: avoid; }
+  .ck-section h2 { margin-bottom: 3mm; font-size: 15pt; }
+  .ck-note, .ck-facteurs + .ck-note { margin-top: 3mm; font-size: 9pt; }
+  .ac-carte { gap: 2mm; }
+  .ac-carte-ligne { grid-template-columns: 26mm repeat(4, 1fr); gap: 2mm; }
+  .ac-carte-service { grid-column: auto; }
+  .ck-section .ac-case { padding: 2mm 3mm; }
+  .ck-section .ac-case dt { font-size: 9pt; line-height: 1.4; }
+  .ck-section .ac-case dd { font-size: 14pt; }
+  .ck-facteurs { grid-template-columns: 1fr 1fr; gap: 4mm 10mm; }
+  .ck-facteur h3 { margin-bottom: 1mm; font-size: 11pt; }
+  .ck-barre dt { flex-basis: 11mm; }
+  .ck-suivi { flex-wrap: nowrap; gap: 10mm; }
+  .ck-suivi > div { flex: 1 1 0; }
+  .ck-suivi p { margin: 0; }
+  .ck-suivi table { flex: 1.6 1 0; }
+  .ck-suivi th, .ck-suivi td { padding: 2mm 0; }
+  .ck-suivi thead th { padding: 0 0 2mm; }
+}

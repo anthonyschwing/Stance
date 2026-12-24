@@ -45,21 +45,19 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 
 `RAG_API_URL` est un override local uniquement (voir `.env.example`) ; en production, `server.js` appelle son propre domaine + `/api/rag-ask` automatiquement, aucune variable à définir sur Vercel pour ça.
 
-## Cockpit — espace décideur (COMEX / Direction)
+## Cockpit
 
-`Cockpit` (`/cockpit`, servi par `Stance Cockpit.html` + `assets/cockpit-*`) est un espace de navigation **distinct** du dashboard RH (`/dashboard`, Sentinelle) — pas un onglet de plus dedans. Il n'affiche que des agrégats (jamais de donnée au niveau salarié) : % de profils à risque par département/ancienneté, tendance, estimation du coût de turnover et une synthèse IA courte.
+`/dashboard` sert le Cockpit (`web/vue-cockpit.html`, `web/src/pages/vue-cockpit/`), avec les styles de l'accueil. Maquette : `docs/cockpit-maquette.html`.
 
-- **Agrégats** (`/api/cockpit/summary`, `/api/cockpit/financial`) : calculés à la volée côté serveur à partir de `data/ibm-hr.csv` et du barème commun (`lib/bareme.js`), sur les salariés présents.
-- **Tendance** (`/api/cockpit/trend`) : réutilise `Workforce_Stability_Snapshots`, étendu avec deux champs `CriticalCount`/`HighCount` (voir `.env.example`).
-- **Hypothèse de coût** : table `Turnover_Cost_Assumptions` (champ `Avg Replacement Cost Ratio`, défaut 50% si la table n'existe pas encore) — modifiable dans Airtable sans redéploiement.
-- **Synthèse IA** : table `Cockpit_Briefings`, régénérée au plus une fois par jour via un appel direct à Claude (pas de scénario Make) — distincte d'`Executive_Summaries`, qui reste le message CEO de la landing page côté Sentinelle.
-
-**Accès** : différencié par un flag `role` (`RH` / `Direction`) choisi sur `/sign-in`, stocké dans un cookie `stance_role` et lu par le serveur (`getCookie` dans `server.js`) pour rediriger `/cockpit` vers `/sign-in` (pas de rôle) ou `/dashboard` (rôle `RH`). **Ce n'est pas un vrai système de permissions** — il n'y a aujourd'hui aucune authentification réelle dans l'app (le formulaire de `/sign-in` ne valide rien) ; ce flag rend juste l'accès role-différencié plutôt que basé uniquement sur l'obscurité de l'URL.
+- Tous les chiffres viennent de `GET /api/v2/cockpit`, y compris celui du titre. La page n'affiche que des totaux et reste ouverte à tous.
+- « Télécharger la synthèse » ouvre l'impression du navigateur, mise en page sur une feuille A4.
+- `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` y renvoient.
+- L'ancien dashboard et l'ancien Cockpit (`Stance Dashboard.html`, `Stance Cockpit.html`, `assets/dashboard-*`, `assets/cockpit-*`, `web/src/pages/dashboard`, `web/src/pages/cockpit`) restent dans le dépôt, mais aucune adresse ne les sert. Les routes `/api/cockpit/*` qu'ils utilisaient existent toujours.
 
 ## Chiffres : une seule source
 
 - **Données RH** : `data/ibm-hr.csv`, inclus dans le déploiement mais jamais servi aux visiteurs. **Barème et calculs** : `lib/bareme.js`, utilisé par le serveur et par `scripts/accueil-donnees.js`.
-- `GET /api/v2/cockpit` : totaux, niveaux de risque, carte service × ancienneté, taux avec et sans chaque facteur. Aucun salarié désigné, rien sous 20 personnes.
+- `GET /api/v2/cockpit` : totaux, niveaux de risque, carte service × ancienneté, présents et risques critiques et élevés par service, taux avec et sans chaque facteur. Aucun salarié désigné, rien sous 20 personnes.
 - `GET /api/v2/salaries` : salariés présents, score et détail des points, plus les textes de Sentinelle et de Compass lus dans la table Airtable `ibm hr` (`AIRTABLE_IBM_TABLE`). Seuls les textes datés d'`AGENTS_N8N_DEPUIS` ou après sont renvoyés. `textesDisponibles` vaut `true` dès qu'Airtable répond, même sans texte à afficher, et `false` sans réponse en 8 secondes.
 - Les lectures Airtable d'affichage sont gardées 15 minutes en mémoire, par instance du serveur.
 

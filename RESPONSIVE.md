@@ -53,9 +53,10 @@ npm run test:responsive
 
 - Le serveur démarre automatiquement sur le port 4320 (`RESPONSIVE_PORT` pour en changer).
 - Largeurs testées : 360, 390, 430, 768, 1024 (portrait), 1024×768 (paysage), 1440.
-- Pages : landing, connexion, Cockpit, les 8 vues du dashboard et Ask Stance ouvert.
+- Pages : accueil et Cockpit (`/dashboard`). L'ancien dashboard n'est plus servi ni testé.
 - Chaque test vérifie `scrollWidth <= clientWidth`, puis enregistre une capture pleine page dans `tests/captures/` (ignoré par git, environ 35 Mo).
-- La synthèse du Cockpit et `/api/ask` sont simulées : les tests ne déclenchent aucun appel LLM payant.
+- Le serveur de test démarre sans clé Airtable ni Claude : aucune écriture, aucun appel payant.
+- `tests/cockpit.spec.js` vérifie le Cockpit : chiffres, chargement, erreur, clavier, contrastes, impression A4.
 
 ## Lighthouse (accessibilité, mobile)
 

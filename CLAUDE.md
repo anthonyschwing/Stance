@@ -8,6 +8,12 @@ Backend : Node.js/Express, Airtable, Make, Claude API. Ask Stance tourne en fonc
 
 Cette refonte est **uniquement visuelle**. Le produit ne doit plus ressembler à une app "vibecodée". Il doit avoir l'air d'un outil RH sérieux, sobre, crédible devant une DRH ou un COMEX.
 
+## Mise à jour du 24 décembre 2026 (prime sur la suite)
+
+- L'accueil (`/`) et le Cockpit (`/dashboard`) suivent la nouvelle direction : `web/src/pages/accueil/accueil.css`, Schibsted Grotesk, six couleurs, ni ombre, ni dégradé, ni icône décorative, ni libellé en capitales. Pas de shadcn sur ces pages.
+- `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` renvoient à `/dashboard`. Les anciennes pages restent dans le dépôt sans être servies ; `assets/dashboard-charts.jsx` (étoile `Radar`) servira à la fiche salarié.
+- Les calculs vivent dans `lib/bareme.js`. Les règles ci-dessous sur les routes et les calculs valent toujours, sauf demande explicite d'Anthony.
+
 ## Règles absolues
 
 1. **Ne jamais modifier** la logique métier, les routes Express existantes, les appels Airtable/Make/Claude, les noms de champs Airtable, les fonctions serverless. La logique front existante (appels API, états, calculs) est **portée à l'identique** dans `web/`, sans aucun changement de comportement (mêmes endpoints, mêmes payloads, mêmes clés localStorage, mêmes règles de calcul). Si une modification d'UI semble exiger un changement de comportement, s'arrêter et demander.
