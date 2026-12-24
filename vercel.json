@@ -5,7 +5,7 @@
       "src": "server.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["*.html", "*.css", "*.js", "*.jsx", "*.png", "assets/**/*", "web/dist/**/*"],
+        "includeFiles": ["*.html", "*.css", "*.js", "*.jsx", "*.png", "assets/**/*", "web/dist/**/*", "lib/*.js", "data/ibm-hr.csv"],
         "maxDuration": 60
       }
     },

@@ -7,7 +7,7 @@ const app = require('../server.js');
 const INTERDITS = [
   '/server.js', '/package.json', '/vercel.json', '/field-schema.js', '/CLAUDE.md', '/README.md',
   '/.env', '/.env.example', '/.git/config', '/.claude/settings.json',
-  '/data/', '/data/ibm-hr.csv', '/docs/', '/docs/superpowers/specs/2026-07-02-workforce-stability-history-design.md',
+  '/data/', '/data/ibm-hr.csv', '/lib/bareme.js', '/docs/', '/docs/superpowers/specs/2026-07-02-workforce-stability-history-design.md',
   '/test/cockpit.test.js', '/tests/responsive.spec.js', '/scripts/accueil-donnees.js', '/api/ask.py',
   '/rag/', '/mcp-server/package.json', '/web/package.json', '/web/src/pages/accueil/accueil.tsx',
   '/SERVER.JS', '//server.js', '/server%2ejs',

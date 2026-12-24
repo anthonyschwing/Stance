@@ -36,6 +36,10 @@ export function MentionsLegales() {
             <br />
             Site&nbsp;: <a href="https://vercel.com">vercel.com</a>
           </address>
+          <h2>Données</h2>
+          <p>
+            Stance utilise le jeu de données fictif IBM HR Analytics. Aucune donnée de vrais salariés n’est utilisée.
+          </p>
         </div>
       </main>
       <PiedDePage />

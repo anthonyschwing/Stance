@@ -4,6 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const XLSX = require('xlsx');
 const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('./field-schema');
+const bareme = require('./lib/bareme');
+const { lireTexteSentinelle, lireTexteCompass } = require('./lib/textes-ia');
 
 const app = express();
 // ─── Import kill switch ─────────────────────────────────────────────────────
@@ -20,7 +22,7 @@ app.use(['/api/upload', '/api/import'], (req, res, next) => {
 // Default 100kb limit is too small for a base64-encoded Excel HR export
 app.use(express.json({ limit: '15mb' }));
 
-// ─── IBM HR CSV fallback helpers ─────────────────────────────────────────────
+// ─── IBM HR data helpers ─────────────────────────────────────────────
 
 function parseCSV(text) {
   const lines = text.replace(/\r/g, '').split('\n');
@@ -40,67 +42,6 @@ function parseCSV(text) {
   return rows;
 }
 
-const FIRST = ['James','Mary','John','Patricia','Robert','Jennifer','Michael','Linda',
-  'William','Barbara','David','Elizabeth','Richard','Susan','Joseph','Jessica',
-  'Thomas','Sarah','Charles','Karen','Christopher','Lisa','Daniel','Nancy',
-  'Matthew','Betty','Anthony','Margaret','Donald','Sandra','Mark','Ashley',
-  'Paul','Dorothy','Steven','Kimberly','Andrew','Emily','Kenneth','Donna',
-  'Joshua','Michelle','Kevin','Carol','Brian','Amanda','George','Melissa',
-  'Timothy','Deborah','Ronald','Stephanie','Edward','Rebecca','Jason','Sharon',
-  'Jeffrey','Laura','Ryan','Cynthia','Jacob','Kathleen','Gary','Amy',
-  'Nicholas','Angela','Eric','Shirley','Jonathan','Anna','Stephen','Brenda'];
-
-const LAST = ['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis',
-  'Rodriguez','Martinez','Hernandez','Lopez','Gonzalez','Wilson','Anderson',
-  'Thomas','Taylor','Moore','Jackson','Martin','Lee','Perez','Thompson','White',
-  'Harris','Sanchez','Clark','Ramirez','Lewis','Robinson','Walker','Young',
-  'Allen','King','Wright','Scott','Torres','Nguyen','Hill','Flores','Green',
-  'Adams','Nelson','Baker','Hall','Rivera','Campbell','Mitchell','Carter',
-  'Roberts','Chen','Patel','Kim','Singh','Kumar','Park','Reyes','Cruz',
-  'Reed','Cook','Morgan','Bell','Murphy','Bailey','Cooper','Richardson'];
-
-function nameFor(n) {
-  n = parseInt(n) || 1;
-  return { first: FIRST[(n * 7) % FIRST.length], last: LAST[(n * 13) % LAST.length] };
-}
-
-function riskScore(e) {
-  let s = 5;
-  if (e.OverTime === 'Yes') s += 25;
-  s += Math.max(0, (4 - (+e.JobSatisfaction        || 3)) * 8);
-  s += Math.max(0, (4 - (+e.EnvironmentSatisfaction || 3)) * 6);
-  s += Math.max(0, (4 - (+e.WorkLifeBalance         || 3)) * 7);
-  s += Math.max(0, (4 - (+e.JobInvolvement          || 3)) * 5);
-  const inc = +e.MonthlyIncome || 5000;
-  s += inc < 3000 ? 15 : inc < 5000 ? 8 : inc < 7000 ? 3 : 0;
-  const yrs = +e.YearsAtCompany || 0;
-  s += yrs <= 1 ? 12 : yrs <= 3 ? 6 : 0;
-  const lvl = +e.JobLevel || 2;
-  s += lvl <= 1 ? 8 : lvl <= 2 ? 4 : 0;
-  const nco = +e.NumCompaniesWorked || 0;
-  s += nco >= 5 ? 8 : nco >= 3 ? 4 : 0;
-  return Math.min(100, Math.max(5, s));
-}
-
-function riskLevel(score) {
-  return score >= 80 ? 'Critical' : score >= 65 ? 'High' : score >= 45 ? 'Moderate' : 'Low';
-}
-
-function aiInsights(e) {
-  const f = [];
-  if (e.OverTime === 'Yes')                           f.push('Overtime load');
-  if ((+e.JobSatisfaction        || 3) <= 2)          f.push('Low job satisfaction');
-  if ((+e.EnvironmentSatisfaction || 3) <= 2)         f.push('Poor work environment');
-  if ((+e.WorkLifeBalance         || 3) <= 2)         f.push('Work-life imbalance');
-  if ((+e.MonthlyIncome           || 5000) < 3500)    f.push('Below-market compensation');
-  else if ((+e.MonthlyIncome      || 5000) < 5000)    f.push('Compensation review needed');
-  if ((+e.YearsAtCompany          || 0) <= 2)         f.push('Short tenure risk');
-  if ((+e.JobLevel                || 2) <= 1)         f.push('Limited career progression');
-  if ((+e.NumCompaniesWorked      || 0) >= 5)         f.push('High job mobility history');
-  if (!f.length) f.push('Low overall risk profile');
-  return f.slice(0, 4).join(', ');
-}
-
 function hrRecommendation(e, level) {
   if (level === 'Critical' || level === 'High') {
     if (e.OverTime === 'Yes')
@@ -114,32 +55,46 @@ function hrRecommendation(e, level) {
   return '1. Maintain regular check-in cadence. 2. Continue development investment. 3. No immediate action required.';
 }
 
+const NIVEAUX_ANGLAIS = { critique: 'Critical', eleve: 'High', modere: 'Moderate', faible: 'Low' };
+
+// Lignes du fichier IBM au format attendu par le dashboard (/api/employees).
+// Score et niveau viennent du barème commun, et seulement pour les présents :
+// un salarié déjà parti n'a plus de risque de départ.
 function enrichIBM(rows) {
   return rows.map(e => {
-    const num = +(e.EmployeeNumber || e['Employee Number']) || 1;
-    const { first, last } = nameFor(num);
-    const score = riskScore(e);
-    const level = riskLevel(score);
+    const ligne = Object.fromEntries(Object.entries(e).map(([k, v]) => [k, v !== '' && !isNaN(v) ? +v : v]));
+    ligne.ID = ligne.EmployeeNumber;
+    ligne['First Name'] = 'Salarié';
+    ligne['Last Name'] = `n° ${ligne.EmployeeNumber}`;
+    if (bareme.estParti(e)) return ligne;
+
+    const { score, criteres } = bareme.noter(e);
+    const level = NIVEAUX_ANGLAIS[bareme.niveau(score).cle];
     return {
-      ...e,
-      Age: +(e.Age || e['﻿Age']) || 0,  // handle BOM on first field
-      ID: num,
-      'First Name': first,
-      'Last Name': last,
+      ...ligne,
       'Risk Score': score,
       'Risk Level': level,
-      AI_Insights: aiInsights(e),
+      AI_Insights: bareme.BAREME.filter(c => criteres.includes(c.cle)).map(c => c.libelle).join(', ') || 'Aucun facteur de risque du barème',
       HR_Recommendation: hrRecommendation(e, level)
     };
   });
 }
+
+// Airtable renvoie `true` pour une case cochée et omet le champ sinon.
+function normaliserCases(records) {
+  const ouiNon = v => (v === true || v === 'Yes' ? 'Yes' : 'No');
+  return records.map(r => ({ ...r, Attrition: ouiNon(r.Attrition), OverTime: ouiNon(r.OverTime) }));
+}
+
+const presents = employees => employees.filter(e => e.Attrition !== 'Yes');
 
 function computeStabilityAggregates(raw) {
   const total = raw.length;
   const hasAttrition = raw.some(e => e.Attrition != null);
   const attritionCount = hasAttrition ? raw.filter(e => e.Attrition === 'Yes').length : 0;
   const attritionRate = hasAttrition ? Math.round((attritionCount / total) * 1000) / 10 : null;
-  const avgRisk = total ? Math.round(raw.reduce((s, e) => s + (e['Risk Score'] || 0), 0) / total) : 0;
+  const notes = raw.filter(e => e['Risk Score'] != null);
+  const avgRisk = notes.length ? Math.round(notes.reduce((s, e) => s + e['Risk Score'], 0) / notes.length) : 0;
   const retentionRate = attritionRate != null ? Math.round((100 - attritionRate) * 10) / 10 : null;
   const criticalCount = raw.filter(e => e['Risk Level'] === 'Critical').length;
   const highCount = raw.filter(e => e['Risk Level'] === 'High').length;
@@ -227,6 +182,7 @@ const RAG_API_URL = process.env.RAG_API_URL;
 const CRON_SECRET = process.env.CRON_SECRET;
 
 const TABLE_EMPLOYEE   = process.env.AIRTABLE_EMPLOYEE_TABLE   || 'Employee Analytics';
+const TABLE_IBM        = process.env.AIRTABLE_IBM_TABLE        || 'ibm hr';
 const TABLE_DEPARTMENT = process.env.AIRTABLE_DEPARTMENT_TABLE || 'Department_rollups';
 const TABLE_EXECUTIVE  = process.env.AIRTABLE_EXECUTIVE_TABLE  || 'Executive_Summaries';
 const TABLE_STABILITY  = process.env.AIRTABLE_STABILITY_TABLE  || 'Workforce_Stability_Snapshots';
@@ -239,6 +195,24 @@ const ANTHROPIC_MODEL   = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5';
 
 // ─── Airtable helper ────────────────────────────────────────────────────────
 
+// Mémoire des lectures Airtable, propre à chaque instance du serveur. Une lecture
+// en cours est partagée ; une lecture en erreur n'est pas gardée.
+const DUREE_MEMOIRE = 15 * 60 * 1000;
+const memoire = new Map();
+
+// Réservé à l'affichage. Une lecture qui précède une écriture (instantané,
+// synthèse, correspondances d'import) doit utiliser airtableFetch : une réponse
+// ancienne lui ferait créer un doublon.
+function airtableLireEnMemoire(tableName, options = {}) {
+  const cle = JSON.stringify([tableName, options]);
+  const connue = memoire.get(cle);
+  if (connue && Date.now() - connue.debut < DUREE_MEMOIRE) return connue.lecture;
+  const entree = { debut: Date.now(), lecture: airtableFetch(tableName, options) };
+  memoire.set(cle, entree);
+  entree.lecture.catch(() => { if (memoire.get(cle) === entree) memoire.delete(cle); });
+  return entree.lecture;
+}
+
 async function airtableFetch(tableName, options = {}) {
   if (!API_KEY || !BASE_ID) {
     throw new Error('AIRTABLE_API_KEY and AIRTABLE_BASE_ID must be set in .env');
@@ -247,6 +221,7 @@ async function airtableFetch(tableName, options = {}) {
   const url = new URL(`${BASE_URL}/${BASE_ID}/${encodeURIComponent(tableName)}`);
 
   if (options.maxRecords) url.searchParams.set('maxRecords', options.maxRecords);
+  if (options.fields)     options.fields.forEach(f => url.searchParams.append('fields[]', f));
   if (options.view)       url.searchParams.set('view', options.view);
   if (options.sort)       options.sort.forEach((s, i) => {
     url.searchParams.set(`sort[${i}][field]`, s.field);
@@ -274,9 +249,9 @@ async function airtableFetch(tableName, options = {}) {
     const json = await res.json();
     records.push(...json.records);
     offset = json.offset || null;
-  } while (offset && !options.maxRecords);
+  } while (offset && (!options.maxRecords || records.length < options.maxRecords));
 
-  return records.map(r => ({ id: r.id, ...r.fields }));
+  return records.slice(0, options.maxRecords || records.length).map(r => ({ id: r.id, ...r.fields }));
 }
 
 async function airtableWrite(method, tableName, fields, recordId) {
@@ -332,7 +307,7 @@ function mapStabilitySnapshots(records) {
 async function getTurnoverCostRatio() {
   if (!API_KEY || !BASE_ID) return DEFAULT_REPLACEMENT_COST_RATIO;
   try {
-    const records = await airtableFetch(TABLE_TURNOVER_COST, {
+    const records = await airtableLireEnMemoire(TABLE_TURNOVER_COST, {
       maxRecords: 1,
       sort: [{ field: 'Effective Date', direction: 'desc' }]
     });
@@ -569,70 +544,90 @@ async function forwardCsvToMake(csvData, filename) {
 
 // ─── API routes ──────────────────────────────────────────────────────────────
 
-// `source` filters on the Airtable `Source` field ('IBM Demo' / 'Client Import').
-// Omitted entirely, behavior is unchanged from before the Source field existed
-// (whole Employee Analytics table, IBM CSV fallback if Airtable is empty/down).
+// Le dashboard lit le fichier IBM (data/ibm-hr.csv), comme la page d'accueil.
+// Seul 'Client Import' vient d'Airtable : vide tant qu'aucun import n'a abouti.
 async function getEmployees(source) {
-  if (API_KEY && BASE_ID) {
-    try {
-      const opts = { maxRecords: 1500 };
-      if (source) opts.filterByFormula = `{Source}='${String(source).replace(/'/g, "\\'")}'`;
-      const data = await airtableFetch(TABLE_EMPLOYEE, opts);
-      if (data.length) return data;
-      // Client Import with zero rows is a legitimate empty state (no import
-      // processed yet) — never fall back to the IBM CSV for that case.
-      if (source === 'Client Import') return data;
-    } catch (err) {
-      // Covers both a bad filter (e.g. the `Source` field doesn't exist yet
-      // on Employee Analytics — Airtable 422s instead of returning empty)
-      // and any other Airtable failure.
-      console.warn('[getEmployees] Airtable filtered fetch failed:', err.message);
-    }
-
-    if (source === 'IBM Demo') {
-      // Safety net: whether the filter failed outright (field missing) or
-      // returned zero rows (existing rows not tagged yet), don't let the
-      // demo view go blank — serve the unfiltered table instead.
-      try {
-        const unfiltered = await airtableFetch(TABLE_EMPLOYEE, { maxRecords: 1500 });
-        if (unfiltered.length) return unfiltered;
-      } catch (err) {
-        console.warn('[getEmployees] Airtable unfiltered fallback failed:', err.message);
-      }
-    }
+  if (source !== 'Client Import') return enrichIBM(bareme.lireFiches());
+  if (!API_KEY || !BASE_ID) return [];
+  try {
+    return normaliserCases(await airtableLireEnMemoire(TABLE_EMPLOYEE, {
+      maxRecords: 1500,
+      filterByFormula: "{Source}='Client Import'"
+    }));
+  } catch (err) {
+    // Notamment tant que le champ `Source` n'existe pas dans la table (422).
+    console.warn('[getEmployees] Airtable fetch failed:', err.message);
+    return [];
   }
-
-  if (source === 'Client Import') return [];
-
-  const csvPath = path.join(__dirname, 'assets', 'ibm-hr.csv');
-  if (fs.existsSync(csvPath)) {
-    try {
-      const text = fs.readFileSync(csvPath, 'utf8');
-      const rows = parseCSV(text);
-      if (!rows.length) throw new Error('CSV empty');
-      const enriched = enrichIBM(rows);
-      console.log(`[getEmployees] Serving IBM HR CSV — ${enriched.length} employees`);
-      return enriched;
-    } catch (csvErr) {
-      console.error('[getEmployees] CSV parse error:', csvErr.message);
-    }
-  }
-
-  return [];
 }
 
 app.get('/api/employees', async (req, res) => {
-  const source = typeof req.query.source === 'string' ? req.query.source : undefined;
-  const data = await getEmployees(source);
-  if (data.length || source === 'Client Import') return res.json(data);
-  res.status(503).json({
-    error: 'No data source available. Configure Airtable in .env OR place ibm-hr.csv in assets/.'
+  try {
+    res.json(await getEmployees(req.query.source));
+  } catch (err) {
+    console.error('[/api/employees]', err.message);
+    res.status(503).json({ error: 'No data source available.' });
+  }
+});
+
+// ─── API v2 : fichier IBM + barème commun ───────────────────────────────────
+
+// Des totaux seulement. Ne dépend pas d'Airtable.
+app.get('/api/v2/cockpit', (req, res) => {
+  try {
+    res.json(bareme.vueCockpit(bareme.lireFiches()));
+  } catch (err) {
+    console.error('[/api/v2/cockpit]', err.message);
+    res.status(503).json({ error: 'Données indisponibles' });
+  }
+});
+
+const DELAI_TEXTES = 8000;
+
+// Textes de Sentinelle et de Compass, par numéro de salarié.
+async function lireTextes() {
+  const fiches = await airtableLireEnMemoire(TABLE_IBM, {
+    fields: ['EmployeeNumber', 'AI_Insights', 'Last_AI_Analysis', 'Trajectoire_Analysis', 'Last_Trajectoire_Analysis'],
+    filterByFormula: "AND({EmployeeNumber}, OR({AI_Insights}!='', {Trajectoire_Analysis}!=''))"
+  });
+  const heures = new Map(bareme.lireFiches().map(f => [+f.EmployeeNumber, f.OverTime === 'Yes']));
+  return new Map(fiches.map(f => [f.EmployeeNumber, {
+    sentinelle: lireTexteSentinelle(f, heures.get(f.EmployeeNumber)), compass: lireTexteCompass(f)
+  }]));
+}
+
+app.get('/api/v2/salaries', async (req, res) => {
+  let salaries;
+  try {
+    salaries = bareme.listerPresents(bareme.lireFiches());
+  } catch (err) {
+    console.error('[/api/v2/salaries]', err.message);
+    return res.status(503).json({ error: 'Données indisponibles' });
+  }
+
+  let textes = null;
+  let minuteur;
+  try {
+    // Passé le délai, la lecture continue et servira à la demande suivante.
+    textes = await Promise.race([lireTextes(), new Promise((_, rejeter) => {
+      minuteur = setTimeout(() => rejeter(new Error('délai dépassé')), app.locals.delaiTextes || DELAI_TEXTES);
+    })]);
+  } catch (err) {
+    console.warn('[/api/v2/salaries] textes indisponibles :', err.message);
+  } finally {
+    clearTimeout(minuteur);
+  }
+
+  res.json({
+    presents: salaries.length,
+    textesDisponibles: textes !== null,
+    salaries: salaries.map(s => ({ ...s, sentinelle: null, compass: null, ...(textes && textes.get(s.numero)) }))
   });
 });
 
 app.get('/api/departments', async (req, res) => {
   try {
-    const data = await airtableFetch(TABLE_DEPARTMENT);
+    const data = await airtableLireEnMemoire(TABLE_DEPARTMENT);
     res.json(data);
   } catch (err) {
     console.error('[/api/departments]', err.message);
@@ -642,7 +637,7 @@ app.get('/api/departments', async (req, res) => {
 
 app.get('/api/summary', async (req, res) => {
   try {
-    const data = await airtableFetch(TABLE_EXECUTIVE, {
+    const data = await airtableLireEnMemoire(TABLE_EXECUTIVE, {
       maxRecords: 1,
       sort: [{ field: 'Date', direction: 'desc' }]
     });
@@ -692,7 +687,7 @@ app.get('/api/snapshot-stability', async (req, res) => {
 
 app.get('/api/stability-history', async (req, res) => {
   try {
-    const records = await airtableFetch(TABLE_STABILITY, {
+    const records = await airtableLireEnMemoire(TABLE_STABILITY, {
       sort: [{ field: 'Date', direction: 'asc' }]
     });
     res.json(mapStabilitySnapshots(records));
@@ -708,7 +703,7 @@ app.get('/api/cockpit/summary', async (req, res) => {
   try {
     const employees = await getEmployees();
     if (!employees.length) return res.status(503).json({ error: 'No employee data available' });
-    res.json(computeCockpitSummary(employees));
+    res.json(computeCockpitSummary(presents(employees)));
   } catch (err) {
     console.error('[/api/cockpit/summary]', err.message);
     res.status(500).json({ error: err.message });
@@ -717,7 +712,7 @@ app.get('/api/cockpit/summary', async (req, res) => {
 
 app.get('/api/cockpit/trend', async (req, res) => {
   try {
-    const records = await airtableFetch(TABLE_STABILITY, {
+    const records = await airtableLireEnMemoire(TABLE_STABILITY, {
       sort: [{ field: 'Date', direction: 'asc' }]
     });
     res.json(mapStabilitySnapshots(records));
@@ -765,7 +760,7 @@ app.get('/api/cockpit/briefing', async (req, res) => {
       }
     }
 
-    const summary = computeCockpitSummary(employees);
+    const summary = computeCockpitSummary(presents(employees));
     const ratio = await getTurnoverCostRatio();
     const financial = computeFinancialEstimate(employees, ratio);
     const briefing = await generateCockpitBriefing(summary, financial);
@@ -1041,7 +1036,7 @@ if (require.main === module) {
 }
 
 Object.assign(app, {
-  getEmployees, computeStabilityAggregates, isValidCronAuth, mapStabilitySnapshots,
+  getEmployees, airtableFetch, airtableLireEnMemoire, normaliserCases, computeStabilityAggregates, isValidCronAuth, mapStabilitySnapshots,
   getCookie, tenureBucket, computeCockpitSummary, computeFinancialEstimate,
   normalizeHeader, applyMapping, rowsToCSV, csvEscape, parseImportFile
 });

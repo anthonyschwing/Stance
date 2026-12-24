@@ -1,0 +1,199 @@
+// Chiffres du dashboard et lecture d'Airtable. Fausse clé et faux réseau :
+// aucun appel réel, et toute écriture fait échouer le test.
+process.env.AIRTABLE_API_KEY = 'cle-de-test';
+process.env.AIRTABLE_BASE_ID = 'base-de-test';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const bareme = require('../lib/bareme');
+const { generer, SORTIE } = require('../scripts/accueil-donnees.js');
+const { lireTexteSentinelle, lireTexteCompass } = require('../lib/textes-ia');
+const app = require('../server.js');
+
+const fetchReel = globalThis.fetch;
+let airtable; // (url) => { records, offset } ; peut lever une erreur
+let appels = [];
+globalThis.fetch = async (url, options = {}) => {
+  if (String(url).startsWith('http://127.0.0.1')) return fetchReel(url, options);
+  assert.ok(String(url).startsWith('https://api.airtable.com/'), `appel inattendu : ${url}`);
+  assert.equal(options.method || 'GET', 'GET', 'écriture Airtable interdite');
+  appels.push(new URL(url));
+  return new Response(JSON.stringify(await airtable(new URL(url))), { status: 200 });
+};
+
+// Faux Airtable paginé, 100 fiches par page, qui respecte maxRecords comme le vrai.
+const paginer = fiches => url => {
+  const max = +(url.searchParams.get('maxRecords') || Infinity);
+  const debut = +(url.searchParams.get('offset') || 0);
+  const dispo = fiches.slice(0, max);
+  const fin = debut + 100;
+  return { records: dispo.slice(debut, fin), ...(fin < dispo.length && { offset: String(fin) }) };
+};
+const fiches = n => Array.from({ length: n }, (_, i) => ({ id: `rec${i}`, fields: { N: i } }));
+
+let base;
+let serveur;
+test.before(async () => {
+  serveur = app.listen(0);
+  await new Promise(r => serveur.once('listening', r));
+  base = `http://127.0.0.1:${serveur.address().port}`;
+});
+test.after(() => serveur.close());
+test.beforeEach(() => { appels = []; airtable = () => { throw new Error('Airtable en panne'); }; });
+const lire = async chemin => {
+  const res = await fetch(base + chemin);
+  assert.equal(res.status, 200);
+  return res.json();
+};
+
+test('/api/v2/cockpit : valeurs de référence, sans Airtable', async () => {
+  const c = await lire('/api/v2/cockpit');
+  assert.deepEqual([c.total, c.departs, c.presents, c.partDeparts], [1470, 237, 1233, 16.1]);
+  assert.deepEqual(c.services.map(s => [s.libelle, s.partDeparts]), [['Commercial', 20.6], ['RH', 19], ['R&D', 13.8]]);
+  assert.deepEqual(c.niveaux.map(n => [n.cle, n.nombre]), [['critique', 11], ['eleve', 103], ['modere', 365], ['faible', 754]]);
+  assert.equal(appels.length, 0);
+});
+
+test('/api/v2/cockpit : pas de chiffre sous 20 personnes', async () => {
+  const { carte } = await lire('/api/v2/cockpit');
+  const f = bareme.lireFiches();
+  const bornes = [[0, 2], [3, 5], [6, 10], [11, Infinity]];
+  ['Sales', 'Human Resources', 'Research & Development'].forEach((service, i) => bornes.forEach(([min, max], j) => {
+    const n = f.filter(x => x.Department === service && +x.YearsAtCompany >= min && +x.YearsAtCompany <= max).length;
+    assert.equal(carte.services[i].cases[j] === null, n < 20, `${service} ${carte.tranches[j]} : ${n}`);
+  }));
+  assert.deepEqual(carte.services[1].cases.map(x => x === null), [true, false, true, true]);
+});
+
+test('/api/v2/cockpit : écart avec et sans chaque facteur', async () => {
+  const { facteurs } = await lire('/api/v2/cockpit');
+  assert.equal(facteurs.length, 10);
+  const heures = facteurs.find(x => x.cle === 'heures');
+  assert.deepEqual([heures.avec, heures.sans, heures.ecart],
+    [{ effectif: 416, partDeparts: 30.5 }, { effectif: 1054, partDeparts: 10.4 }, 20.1]);
+  for (const x of facteurs) assert.equal(x.avec.effectif + x.sans.effectif, 1470);
+});
+
+test('/api/v2/cockpit : aucun salarié désigné', async () => {
+  const cles = new Set();
+  JSON.stringify(await lire('/api/v2/cockpit'), (k, v) => { cles.add(k); return v; });
+  for (const k of cles) assert.doesNotMatch(k, /numero|employee|^nom$|prenom|name|poste|^id$/i);
+});
+
+test("l'accueil et le cockpit donnent les mêmes chiffres", async () => {
+  const publie = JSON.parse(fs.readFileSync(SORTIE, 'utf8'));
+  assert.deepEqual(publie, generer(), 'relancer node scripts/accueil-donnees.js');
+  const c = await lire('/api/v2/cockpit');
+  assert.deepEqual([publie.total, publie.partis, publie.presents, publie.cockpit.taux], [c.total, c.departs, c.presents, c.partDeparts]);
+  assert.deepEqual([publie.cockpit.critique, publie.cockpit.eleve], [c.niveaux[0].nombre, c.niveaux[1].nombre]);
+  assert.deepEqual(publie.cockpit.services, c.carte.services);
+});
+
+test('/api/v2/salaries : textes, panne puis mémoire de 15 minutes', async (t) => {
+  await t.test("Airtable en panne : la liste complète, sans texte", async () => {
+    const r = await lire('/api/v2/salaries');
+    assert.deepEqual([r.presents, r.salaries.length, r.textesDisponibles], [1233, 1233, false]);
+    assert.ok(r.salaries.every(s => s.sentinelle === null && s.compass === null));
+    for (const s of r.salaries) assert.equal(s.points.reduce((x, p) => x + p.points, 0), s.score);
+    assert.deepEqual(Object.keys(r.salaries[0]).sort(),
+      ['anciennete', 'compass', 'niveau', 'numero', 'points', 'poste', 'score', 'sentinelle', 'service']);
+    assert.ok(!r.salaries.some(s => s.numero === 1), 'le salarié 1 est parti');
+  });
+
+  await t.test('Airtable trop lent : la liste part sans attendre', async () => {
+    let finir;
+    airtable = () => new Promise(r => { finir = () => r({ records: [] }); });
+    app.locals.delaiTextes = 30;
+    assert.equal((await lire('/api/v2/salaries')).textesDisponibles, false);
+    delete app.locals.delaiTextes;
+    airtable = () => { throw new Error('fin de la lecture lente'); };
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 16 * 60 * 1000 });
+    finir();
+  });
+
+  await t.test('textes rapprochés par numéro, anciens scores ignorés', async () => {
+    airtable = paginer([
+      { id: 'a', fields: { EmployeeNumber: 2, 'Risk Score': 82, 'Risk Level': 'High', AI_Insights: '**Risk score:** 82\n**Risk level:** High\n**Insight:** Long commute.\n**Recommendation:** Offer remote days.', Trajectoire_Analysis: 'Parcours régulier.', Last_Trajectoire_Analysis: '2026-08-21' } },
+      { id: 'b', fields: { EmployeeNumber: 5, AI_Insights: 'Risk score: 82\nInsight: High risk profile.\nRecommendation: Act.' } }
+    ]);
+    const r = await lire('/api/v2/salaries');
+    assert.equal(r.textesDisponibles, true);
+    const deux = r.salaries.find(s => s.numero === 2);
+    assert.deepEqual(deux.sentinelle, { analyse: 'Long commute.', recommandation: 'Offer remote days.', date: null, ancienneAnalyse: true });
+    assert.deepEqual(deux.compass, { texte: 'Parcours régulier.', date: '2026-08-21' });
+    assert.equal(r.salaries.find(s => s.numero === 5).sentinelle, null);
+    assert.doesNotMatch(JSON.stringify(r), /"score":82|High/);
+  });
+
+  await t.test('réponse gardée 15 minutes, puis relue', async () => {
+    appels = [];
+    await lire('/api/v2/salaries');
+    t.mock.timers.tick(14 * 60 * 1000);
+    await lire('/api/v2/salaries');
+    assert.equal(appels.length, 0);
+    t.mock.timers.tick(61 * 1000);
+    await lire('/api/v2/salaries');
+    assert.equal(appels.length, 1);
+  });
+});
+
+test('airtableFetch : toutes les pages, jusqu’à maxRecords', async () => {
+  airtable = paginer(fiches(1472));
+  assert.equal((await app.airtableFetch('T', { maxRecords: 1500 })).length, 1472);
+  assert.equal(appels.length, 15);
+  assert.equal((await app.airtableFetch('T')).length, 1472);
+  assert.equal((await app.airtableFetch('T', { maxRecords: 250 })).length, 250);
+  appels = [];
+  assert.equal((await app.airtableFetch('T', { maxRecords: 1 })).length, 1);
+  assert.equal(appels.length, 1);
+});
+
+test('mémoire : lectures simultanées partagées, erreurs non gardées, airtableFetch direct', async () => {
+  await assert.rejects(app.airtableLireEnMemoire('M'));
+  airtable = paginer(fiches(3));
+  const [a, b] = await Promise.all([app.airtableLireEnMemoire('M'), app.airtableLireEnMemoire('M')]);
+  assert.equal(a.length, 3);
+  assert.equal(a, b);
+  assert.equal(appels.length, 2); // l'échec, puis une seule lecture
+  await app.airtableFetch('M');
+  assert.equal(appels.length, 3);
+});
+
+test('cases à cocher : cochée vaut Yes, vide vaut No', () => {
+  const lues = app.normaliserCases([{ Attrition: true, OverTime: true }, {}, { Attrition: 'Yes', OverTime: 'No' }]);
+  assert.deepEqual(lues.map(e => [e.Attrition, e.OverTime]), [['Yes', 'Yes'], ['No', 'No'], ['Yes', 'No']]);
+});
+
+test('/api/employees : mêmes totaux et même barème que le cockpit', async () => {
+  for (const chemin of ['/api/employees', '/api/employees?source=IBM%20Demo']) {
+    const e = await lire(chemin);
+    const agregats = app.computeStabilityAggregates(e);
+    assert.deepEqual([agregats.total, agregats.attritionRate, agregats.criticalCount, agregats.highCount], [1470, 16.1, 11, 103]);
+    assert.ok(e.filter(x => x.Attrition === 'Yes').every(x => x['Risk Score'] === undefined));
+    assert.equal(`${e[0]['First Name']} ${e[0]['Last Name']}`, 'Salarié n° 1');
+  }
+  const s = await lire('/api/cockpit/summary');
+  assert.deepEqual([s.headcount, s.critical, s.high, s.moderate, s.low], [1233, 11, 103, 365, 754]);
+  assert.equal(appels.length, 0);
+});
+
+test('textes : tout ce qui contredit le barème est écarté', () => {
+  const s = (i, r = 'Talk to them.') => lireTexteSentinelle({ AI_Insights: `Risk score: 72\nRisk level: High\nInsight: ${i}\nRecommendation: ${r}` });
+  assert.equal(s('Good satisfaction (4/4).').analyse, 'Good satisfaction (4/4).');
+  for (const mauvais of ['Low balance (3/5).', 'High attrition risk.', 'Score of 72.', 'Data is missing.', '[short HR insight]']) assert.equal(s(mauvais), null, mauvais);
+  assert.equal(s('Fine.', 'Reduce the risk score.'), null);
+  assert.equal(lireTexteSentinelle({ AI_Insights: '```json {"error": "Invalid input"} ```' }), null);
+  assert.equal(lireTexteSentinelle({}), null);
+  const heures = (i, fait) => lireTexteSentinelle({ AI_Insights: `Insight: ${i} Recommendation: Talk.` }, fait);
+  assert.ok(heures('Frequent overtime.', true));
+  assert.equal(heures('Frequent overtime.', false), null);
+  assert.ok(heures('No overtime burden.', false));
+  assert.equal(lireTexteCompass({}), null);
+});
+
+test('déploiement : le fichier IBM est inclus', () => {
+  const inclus = JSON.parse(fs.readFileSync(require.resolve('../vercel.json'), 'utf8')).builds[0].config.includeFiles;
+  assert.ok(inclus.includes('data/ibm-hr.csv'));
+  assert.ok(fs.existsSync(bareme.SOURCE));
+});

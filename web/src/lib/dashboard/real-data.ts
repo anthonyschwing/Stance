@@ -134,28 +134,32 @@ export async function loadEmployees(source?: string) {
       dept: e.Department || "",
       tenure: `${e.YearsAtCompany || 0}y`,
       risk: e["Risk Score"] || 0,
-      driver: (e.AI_Insights || "").split(",")[0].replace(/^[A-Z][a-z]+ (is |are )?/, "").slice(0, 30) || "Unknown",
+      driver: (e.AI_Insights || "").split(",")[0].slice(0, 40) || "Unknown",
       salary: e.MonthlyIncome ? `$${Number(e.MonthlyIncome).toLocaleString()}` : "—",
       // Ajout (règle unique validée) : même niveau Airtable que la fiche et la recherche.
       riskLevel: mapRiskLevel(e["Risk Level"]),
     }))
 
     // ── Départements (agrégés) ──
-    const deptMap: Record<string, { name: string; head: number; riskSum: number; engSum: number; otCount: number }> = {}
+    const deptMap: Record<string, { name: string; head: number; riskSum: number; riskCount: number; engSum: number; otCount: number }> = {}
     raw.forEach((e) => {
       const d = e.Department || "Unknown"
-      if (!deptMap[d]) deptMap[d] = { name: d, head: 0, riskSum: 0, engSum: 0, otCount: 0 }
+      if (!deptMap[d]) deptMap[d] = { name: d, head: 0, riskSum: 0, riskCount: 0, engSum: 0, otCount: 0 }
       deptMap[d].head++
-      deptMap[d].riskSum += e["Risk Score"] || 0
+      if (e["Risk Score"] != null) {
+        deptMap[d].riskSum += e["Risk Score"]
+        deptMap[d].riskCount++
+      }
       deptMap[d].engSum += (e.JobSatisfaction || 2) * 22
       deptMap[d].otCount += e.OverTime === "Yes" || e.Overtime === "Yes" ? 1 : 0
     })
     const departments: Department[] = Object.values(deptMap)
-      .sort((a, b) => b.riskSum / b.head - a.riskSum / a.head)
+      .map((d) => ({ ...d, avg: d.riskCount ? d.riskSum / d.riskCount : 0 }))
+      .sort((a, b) => b.avg - a.avg)
       .map((d) => ({
         name: d.name,
         head: d.head,
-        risk: Math.min(1, d.riskSum / d.head / 100),
+        risk: Math.min(1, d.avg / 100),
         eng: clamp(d.engSum / d.head),
         otime: Math.round((d.otCount / d.head) * 100) / 100,
         region: "MIXED",
@@ -166,11 +170,11 @@ export async function loadEmployees(source?: string) {
     const hasAttrition = raw.some((e) => e.Attrition != null)
     const attritionCount = hasAttrition ? raw.filter((e) => e.Attrition === "Yes").length : null
     const attritionRate = hasAttrition ? (((attritionCount as number) / total) * 100).toFixed(1) : null
-    const avgRisk = total ? Math.round(raw.reduce((s, e) => s + (e["Risk Score"] || 0), 0) / total) : 0
+    const avgRisk = sorted.length ? Math.round(sorted.reduce((s, e) => s + e["Risk Score"], 0) / sorted.length) : 0
     const retentionRate = attritionRate ? (100 - parseFloat(attritionRate)).toFixed(1) : null
 
     // ── Tous les employés (champs de base) pour la recherche ──
-    const _searchEmps: SearchEmployee[] = raw
+    const _searchEmps: SearchEmployee[] = sorted
       .map((e) => {
         const fn = (e["First Name"] || "").trim()
         const ln = (e["Last Name"] || "").trim()
