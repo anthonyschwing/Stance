@@ -146,3 +146,11 @@ test('limite : par visiteur sur une heure, et pour tous sur la journée', (t) =>
   t.mock.timers.tick(24 * 60 * 60 * 1000);
   assert.equal(limiter('b'), null);
 });
+
+test('ancien Ask Stance : fermé, sans appel à Claude', async () => {
+  for (const chemin of ['/api/ask', '/api/rag-ask']) {
+    const res = await fetch(base + chemin, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"question":"test"}' });
+    assert.equal(res.status, 410, chemin);
+  }
+  assert.equal(appels.length, 0);
+});

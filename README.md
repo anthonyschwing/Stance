@@ -8,19 +8,13 @@ Projet développé en solo, du cadrage métier à l'architecture technique — s
 
 ---
 
-Plateforme HR Analytics : dashboard Express/React (`server.js` + `assets/`) et un module RAG isolé (`rag/`) pour Ask Stance, exposé en production comme fonction serverless Python (`api/ask.py`).
+Plateforme HR Analytics : dashboard Express/React (`server.js` + `assets/`) et le chatbot Ask Stance.
 
 ## Architecture Ask Stance
 
-```
-Frontend → POST /api/ask (server.js, Node)
-             → POST /api/rag-ask (api/ask.py, Python, @vercel/python)
-                 → rag/pipeline.ask() : retrieval Chroma + génération Claude
-```
+Le chatbot (`web/src/pages/commun/chat/`) appelle `POST /api/v2/demander`, géré par `lib/ask-stance.js`. Voir « Chiffres : une seule source ».
 
-`server.js` ne fait qu'un relais HTTP interne ; toute la logique RAG (ingestion Airtable, chunking, embeddings, retrieval, génération) vit dans `rag/` et n'est pas dupliquée en JS. Voir `rag/README` (docstrings des modules) pour le détail du pipeline.
-
-Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commité dans le repo** pour être embarqué dans le bundle de déploiement — voir `Rafraîchir l'index` ci-dessous. Il est copié vers `/tmp/chroma_db` au cold start de la fonction Python (le filesystem de déploiement Vercel est en lecture seule ; reconstruire l'index à chaque cold start prend ~50s, trop lent).
+L'ancien Ask Stance, un RAG en Python (`rag/`, `api/ask.py`), est fermé depuis le 28 décembre 2026 : `/api/ask` et `/api/rag-ask` répondent 410 et la fonction Python n'est plus déployée. Le code et l'index restent dans le dépôt, pour une éventuelle version 2.
 
 ## Variables d'environnement — Vercel (Project Settings → Environment Variables)
 
@@ -32,8 +26,8 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 | `AIRTABLE_DEPARTMENT_TABLE` | `server.js`, `rag/` | Défaut : `Department_rollups` |
 | `AIRTABLE_EXECUTIVE_TABLE` | `server.js`, `rag/` | Défaut : `Executive_Summaries` |
 | `AIRTABLE_STABILITY_TABLE` | `server.js`, `rag/` | Défaut : `Workforce_Stability_Snapshots` |
-| `ANTHROPIC_API_KEY` | `api/ask.py` (runtime) | Génération de la réponse Ask Stance |
-| `ANTHROPIC_MODEL` | `api/ask.py` (runtime) | Défaut : `claude-sonnet-5` |
+| `ANTHROPIC_API_KEY` | `server.js` | Chatbot Ask Stance et synthèse quotidienne |
+| `ANTHROPIC_MODEL` | `server.js` | Synthèse quotidienne et import, défaut : `claude-sonnet-5`. Le chatbot utilise toujours `claude-haiku-5-5` |
 | `MAKE_CSV_WEBHOOK_URL` | `server.js` | Upload CSV uniquement (`/api/upload`) — n'a plus de rôle dans Ask Stance |
 | `AGENTS_N8N_DEPUIS` | `server.js` | Mise en service du workflow N8N (`AAAA-MM-JJ` ou `AAAA-MM-JJTHH:MM:SSZ`). Textes plus anciens ignorés ; absente ou illisible : aucun texte |
 | `CRON_SECRET` | `server.js` | Protège `/api/snapshot-stability` (route gardée, sans tâche planifiée : sa table n'existe pas dans Airtable) |
@@ -42,8 +36,6 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 | `AIRTABLE_MAPPING_TABLE` | `server.js` | Défaut : `Client_Field_Mappings` — mapping de colonnes mémorisé par client |
 
 `RAG_CHROMA_COLLECTION`, `RAG_CHUNK_MAX_CHARS`, `RAG_CHUNK_OVERLAP_CHARS` sont optionnelles (voir `.env.example`) et n'ont besoin d'être définies que si tu changes le comportement de chunking par rapport aux défauts codés dans `rag/config.py`.
-
-`RAG_API_URL` est un override local uniquement (voir `.env.example`) ; en production, `server.js` appelle son propre domaine + `/api/rag-ask` automatiquement, aucune variable à définir sur Vercel pour ça.
 
 ## Cockpit
 

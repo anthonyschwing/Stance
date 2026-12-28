@@ -21,6 +21,10 @@ app.use(['/api/upload', '/api/import'], (req, res, next) => {
   res.status(403).json({ error: 'Import is disabled' });
 });
 
+// L'ancien Ask Stance (RAG) est fermé : sans limite, il pouvait vider le crédit Claude.
+// Le code reste dans api/ask.py et rag/. Le nouveau : POST /api/v2/demander.
+app.use(['/api/ask', '/api/rag-ask'], (req, res) => res.status(410).json({ error: 'Cette adresse est fermée. Utilisez /api/v2/demander.' }));
+
 // Default 100kb limit is too small for a base64-encoded Excel HR export
 app.use(express.json({ limit: '15mb' }));
 
@@ -178,9 +182,6 @@ const BASE_URL = 'https://api.airtable.com/v0';
 const API_KEY = process.env.AIRTABLE_API_KEY;
 const BASE_ID = process.env.AIRTABLE_BASE_ID;
 const MAKE_CSV_WEBHOOK_URL = process.env.MAKE_CSV_WEBHOOK_URL;
-// Internal-only override for local testing (e.g. `vercel dev`); in production
-// this resolves to the same deployment's own /api/rag-ask (Python function).
-const RAG_API_URL = process.env.RAG_API_URL;
 const CRON_SECRET = process.env.CRON_SECRET;
 
 const TABLE_EMPLOYEE   = process.env.AIRTABLE_EMPLOYEE_TABLE   || 'Employee Analytics';
@@ -976,43 +977,6 @@ app.get('/api/import/mapping/:client', async (req, res) => {
   } catch (err) {
     console.error('[/api/import/mapping/:client]', err.message);
     res.json([]);
-  }
-});
-
-// ─── Ask Stance (server.js → Python RAG function → Airtable + Claude) ──────
-// /api/rag-ask (api/ask.py) does retrieval + generation and responds with:
-// { summary, risk_level, recommendations[], confidence_score }
-
-app.post('/api/ask', async (req, res) => {
-  const { question } = req.body || {};
-  if (!question || typeof question !== 'string') {
-    return res.status(400).json({ error: 'question is required' });
-  }
-
-  const target = RAG_API_URL || `https://${req.get('host')}/api/rag-ask`;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
-
-  try {
-    const ragRes = await fetch(target, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question }),
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-
-    const data = await ragRes.json();
-    if (!ragRes.ok) {
-      throw new Error(data.error || `RAG endpoint ${ragRes.status}`);
-    }
-    res.json(data);
-  } catch (err) {
-    clearTimeout(timer);
-    const msg = err.name === 'AbortError' ? 'Ask Stance RAG endpoint timed out (60s)' : err.message;
-    console.error('[/api/ask]', msg);
-    res.status(500).json({ error: msg });
   }
 });
 

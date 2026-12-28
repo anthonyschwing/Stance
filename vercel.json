@@ -8,18 +8,9 @@
         "includeFiles": ["*.html", "*.css", "*.js", "*.jsx", "*.png", "assets/**/*", "web/dist/**/*", "lib/*.js", "data/ibm-hr.csv"],
         "maxDuration": 60
       }
-    },
-    {
-      "src": "api/ask.py",
-      "use": "@vercel/python",
-      "config": {
-        "includeFiles": "rag/**",
-        "maxDuration": 60
-      }
     }
   ],
   "routes": [
-    { "src": "/api/rag-ask", "dest": "api/ask.py" },
     { "src": "/(.*)", "dest": "server.js" }
   ]
 }
