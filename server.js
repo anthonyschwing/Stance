@@ -1032,6 +1032,14 @@ app.get('/v2/sign-in', (req, res) => {
   return fs.existsSync(page) ? res.sendFile(page, SANS_MEMOIRE) : res.redirect('/');
 });
 
+// Adresse inconnue : une page pour les visiteurs, une réponse courte pour le reste.
+app.use((req, res) => {
+  res.status(404);
+  if (req.path.startsWith('/api/')) return res.json({ error: 'Adresse inconnue' });
+  if (req.method !== 'GET' || !req.accepts('html') || /\.\w+$/.test(req.path)) return res.type('txt').send('Introuvable');
+  res.sendFile(path.join(WEB_DIST, 'introuvable.html'), SANS_MEMOIRE);
+});
+
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`\n  Stance running → http://localhost:${PORT}`);

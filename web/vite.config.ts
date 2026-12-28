@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => ({
       input: {
         main: path.resolve(__dirname, 'index.html'),
         'mentions-legales': path.resolve(__dirname, 'mentions-legales.html'),
+        introuvable: path.resolve(__dirname, 'introuvable.html'),
         salaries: path.resolve(__dirname, 'salaries.html'),
         'vue-cockpit': path.resolve(__dirname, 'vue-cockpit.html'),
         ...(mode === 'public' ? {} : {

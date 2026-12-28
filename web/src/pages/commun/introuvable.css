@@ -1,0 +1,18 @@
+/* Page d'une adresse inconnue. Complète accueil.css. */
+#root { display: flex; flex-direction: column; min-height: 100vh; }
+.in-page { flex: 1; display: flex; padding-top: 64px; }
+.in-page > .ac-cadre { display: flex; flex-direction: column; }
+.in-page h1 { max-width: 10em; }
+.in-page p { margin-top: 24px; font-size: 20px; }
+/* Une barre est tombée de la rangée. */
+.in-barres { display: flex; align-items: flex-end; justify-content: space-between; height: 170px; margin-top: auto; overflow: hidden; }
+.in-barres i { width: 11px; border-radius: 6px 6px 0 0; background: var(--encre); }
+.in-barres .in-vide { width: 112px; height: 11px; margin-bottom: 14px; border-radius: 6px; background: var(--violet); }
+
+@media (max-width: 760px) {
+  .in-page { padding-top: 40px; }
+  .in-page h1 { font-size: 44px; }
+  .in-barres { height: 130px; }
+  .in-barres i { width: 7px; }
+  .in-barres .in-vide { width: 64px; height: 7px; }
+}
