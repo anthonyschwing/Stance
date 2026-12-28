@@ -81,6 +81,8 @@ test('nombres écrits : ils viennent tous du calcul', () => {
 
 const REPONSE = { reponse: 'Le commercial a 20,6 % de départs.', raisons: [{ titre: 'Entreprise', texte: "L'ensemble est à 16,1 %." }], a_envisager: 'Regarder la charge — sans attendre.', prudence: 'Un écart n’est pas une cause.' };
 
+const REPONSE_HEURES = { ...REPONSE, reponse: 'Il y a 30,5 % de départs.' };
+
 test('route : deux appels, réponse nettoyée, puis gardée en mémoire', async () => {
   reponses = [{ faisable: true, filtres: [], grouper_par: 'Department' }, REPONSE];
   const r = await demander('  Quelle équipe perd\n le plus de monde ? ');
@@ -102,6 +104,9 @@ test('route : un nombre inventé est refusé, avec un seul nouvel essai', async 
   reponses = [plan, faux, { ...REPONSE, reponse: 'Il y a 30,5 % de départs.' }];
   assert.equal((await demander('Et les heures ?')).reponse, 'Il y a 30,5 % de départs.');
   assert.match(appels[2].messages[0].content, /55 %/);
+  reponses = [plan, { ...REPONSE, prudence: 'Sur 416 salariés présents.' }, REPONSE_HEURES];
+  assert.equal((await demander('Et les heures, avec effectif ?')).reponse, REPONSE_HEURES.reponse);
+  assert.match(appels[5].messages[0].content, /compte aussi les salariés partis/);
   reponses = [plan, faux, faux];
   assert.match((await demander('Et les heures, encore ?', 502)).error, /pas réussi/);
 });
