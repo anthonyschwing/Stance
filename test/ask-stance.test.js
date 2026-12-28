@@ -54,6 +54,12 @@ test('calculs : les questions de référence validées dans N8N', () => {
     { effectif: 13, departs: 6, taux_depart_pct: 46.2, prudence: 'petit effectif' });
 });
 
+test('sens des écarts : calculé par le serveur', () => {
+  const rd = calcul({ filtres: [filtre('Department', 'Research & Development')] });
+  assert.deepEqual([rd.selection.taux_depart_pct, rd.selection.par_rapport_a_l_entreprise], [13.8, 'plus bas']);
+  assert.deepEqual(calcul({ grouper_par: 'Department' }).groupes.lignes.map(l => l.par_rapport_a_l_entreprise), ['plus haut', 'plus haut', 'plus bas']);
+});
+
 test('risque : salariés présents seulement, jamais de départs', () => {
   const critique = calcul({ filtres: [filtre('NiveauRisque', 'Critical')] });
   assert.deepEqual(critique.entreprise, { effectif: 1233, concernes: 11, part_pct: 0.9 });
@@ -108,6 +114,8 @@ test('route : un nombre inventé est refusé, avec un seul nouvel essai', async 
   reponses = [plan, { ...REPONSE, prudence: 'Sur 416 salariés présents.' }, REPONSE_HEURES];
   assert.equal((await demander('Et les heures, avec effectif ?')).reponse, REPONSE_HEURES.reponse);
   assert.match(appels[5].messages[0].content, /compte aussi les salariés partis/);
+  reponses = [plan, { ...REPONSE, reponse: 'Oui, 30,5 % de départs.' }, REPONSE_HEURES];
+  assert.equal((await demander('Et les heures, vraiment ?')).reponse, REPONSE_HEURES.reponse);
   reponses = [plan, faux, faux];
   assert.match((await demander('Et les heures, encore ?', 502)).error, /pas réussi/);
 });
