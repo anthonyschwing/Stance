@@ -21,8 +21,8 @@ test('chiffres et textes de la maquette', async ({ page }) => {
   for (const attendu of ['16,1 %', '1 233', '35,0 %', '17,4 %', '4,5 %', 'Trop peu', 'Un écart observé n’est pas une cause prouvée.', 'Le Cockpit compte, il ne désigne personne.', 'moins de 20 personnes']) expect(t).toContain(attendu);
   await expect(page.locator('.ck-facteur h3')).toHaveText(['Heures supplémentaires', 'Deux ans d’ancienneté ou moins', 'Premier niveau de poste', /Équilibre de vie noté 1.sur.4/]);
   await expect(page.locator('tbody tr')).toHaveText(['Commercial211354', 'RH0651', 'R&D986828']);
-  for (const absent of ['Demander à Stance', 'réservé à l’équipe RH', 'Demo being fixed', 'Salarié n°']) expect(t).not.toContain(absent);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés']);
+  for (const absent of ['réservé à l’équipe RH', 'Demo being fixed', 'Salarié n°']) expect(t).not.toContain(absent);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés', 'Demander à Stance']);
 });
 
 test('aucun chiffre écrit en dur : la page suit les données reçues', async ({ page }) => {
@@ -72,7 +72,7 @@ test('chargement, erreur, puis nouvel essai au clavier', async ({ page }) => {
 test('clavier : ordre logique et repère visible', async ({ page }) => {
   await ouvrir(page);
   const vus = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     await page.keyboard.press('Tab');
     const f = await page.evaluate(() => {
       const e = document.activeElement;
@@ -81,7 +81,7 @@ test('clavier : ordre logique et repère visible', async ({ page }) => {
     expect(f.trait, f.nom).toBe('solid');
     vus.push(f.nom);
   }
-  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Voir les salariés', 'Télécharger la synthèse', 'Mentions légales']);
+  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Demander à Stance', 'Voir les salariés', 'Télécharger la synthèse', 'Mentions légales']);
 });
 
 test('« Télécharger la synthèse » ouvre l’impression', async ({ page }) => {

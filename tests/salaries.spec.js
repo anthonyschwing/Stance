@@ -28,7 +28,7 @@ test.describe('liste', () => {
     await expect(lignes(page).nth(10).getByRole('link')).toBeFocused();
     await expect(page.getByText('20 sur 114')).toBeVisible();
     const t = await texte(page);
-    for (const absent of ['Demander à Stance', 'confiance', 'archétype']) expect(t).not.toContain(absent);
+    for (const absent of ['confiance', 'archétype']) expect(t).not.toContain(absent);
   });
 
   test('curseur : titre, barres, liste et adresse', async ({ page }) => {
@@ -122,7 +122,7 @@ test.describe('fiche', () => {
     await expect(page.locator('.sl-notes tbody td:last-child')).toHaveText(['2,8', '2,7', '2,7', '2,8', '2,8']);
     await expect(page.locator('.sl-raisons li')).toHaveCount(6);
     await expect(page.locator('.sl-evolution tbody tr')).toHaveText([/Expérience totale20.ans25.ans/, /Ancienneté1.an9.ans/, /Niveau d’études5.sur.53.sur.5/, /Implication3.sur.43.sur.4/, 'Formations suivies l’an dernier63']);
-    for (const absent of ['Pour préparer l’échange', 'Sentinelle', 'Proposer un entretien', 'La décision revient', 'Demander à Stance']) expect(t).not.toContain(absent);
+    for (const absent of ['Pour préparer l’échange', 'Sentinelle', 'Proposer un entretien', 'La décision revient']) expect(t).not.toContain(absent);
     await expect(page.locator('.sl-agent')).toHaveCount(0);
   });
 
@@ -335,7 +335,7 @@ test('depuis le Cockpit : « Voir les salariés » et le menu', async ({ page })
   await page.goto('/dashboard');
   await page.getByRole('link', { name: 'Voir les salariés' }).click();
   await expect(h1(page)).toHaveText(/114 salariés/);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés']);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés', 'Demander à Stance']);
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Salariés' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('navigation').getByRole('link', { name: 'Cockpit' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);

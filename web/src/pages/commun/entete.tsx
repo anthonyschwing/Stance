@@ -3,9 +3,10 @@ import { Logo } from "@/pages/accueil/elements"
 const PAGES = [
   { cle: "cockpit", libelle: "Cockpit", adresse: "/dashboard" },
   { cle: "salaries", libelle: "Salariés", adresse: "/salaries" },
+  { cle: "demander", libelle: "Demander à Stance", adresse: "/demander" },
 ]
 
-export function Entete({ page }: { page: "cockpit" | "salaries" }) {
+export function Entete({ page }: { page: "cockpit" | "salaries" | "demander" }) {
   return (
     <>
       <a className="ac-evitement" href="#contenu">

@@ -70,6 +70,7 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 - `GET /api/v2/salaries` : salariés présents, triés par score puis par numéro, avec poste en français, points et raison principale. Sans Airtable.
 - `GET /api/v2/salaries/:numero` : la fiche (points, cinq notes et moyenne du service, comparaison Compass), calculée dans `lib/salaries.js`. Sans Airtable. 404 si le numéro est invalide, inconnu ou celui d'un salarié parti.
 - `GET /api/v2/salaries/:numero/textes` : textes de Sentinelle et de Compass de ce seul salarié, lus dans la table Airtable `ibm hr` (`AIRTABLE_IBM_TABLE`) et datés d'`AGENTS_N8N_DEPUIS` ou après. Sans cette date, Airtable n'est pas lu. `textesDisponibles` vaut `false` si Airtable ne répond pas en 8 secondes.
+- `POST /api/v2/demander` `{ question }` : Ask Stance, dans `lib/ask-stance.js`. Claude (`claude-haiku-5-5`, clé `ANTHROPIC_API_KEY`) traduit la question en calcul, le serveur calcule sur le fichier IBM, Claude rédige, et tout nombre absent du calcul fait refuser la réponse. 15 questions par heure et par visiteur, 300 par jour, comptées en mémoire par instance du serveur. Même logique que le workflow N8N « Ask Stance » : une consigne changée d'un côté est à reporter de l'autre.
 - Les lectures Airtable d'affichage sont gardées 15 minutes en mémoire, par instance du serveur.
 
 ## Import client — mapping de colonnes intelligent

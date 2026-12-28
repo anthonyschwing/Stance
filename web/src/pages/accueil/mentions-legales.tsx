@@ -40,6 +40,11 @@ export function MentionsLegales() {
           <p>
             Stance utilise le jeu de données fictif IBM HR Analytics. Aucune donnée de vrais salariés n’est utilisée.
           </p>
+          <p>
+            Les questions posées sur la page Demander à Stance sont envoyées à Anthropic, qui fournit le modèle Claude,
+            pour rédiger la réponse. N’y écrivez aucune donnée personnelle. Votre adresse IP est gardée une heure en
+            mémoire, seulement pour limiter le nombre de questions.
+          </p>
         </div>
       </main>
       <PiedDePage />

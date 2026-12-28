@@ -6,6 +6,7 @@ const XLSX = require('xlsx');
 const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('./field-schema');
 const bareme = require('./lib/bareme');
 const { trouverPresent, vueSalaries, vueFiche } = require('./lib/salaries');
+const askStance = require('./lib/ask-stance');
 const { lireDateDepart, lireTexteSentinelle, lireTexteCompass } = require('./lib/textes-ia');
 
 const app = express();
@@ -646,6 +647,38 @@ app.get('/api/v2/salaries/:numero/textes', async (req, res) => {
   }
 });
 
+// Ask Stance, sans N8N : le calcul est fait ici, Claude traduit la question puis rédige.
+const reponsesAskStance = new Map();
+const limiterAskStance = askStance.creerLimite();
+
+app.post('/api/v2/demander', async (req, res) => {
+  const question = typeof req.body?.question === 'string' ? req.body.question.replace(/\s+/g, ' ').trim() : '';
+  if (!question || question.length > askStance.QUESTION_MAX) {
+    return res.status(400).json({ error: `Écrivez une question de ${askStance.QUESTION_MAX} caractères au plus.` });
+  }
+  const cle = question.toLowerCase();
+  // Une question déjà posée ne coûte rien et ne compte pas dans la limite.
+  if (reponsesAskStance.has(cle)) return res.json(reponsesAskStance.get(cle));
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Ask Stance n’est pas disponible pour le moment.' });
+  // Vercel écrit lui-même cet en-tête : un visiteur ne peut pas le falsifier.
+  const visiteur = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+  const limite = (app.locals.limiterAskStance || limiterAskStance)(visiteur);
+  if (limite) {
+    return res.status(429).json({ error: limite === 'visiteur'
+      ? 'Vous avez posé beaucoup de questions. Réessayez dans une heure.'
+      : 'Ask Stance a reçu beaucoup de questions aujourd’hui. Réessayez demain.' });
+  }
+  try {
+    const reponse = await askStance.repondre(question);
+    if (reponsesAskStance.size >= 200) reponsesAskStance.delete(reponsesAskStance.keys().next().value);
+    reponsesAskStance.set(cle, reponse);
+    res.json(reponse);
+  } catch (err) {
+    console.error('[/api/v2/demander]', err.message);
+    res.status(502).json({ error: 'Stance n’a pas réussi à répondre. Reposez la question dans un instant.' });
+  }
+});
+
 app.get('/api/departments', async (req, res) => {
   try {
     const data = await airtableLireEnMemoire(TABLE_DEPARTMENT);
@@ -1007,6 +1040,7 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'ind
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'vue-cockpit.html')));
 // Liste et fiche : une seule page, qui lit l'adresse.
 app.get(['/salaries', '/salaries/:numero'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'salaries.html')));
+app.get('/demander', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'demander.html')));
 // Anciennes adresses. Les anciennes pages restent dans le dépôt, mais ne sont plus servies.
 app.get(['/cockpit', '/employee', '/v2/dashboard', '/v2/cockpit'], (req, res) => res.redirect('/dashboard'));
 

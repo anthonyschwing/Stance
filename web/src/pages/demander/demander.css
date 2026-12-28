@@ -1,0 +1,35 @@
+/* Demander à Stance. Complète accueil.css et vue-cockpit.css, d'après l'écran 4 des maquettes. */
+.dm-question { display: flex; flex-wrap: wrap; gap: 12px; max-width: 860px; margin-top: 32px; }
+.dm-question input { flex: 1 1 260px; min-width: 0; height: 56px; padding: 0 22px; border: 1.5px solid var(--encre); border-radius: 28px; background: var(--blanc); color: var(--encre); font: inherit; font-size: 19px; }
+.dm-question input::placeholder { color: var(--gris); opacity: 1; }
+.dm-question input:focus-visible { border-radius: 28px; }
+.dm-question .ac-bouton { min-height: 56px; border-radius: 28px; }
+.dm-question [aria-disabled="true"] { background: var(--gris); border-color: var(--gris); cursor: progress; }
+.dm-avis { margin-top: 16px; font-size: 15px; }
+
+.dm-colonnes { display: flex; flex-wrap: wrap; gap: 48px 72px; }
+.dm-resultat { flex: 1.8 1 300px; min-width: 0; }
+.dm-resultat h2:focus { outline: none; }
+.dm-resultat > p + p { margin-top: 16px; }
+.dm-muet { height: 0; }
+.dm-resultat > .dm-muet + p { margin-top: 0; }
+.dm-attente { font-size: 20px; font-weight: 600; }
+.dm-rappel { margin-bottom: 12px; color: var(--gris); overflow-wrap: anywhere; }
+.dm-raisons > div { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 16px 0; border-top: 1.5px solid var(--encre); }
+.dm-raisons dt { flex: 0 0 200px; font-weight: 700; }
+.dm-raisons dd { flex: 1 1 280px; }
+.dm-piste { margin: 16px 0 0; padding: 20px 24px; border-radius: 16px; background: var(--lavande); }
+.dm-resultat h3 { margin-bottom: 4px; font-size: 18px; letter-spacing: 0; }
+.dm-calcul { margin-top: 36px; }
+.dm-calcul table { width: 100%; margin-top: 8px; border-collapse: collapse; text-align: left; }
+.dm-calcul th, .dm-calcul td { padding: 12px 12px 12px 0; }
+.dm-calcul thead th { font-weight: 600; }
+.dm-calcul tbody th { font-weight: 400; }
+.dm-calcul tbody th, .dm-calcul tbody td { border-top: 1.5px solid var(--encre); }
+
+.dm-suggestions { flex: 1 1 280px; }
+.dm-suggestions h2 { margin-bottom: 14px; font-size: 22px; }
+.dm-suggestions button { width: 100%; min-height: 44px; padding: 14px 0; border: 0; border-top: 1.5px solid var(--encre); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dm-suggestions button:hover { color: var(--violet); text-decoration: underline; text-underline-offset: 4px; }
+.dm-suggestions button[aria-disabled="true"] { color: var(--gris); text-decoration: none; cursor: progress; }
+.dm-suggestions .ck-note { margin-top: 0; padding-top: 16px; border-top: 1.5px solid var(--encre); }
