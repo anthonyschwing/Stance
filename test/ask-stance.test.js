@@ -51,7 +51,7 @@ test('calculs : les questions de référence validées dans N8N', () => {
   const satisfaction = calcul({ grouper_par: 'JobSatisfaction' });
   assert.deepEqual([part(satisfaction, '1'), part(satisfaction, '4')], [22.8, 11.3]);
   assert.deepEqual(calcul({ filtres: [filtre('Department', 'Human Resources'), filtre('Anciennete', '0 à 2 ans')] }).selection,
-    { effectif: 13, departs: 6, taux_depart_pct: 46.2, prudence: 'petit effectif' });
+    { effectif: 13, departs: 6, taux_depart_pct: 46.2, prudence: 'petit effectif', par_rapport_a_l_entreprise: 'plus haut' });
 });
 
 test('sens des écarts : calculé par le serveur', () => {
@@ -79,7 +79,7 @@ test('plan refusé : hors sujet, champ ou valeur inconnus', () => {
 
 test('nombres écrits : ils viennent tous du calcul', () => {
   const r = calcul({ grouper_par: 'Department' });
-  const ecrire = texte => nombresInconnus({ reponse: texte, raisons: [], a_envisager: '', prudence: '' }, r);
+  const ecrire = texte => nombresInconnus(texte, r);
   assert.deepEqual(ecrire('L’équipe commerciale : 20,6 % de départs, contre 16,1\u00a0% sur 1 470 salariés.'), []);
   assert.deepEqual(ecrire('De 0 à 2 ans d’ancienneté, 35 % de départs.'), []);
   assert.deepEqual(ecrire('Environ 21 % de départs, 237 %, et 999 salariés.'), ['21 %', '237 %', '999']);
@@ -105,7 +105,7 @@ test('route : deux appels, réponse nettoyée, puis gardée en mémoire', async 
   assert.equal(appels.length, 2);
 });
 
-test('route : un nombre inventé est refusé, avec un seul nouvel essai', async () => {
+test('route : un nombre inventé est refusé, avec deux nouveaux essais au plus', async () => {
   const plan = { faisable: true, filtres: [], grouper_par: 'OverTime' };
   const faux = { ...REPONSE, reponse: 'Il y a 55 % de départs.' };
   reponses = [plan, faux, { ...REPONSE, reponse: 'Il y a 30,5 % de départs.' }];
@@ -114,9 +114,13 @@ test('route : un nombre inventé est refusé, avec un seul nouvel essai', async 
   reponses = [plan, { ...REPONSE, prudence: 'Sur 416 salariés présents.' }, REPONSE_HEURES];
   assert.equal((await demander('Et les heures, avec effectif ?')).reponse, REPONSE_HEURES.reponse);
   assert.match(appels[5].messages[0].content, /compte aussi les salariés partis/);
-  reponses = [plan, { ...REPONSE, reponse: 'Oui, 30,5 % de départs.' }, REPONSE_HEURES];
+  reponses = [plan, { ...REPONSE_HEURES, reponse: 'Oui, il y a 30,5 % de départs.' }];
   assert.equal((await demander('Et les heures, vraiment ?')).reponse, REPONSE_HEURES.reponse);
-  reponses = [plan, faux, faux];
+  // Réponse principale juste, une raison fausse à chaque essai : elle est retirée.
+  const douteux = { ...REPONSE_HEURES, raisons: [...REPONSE.raisons, { titre: 'Écart', texte: 'Soit 20,1 points de plus.' }] };
+  reponses = [plan, douteux, douteux, douteux];
+  assert.deepEqual((await demander('Et les heures, au fond ?')).raisons.map(x => x.titre), ['Entreprise']);
+  reponses = [plan, faux, faux, faux];
   assert.match((await demander('Et les heures, encore ?', 502)).error, /pas réussi/);
 });
 
