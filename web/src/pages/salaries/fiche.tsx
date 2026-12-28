@@ -7,7 +7,7 @@ import { ecrireFiltres, type Filtres, filtrer } from "./filtres"
 import { Lien } from "./lien"
 import { Message, Panne } from "./message"
 import { Titre } from "./titre"
-import { anciennete, annees, CRITERES, enumerer, NIVEAUX, NOTES } from "./textes"
+import { anciennete, annees, composer, CRITERES, enumerer, NIVEAUX, NOTES } from "./textes"
 
 const uneDecimale = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -80,38 +80,59 @@ function Appuis({ fiche }: { fiche: Fiche }) {
   )
 }
 
-function Raisons({ fiche, textes }: { fiche: Fiche; textes?: Textes }) {
-  const recommandation = textes?.sentinelle?.recommandation
+function Raisons({ fiche }: { fiche: Fiche }) {
   return (
     <section className="ck-section">
       <div className="ac-cadre sl-raisons">
-        <div>
-          <h2>Pourquoi ce score</h2>
-          {fiche.points.length === 0 ? (
-            <p>Aucun critère du barème ne s’applique.</p>
-          ) : (
-            <ul>
-              {fiche.points.map((p) => (
-                <li key={p.cle}>
-                  <span>{typographier(p.libelle)}</span>
-                  <span className="sl-piste" aria-hidden="true">
-                    <span className="ck-trait ck-trait-avec" style={{ width: `${(100 * p.points) / fiche.pointsMaximum}%` }} />
-                  </span>
-                  <b>{p.points}&nbsp;points</b>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        {recommandation && (
-          <div className="sl-agent">
-            <h2>À envisager d’abord</h2>
-            <p>{recommandation}</p>
-            <p className="ck-note">
-              Texte rédigé par Sentinelle à partir des raisons du score. La décision revient à l’équipe RH.
-            </p>
-          </div>
+        <h2>Pourquoi ce score</h2>
+        {fiche.points.length === 0 ? (
+          <p>Aucun critère du barème ne s’applique.</p>
+        ) : (
+          <ul>
+            {fiche.points.map((p) => (
+              <li key={p.cle}>
+                <span>{typographier(p.libelle)}</span>
+                <span className="sl-piste" aria-hidden="true">
+                  <span className="ck-trait ck-trait-avec" style={{ width: `${(100 * p.points) / fiche.pointsMaximum}%` }} />
+                </span>
+                <b>{p.points}&nbsp;points</b>
+              </li>
+            ))}
+          </ul>
         )}
+      </div>
+    </section>
+  )
+}
+
+function Liste({ titre, lignes }: { titre: string; lignes: string[] }) {
+  if (lignes.length === 0) return null
+  return (
+    <div>
+      <h3>{titre}</h3>
+      <ul>
+        {lignes.map((l) => (
+          <li key={l}>{composer(l)}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// Risques élevés et critiques seulement : Sentinelle n'écrit rien pour les autres.
+function Preparation({ texte }: { texte: NonNullable<Textes["sentinelle"]> }) {
+  return (
+    <section className="ck-section sl-preparation">
+      <div className="ac-cadre sl-agent">
+        <h2>Pour préparer l’échange</h2>
+        {texte.analyse && <p className="sl-lecture">{composer(texte.analyse)}</p>}
+        <div className="sl-listes">
+          <Liste titre="Pistes possibles" lignes={texte.pistes} />
+          <Liste titre="Questions possibles" lignes={texte.questions} />
+        </div>
+        <p className="ck-note">
+          Texte rédigé par Sentinelle à partir des raisons du score. La décision revient à l’équipe RH.
+        </p>
       </div>
     </section>
   )
@@ -250,7 +271,8 @@ export function VueFiche({ numero, liste, filtres }: { numero: string; liste?: L
         </div>
       </section>
       <Appuis fiche={fiche} />
-      <Raisons fiche={fiche} textes={textes} />
+      <Raisons fiche={fiche} />
+      {textes?.sentinelle && <Preparation texte={textes.sentinelle} />}
       {fiche.compass && <Evolution compass={fiche.compass} textes={textes} />}
     </>
   )

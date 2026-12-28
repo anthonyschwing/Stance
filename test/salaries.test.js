@@ -102,11 +102,11 @@ test('numéro invalide, inconnu ou salarié parti : 404, sans lire Airtable', as
 
 test('textes : un seul salarié lu, et gardé 15 minutes', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-02-01') });
-  airtable = () => ({ records: [{ id: 'a', fields: { EmployeeNumber: 2, AI_Insights: 'Trajet long.\n\nRaisons du score : trajet (+5)', HR_Recommendation: 'Proposer du télétravail.', Last_AI_Analysis: '2027-01-05T08:00:00.000Z', Trajectoire_Analysis: 'Parcours régulier.\n\nPiste : manager.', Last_Trajectoire_Analysis: '2027-01-05' } }] });
+  airtable = () => ({ records: [{ id: 'a', fields: { EmployeeNumber: 2, AI_Insights: 'Trajet long.\n\nRaisons du score : trajet (+5)', HR_Recommendation: 'Pistes possibles :\n- Proposer du télétravail.\n\nQuestions possibles :\n- Comment vont les trajets ?', Last_AI_Analysis: '2027-01-05T08:00:00.000Z', Trajectoire_Analysis: 'Parcours régulier.\n\nPiste : manager.', Last_Trajectoire_Analysis: '2027-01-05' } }] });
   const r = await lire('/api/v2/salaries/2/textes');
   assert.deepEqual(r, {
     textesDisponibles: true,
-    sentinelle: { analyse: 'Trajet long.', recommandation: 'Proposer du télétravail.', date: '2027-01-05T08:00:00.000Z' },
+    sentinelle: { analyse: 'Trajet long.', pistes: ['Proposer du télétravail.'], questions: ['Comment vont les trajets ?'], date: '2027-01-05T08:00:00.000Z' },
     compass: { texte: 'Parcours régulier.', piste: 'manager.', date: '2027-01-05' },
   });
   assert.equal(appels.length, 1);

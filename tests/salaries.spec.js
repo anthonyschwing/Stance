@@ -122,7 +122,7 @@ test.describe('fiche', () => {
     await expect(page.locator('.sl-notes tbody td:last-child')).toHaveText(['2,8', '2,7', '2,7', '2,8', '2,8']);
     await expect(page.locator('.sl-raisons li')).toHaveCount(6);
     await expect(page.locator('.sl-evolution tbody tr')).toHaveText([/Expérience totale20.ans25.ans/, /Ancienneté1.an9.ans/, /Niveau d’études5.sur.53.sur.5/, /Implication3.sur.43.sur.4/, 'Formations suivies l’an dernier63']);
-    for (const absent of ['À envisager', 'Sentinelle', 'Proposer un entretien', 'La décision revient', 'Demander à Stance']) expect(t).not.toContain(absent);
+    for (const absent of ['Pour préparer l’échange', 'Sentinelle', 'Proposer un entretien', 'La décision revient', 'Demander à Stance']) expect(t).not.toContain(absent);
     await expect(page.locator('.sl-agent')).toHaveCount(0);
   });
 
@@ -255,10 +255,13 @@ test.describe('fiche', () => {
   });
 
   test('textes des agents : affichés pour le bon salarié seulement', async ({ page }) => {
-    await page.route('**/api/v2/salaries/1242/textes', (r) => r.fulfill({ json: { textesDisponibles: true, sentinelle: { analyse: 'Analyse simulée.', recommandation: 'Recommandation simulée.', date: 'x' }, compass: { texte: 'Parcours simulé.', piste: 'piste simulée.', date: 'x' } } }));
+    await page.route('**/api/v2/salaries/1242/textes', (r) => r.fulfill({ json: { textesDisponibles: true, sentinelle: { analyse: 'Analyse simulée.', pistes: ['Piste une.', 'Piste deux.'], questions: ["Comment s'organise la semaine ?"], date: 'x' }, compass: { texte: 'Parcours simulé.', piste: 'piste simulée.', date: 'x' } } }));
     await page.goto('/salaries/1242');
-    await expect(page.getByRole('heading', { name: 'À envisager d’abord' })).toBeVisible();
-    await expect(page.getByText('Recommandation simulée.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pour préparer l’échange' })).toBeVisible();
+    await expect(page.getByText('Analyse simulée.')).toBeVisible();
+    await expect(page.locator('.sl-listes h3')).toHaveText(['Pistes possibles', 'Questions possibles']);
+    await expect(page.locator('.sl-listes li')).toHaveText(['Piste une.', 'Piste deux.', 'Comment s’organise la semaine\u00a0?']);
+    expect((await page.evaluate(controler)).faibles).toEqual([]);
     await expect(page.getByText('Texte rédigé par Sentinelle à partir des raisons du score. La décision revient à l’équipe RH.')).toBeVisible();
     await expect(page.getByText('Parcours simulé.')).toBeVisible();
     await expect(page.getByText('Piste : piste simulée.')).toBeVisible();

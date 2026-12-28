@@ -28,7 +28,7 @@ export type Fiche = Omit<Salarie, "tranche" | "raison"> & {
   compass: Compass | null
 }
 export type Textes = {
-  sentinelle: { recommandation: string | null } | null
+  sentinelle: { analyse: string | null; pistes: string[]; questions: string[] } | null
   compass: { texte: string | null; piste: string | null } | null
 }
 

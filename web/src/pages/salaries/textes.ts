@@ -30,3 +30,6 @@ export function titreListe(n: number) {
   if (n === 0) return "Aucun salarié à regarder de plus près."
   return `${nombre(n)} ${n > 1 ? "salariés" : "salarié"} à regarder de plus près.`
 }
+
+// Texte d'un agent : apostrophes courbes, et ponctuation double jamais seule en début de ligne.
+export const composer = (t: string) => t.replace(/'/g, "’").replace(/ ([?!:;])/g, "\u00a0$1")

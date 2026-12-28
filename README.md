@@ -60,6 +60,7 @@ Le dossier `rag/chroma_db/` (index vectoriel pré-construit, ~20 Mo) est **commi
 
 - Seuil, filtres et nombre de lignes sont dans l'adresse. « Précédent » et « Suivant » suivent la liste filtrée ou, si le salarié n'y est pas, tous les présents.
 - Les textes des agents arrivent après la fiche. Sans texte, leur bloc n'est pas affiché.
+- Sentinelle : analyse, « Pistes possibles » et « Questions possibles », pour les risques élevés et critiques seulement.
 - Ces pages sont publiques, sans contrôle d'accès : à revoir avant d'y mettre de vraies données.
 
 ## Chiffres : une seule source

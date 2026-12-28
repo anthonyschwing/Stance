@@ -79,16 +79,22 @@
 .sl-notes-choix .sl-note-choisie { color: var(--encre); }
 .sl-note-choisie button { font-weight: 700; }
 
-.sl-raisons, .sl-evolution { display: flex; flex-wrap: wrap; gap: 48px 64px; }
-.sl-raisons > div:first-child { flex: 1.4 1 300px; }
-.sl-raisons > .sl-agent { flex: 1 1 320px; }
+.sl-evolution { display: flex; flex-wrap: wrap; }
 .sl-raisons li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 12px 0; border-top: 1.5px solid var(--encre); }
 .sl-raisons li > span:first-child { flex: 1 1 220px; }
-.sl-piste { flex: 1 1 140px; max-width: 200px; }
-/* Sans texte de Sentinelle, les barres prennent la place libre. */
-.sl-raisons > div:only-child .sl-piste { flex: 2.5 1 140px; max-width: none; }
+.sl-piste { flex: 2.5 1 140px; }
 .sl-piste .ck-trait { display: block; }
 .sl-raisons li b { flex: 0 0 80px; text-align: right; }
+
+/* Même fond que « Pourquoi ce score » : les deux se lisent ensemble. */
+.sl-preparation { padding-top: 0; }
+.sl-lecture { max-width: 42em; }
+.sl-listes { display: flex; flex-wrap: wrap; gap: 32px 64px; margin-top: 32px; }
+.sl-listes > div { flex: 1 1 320px; }
+.sl-listes h3 { margin-bottom: 12px; font-size: 18px; letter-spacing: 0; }
+.sl-listes ul { list-style: none; }
+.sl-listes li { padding: 12px 0; border-top: 1.5px solid var(--encre); }
+.sl-preparation .ck-note { margin-top: 28px; }
 
 .sl-evolution { gap: 40px 64px; }
 .sl-evolution > div { flex: 1 1 320px; }

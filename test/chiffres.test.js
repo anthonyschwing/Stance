@@ -141,21 +141,29 @@ test('/api/employees : mêmes totaux et même barème que le cockpit', async () 
 
 const DEPUIS = lireDateDepart('2027-01-05');
 
-test('Sentinelle : analyse sans les raisons du score', () => {
-  const s = (AI_Insights, HR_Recommendation = 'Prévoir un entretien.') =>
+const PISTES = 'Pistes possibles :\n- Prévoir un point.\n- Regrouper des trajets.\n\nQuestions possibles :\n- Comment se passe la semaine ?';
+
+test('Sentinelle : analyse sans les raisons du score, pistes et questions en listes', () => {
+  const s = (AI_Insights, HR_Recommendation = PISTES) =>
     lireTexteSentinelle({ AI_Insights, HR_Recommendation, Last_AI_Analysis: '2027-01-06T09:00:00.000Z' }, DEPUIS);
-  assert.deepEqual(s('Première phrase.\nDeuxième phrase.\n\nRaisons du score : heures supplémentaires (+20)'),
-    { analyse: 'Première phrase. Deuxième phrase.', recommandation: 'Prévoir un entretien.', date: '2027-01-06T09:00:00.000Z' });
+  assert.deepEqual(s('Première phrase.\nDeuxième phrase.\n\nRaisons du score : heures supplémentaires (+20)'), {
+    analyse: 'Première phrase. Deuxième phrase.',
+    pistes: ['Prévoir un point.', 'Regrouper des trajets.'],
+    questions: ['Comment se passe la semaine ?'],
+    date: '2027-01-06T09:00:00.000Z',
+  });
   assert.equal(s('Situation stable.\r\n\r\nAucun facteur de risque du barème.').analyse, 'Situation stable.');
   assert.equal(s('**Analyse.**\n\n**Raisons du score\u00a0:** trajet').analyse, 'Analyse.');
-  // Analyse absente : la recommandation reste.
-  for (const seul of ['Raisons du score : trajet', '\n\nRaisons du score : trajet', 'Aucun facteur de risque du barème.', undefined]) {
-    assert.deepEqual([s(seul).analyse, s(seul).recommandation], [null, 'Prévoir un entretien.']);
-  }
-  assert.equal(s('Analyse seule.', undefined).analyse, 'Analyse seule.');
-  assert.equal(s('Raisons du score : trajet', ''), null);
-  // L'ancien filtre a disparu : une analyse récente peut parler de score ou de risque.
   assert.equal(s('Le score vient surtout du trajet.').analyse, 'Le score vient surtout du trajet.');
+  // Analyse absente : les pistes restent.
+  for (const seul of ['Raisons du score : trajet', 'Aucun facteur de risque du barème.', undefined]) {
+    assert.deepEqual([s(seul).analyse, s(seul).pistes.length], [null, 2]);
+  }
+  // Retours à la ligne de Windows, une seule des deux listes, tiret dans une phrase.
+  assert.deepEqual(s('A.', PISTES.replace(/\n/g, '\r\n')).questions, ['Comment se passe la semaine ?']);
+  assert.deepEqual([s('A.', 'Questions possibles :\n- Et - sinon ?').pistes, s('A.', 'Questions possibles :\n- Et - sinon ?').questions], [[], ['Et - sinon ?']]);
+  // Risques modérés et faibles, ou réponse manquante de Claude : rien à afficher.
+  for (const rien of ['Pas d’action particulière.', 'À analyser par l’équipe RH.', 'Pistes possibles :', '']) assert.equal(s('Analyse.', rien), null, rien);
 });
 
 test('Compass : analyse et piste séparées', () => {
@@ -167,7 +175,7 @@ test('Compass : analyse et piste séparées', () => {
 });
 
 test('AGENTS_N8N_DEPUIS : date de départ incluse, sans date aucun texte', () => {
-  const s = (Last_AI_Analysis, depuis) => lireTexteSentinelle({ AI_Insights: 'Analyse.', Last_AI_Analysis }, depuis) !== null;
+  const s = (Last_AI_Analysis, depuis) => lireTexteSentinelle({ HR_Recommendation: PISTES, Last_AI_Analysis }, depuis) !== null;
   const c = (Last_Trajectoire_Analysis, depuis) => lireTexteCompass({ Trajectoire_Analysis: 'Analyse.', Last_Trajectoire_Analysis }, depuis) !== null;
   assert.deepEqual(['2027-01-04T23:59:59.999Z', '2027-01-05T00:00:00.000Z', '2027-02-01T00:00:00.000Z', undefined, 'hier'].map(d => s(d, DEPUIS)), [false, true, true, false, false]);
   assert.deepEqual(['2027-01-04', '2027-01-05', '2027-02-01', undefined].map(d => c(d, DEPUIS)), [false, true, true, false]);
