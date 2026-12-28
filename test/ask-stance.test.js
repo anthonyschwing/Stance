@@ -79,7 +79,7 @@ test('nombres écrits : ils viennent tous du calcul', () => {
   assert.deepEqual(ecrire('Environ 21 % de départs, 237 %, et 999 salariés.'), ['21 %', '237 %', '999']);
 });
 
-const REPONSE = { reponse: 'Le commercial a 20,6 % de départs.', raisons: [{ titre: 'Entreprise', texte: "L'ensemble est à 16,1 %." }], a_envisager: 'Regarder la charge — sans attendre.', prudence: 'Un écart n’est pas une cause.' };
+const REPONSE = { reponse: 'Le commercial a 20,6 % de départs.', raisons: [{ titre: 'Entreprise', texte: "L'ensemble est à 16,1 %." }], a_envisager: 'Regarder la charge — sans attendre.', prudence: 'Calculé sur 1470 salariés.' };
 
 const REPONSE_HEURES = { ...REPONSE, reponse: 'Il y a 30,5 % de départs.' };
 
@@ -89,6 +89,7 @@ test('route : deux appels, réponse nettoyée, puis gardée en mémoire', async 
   assert.equal(r.reponse, REPONSE.reponse);
   assert.equal(r.raisons[0].texte, 'L’ensemble est à 16,1 %.');
   assert.equal(r.a_envisager, 'Regarder la charge, sans attendre.');
+  assert.equal(r.prudence, 'Calculé sur 1\u00a0470 salariés.');
   assert.equal(r.calcul.lignes.length, 3);
   assert.equal(appels.length, 2);
   assert.deepEqual(appels.map(a => a.model), ['claude-haiku-5-5', 'claude-haiku-5-5']);
