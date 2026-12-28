@@ -28,8 +28,8 @@ test.before(async () => {
 });
 test.after(() => serveur.close());
 test.beforeEach(() => { appels = []; reponses = []; app.locals.limiterAskStance = () => null; });
-const demander = async (question, statut = 200) => {
-  const res = await fetch(`${base}/api/v2/demander`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question }) });
+const demander = async (question, statut = 200, precedentes) => {
+  const res = await fetch(`${base}/api/v2/demander`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question, precedentes }) });
   assert.equal(res.status, statut);
   return res.json();
 };
@@ -42,7 +42,7 @@ test('calculs : les questions de référence validées dans N8N', () => {
   assert.equal(part(calcul({ grouper_par: 'Department' }), 'Commercial'), 20.6);
   assert.equal(part(calcul({ grouper_par: 'JobRole' }), 'Représentant commercial'), 39.8);
   const heures = calcul({ grouper_par: 'OverTime' });
-  assert.deepEqual([part(heures, 'Oui'), part(heures, 'Non')], [30.5, 10.4]);
+  assert.deepEqual([part(heures, 'Avec'), part(heures, 'Sans')], [30.5, 10.4]);
   const commerciaux = calcul({ filtres: [filtre('Department', 'Sales'), filtre('OverTime', 'Oui')] });
   assert.deepEqual(commerciaux.comparaisons[1].lignes.map(l => l.taux_depart_pct), [37.5, 13.8]);
   assert.equal(part(calcul({ grouper_par: 'Anciennete' }), '0 à 2 ans'), 29.8);
@@ -104,6 +104,14 @@ test('route : un nombre inventé est refusé, avec un seul nouvel essai', async 
   assert.match(appels[2].messages[0].content, /55 %/);
   reponses = [plan, faux, faux];
   assert.match((await demander('Et les heures, encore ?', 502)).error, /pas réussi/);
+});
+
+test('route : question de suite, trois questions précédentes au plus', async () => {
+  reponses = [{ faisable: true, filtres: [], grouper_par: 'Department' }, REPONSE];
+  await demander('Et en R&D ?', 200, ['un', 'deux', 'trois', 'quatre', 5, 'x'.repeat(301)]);
+  assert.equal(appels[0].messages[0].content, 'Questions précédentes :\n- deux\n- trois\n- quatre\n\nQuestion : Et en R&D ?');
+  reponses = [{ faisable: false, filtres: [] }];
+  assert.equal((await demander('Et en R&D ?')).faisable, false);
 });
 
 test('route : refus honnête, question invalide, limite et panne', async () => {

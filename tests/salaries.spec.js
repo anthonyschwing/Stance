@@ -149,7 +149,7 @@ test.describe('fiche', () => {
     for (const n of ['1', '999999', 'abc']) {
       await page.goto(`/salaries/${n}`);
       await expect(h1(page)).toHaveText('Salarié introuvable.');
-      await expect(page.getByRole('button')).toHaveCount(0);
+      await expect(page.locator('main').getByRole('button')).toHaveCount(0);
     }
     await page.getByRole('link', { name: 'Retour aux salariés' }).click();
     await expect(h1(page)).toHaveText(/114 salariés/);
@@ -335,7 +335,7 @@ test('depuis le Cockpit : « Voir les salariés » et le menu', async ({ page })
   await page.goto('/dashboard');
   await page.getByRole('link', { name: 'Voir les salariés' }).click();
   await expect(h1(page)).toHaveText(/114 salariés/);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés', 'Demander à Stance']);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés']);
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Salariés' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('navigation').getByRole('link', { name: 'Cockpit' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);

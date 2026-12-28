@@ -652,11 +652,15 @@ const reponsesAskStance = new Map();
 const limiterAskStance = askStance.creerLimite();
 
 app.post('/api/v2/demander', async (req, res) => {
-  const question = typeof req.body?.question === 'string' ? req.body.question.replace(/\s+/g, ' ').trim() : '';
+  const nettoyer = t => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim() : '');
+  const question = nettoyer(req.body?.question);
+  // Pour comprendre une question de suite, comme « et en R&D ? ».
+  const precedentes = (Array.isArray(req.body?.precedentes) ? req.body.precedentes : [])
+    .map(nettoyer).filter(t => t && t.length <= askStance.QUESTION_MAX).slice(-3);
   if (!question || question.length > askStance.QUESTION_MAX) {
     return res.status(400).json({ error: `Écrivez une question de ${askStance.QUESTION_MAX} caractères au plus.` });
   }
-  const cle = question.toLowerCase();
+  const cle = [...precedentes, question].join('\n').toLowerCase();
   // Une question déjà posée ne coûte rien et ne compte pas dans la limite.
   if (reponsesAskStance.has(cle)) return res.json(reponsesAskStance.get(cle));
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Ask Stance n’est pas disponible pour le moment.' });
@@ -669,7 +673,7 @@ app.post('/api/v2/demander', async (req, res) => {
       : 'Ask Stance a reçu beaucoup de questions aujourd’hui. Réessayez demain.' });
   }
   try {
-    const reponse = await askStance.repondre(question);
+    const reponse = await askStance.repondre(question, precedentes);
     if (reponsesAskStance.size >= 200) reponsesAskStance.delete(reponsesAskStance.keys().next().value);
     reponsesAskStance.set(cle, reponse);
     res.json(reponse);
@@ -1040,7 +1044,8 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'ind
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'vue-cockpit.html')));
 // Liste et fiche : une seule page, qui lit l'adresse.
 app.get(['/salaries', '/salaries/:numero'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'salaries.html')));
-app.get('/demander', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'demander.html')));
+// Le chatbot s'ouvre sur le Cockpit.
+app.get('/demander', (req, res) => res.redirect('/dashboard#demander'));
 // Anciennes adresses. Les anciennes pages restent dans le dépôt, mais ne sont plus servies.
 app.get(['/cockpit', '/employee', '/v2/dashboard', '/v2/cockpit'], (req, res) => res.redirect('/dashboard'));
 

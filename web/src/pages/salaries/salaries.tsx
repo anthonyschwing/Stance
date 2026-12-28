@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { PiedDePage } from "@/pages/accueil/elements"
+import { Chat } from "@/pages/commun/chat/chat"
 import { Entete } from "@/pages/commun/entete"
 import { useAdresse } from "./adresse"
 import { LISTE, type Liste, useLecture } from "./donnees"
@@ -56,6 +57,7 @@ export function Salaries() {
         )}
       </main>
       <PiedDePage />
+      <Chat />
     </>
   )
 }

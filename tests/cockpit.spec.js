@@ -22,7 +22,7 @@ test('chiffres et textes de la maquette', async ({ page }) => {
   await expect(page.locator('.ck-facteur h3')).toHaveText(['Heures supplémentaires', 'Deux ans d’ancienneté ou moins', 'Premier niveau de poste', /Équilibre de vie noté 1.sur.4/]);
   await expect(page.locator('tbody tr')).toHaveText(['Commercial211354', 'RH0651', 'R&D986828']);
   for (const absent of ['réservé à l’équipe RH', 'Demo being fixed', 'Salarié n°']) expect(t).not.toContain(absent);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés', 'Demander à Stance']);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés']);
 });
 
 test('aucun chiffre écrit en dur : la page suit les données reçues', async ({ page }) => {
@@ -81,7 +81,7 @@ test('clavier : ordre logique et repère visible', async ({ page }) => {
     expect(f.trait, f.nom).toBe('solid');
     vus.push(f.nom);
   }
-  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Demander à Stance', 'Voir les salariés', 'Télécharger la synthèse', 'Mentions légales']);
+  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Voir les salariés', 'Télécharger la synthèse', 'Mentions légales', 'Demander à Stance']);
 });
 
 test('« Télécharger la synthèse » ouvre l’impression', async ({ page }) => {

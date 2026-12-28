@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Carte } from "@/pages/accueil/carte"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
+import { Chat } from "@/pages/commun/chat/chat"
 import { Entete } from "@/pages/commun/entete"
 import { type Cockpit, type Facteur, lireCockpit, plusGrandsEcarts, titre, typographier } from "./donnees"
 
@@ -173,6 +174,7 @@ export function VueCockpit() {
         {etat.etape === "pret" && <Sections donnees={etat.donnees} />}
       </main>
       <PiedDePage />
+      <Chat />
     </>
   )
 }
