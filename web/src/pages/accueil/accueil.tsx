@@ -177,7 +177,7 @@ export function Accueil() {
 
             <p className="ac-local">
               J’ai conçu Stance avec N8N pour les agents, Airtable pour les données, l’API Claude pour la rédaction et
-              Claude Code pour le développement. Les agents sont en cours de passage sur N8N.
+              Claude Code pour le développement. Sentinelle tourne sur N8N, et Ask Stance répond en direct sur le site.
             </p>
             {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
           </div>

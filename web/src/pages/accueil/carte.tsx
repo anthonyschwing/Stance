@@ -19,17 +19,19 @@ export function Carte({ carte, titreId }: { carte: DonneesCarte; titreId: string
   return (
     <div className="ac-carte" role="group" aria-labelledby={titreId}>
       {carte.services.map((s) => (
-        <dl key={s.libelle} className="ac-carte-ligne" aria-label={s.libelle}>
+        <div key={s.libelle} className="ac-carte-ligne">
           <div className="ac-carte-service" aria-hidden="true">
             {s.libelle}
           </div>
-          {s.cases.map((taux, i) => (
-            <div key={i} className={teinte(taux)}>
-              <dt>{carte.tranches[i]}</dt>
-              <dd>{taux === null ? "Trop peu" : pourcent(taux)}</dd>
-            </div>
-          ))}
-        </dl>
+          <dl aria-label={s.libelle}>
+            {s.cases.map((taux, i) => (
+              <div key={i} className={teinte(taux)}>
+                <dt>{carte.tranches[i]}</dt>
+                <dd>{taux === null ? "Trop peu" : pourcent(taux)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       ))}
     </div>
   )

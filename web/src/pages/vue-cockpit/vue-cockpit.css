@@ -3,6 +3,8 @@
 body { font-size: 17px; line-height: 1.5; }
 h1, h2, h3 { text-wrap: wrap; }
 main:focus, h1:focus { outline: none; }
+/* Le pied de page reste sous l'écran pendant le chargement : rien ne saute à l'arrivée des chiffres. */
+main { min-height: 100vh; }
 
 .ck-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 56px; padding-top: 18px; padding-bottom: 18px; }
 .ck-logo { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
@@ -56,6 +58,7 @@ button.ac-bouton { font-family: inherit; font-size: inherit; cursor: pointer; }
 @media print {
   *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-size: 11pt; line-height: 1.35; }
+  main { min-height: 0; }
   .ac-evitement, .ck-entete nav, .ac-pied, .ac-bouton { display: none; }
   .ac-cadre { max-width: none; padding-left: 5mm; padding-right: 5mm; }
   .ck-entete { padding-top: 3mm; padding-bottom: 0; }
