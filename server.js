@@ -996,6 +996,10 @@ app.get('/api/health', (req, res) => {
 
 // ─── Static files ────────────────────────────────────────────────────────────
 
+// Vercel donne la même date à tous les fichiers : deux versions d'une page de même taille
+// auraient la même empreinte, et un visiteur de retour garderait l'ancienne.
+const SANS_MEMOIRE = { etag: false, lastModified: false, cacheControl: false, headers: { 'Cache-Control': 'no-cache' } };
+
 // Pages withdrawn from the public site.
 app.get(['/sign-in', '/signin.html', '/landing.html'], (req, res) => res.redirect('/'));
 
@@ -1003,11 +1007,11 @@ app.get(['/sign-in', '/signin.html', '/landing.html'], (req, res) => res.redirec
 // par les routes explicites ci-dessous (sendFile). Servir __dirname exposait
 // tout le repo (server.js, package.json, api/, rag/, tests, .git/config...).
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'index.html'), SANS_MEMOIRE));
 // Le Cockpit : des totaux seulement, ouvert à tous.
-app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'vue-cockpit.html')));
+app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'vue-cockpit.html'), SANS_MEMOIRE));
 // Liste et fiche : une seule page, qui lit l'adresse.
-app.get(['/salaries', '/salaries/:numero'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'salaries.html')));
+app.get(['/salaries', '/salaries/:numero'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'salaries.html'), SANS_MEMOIRE));
 // Le chatbot s'ouvre sur le Cockpit.
 app.get('/demander', (req, res) => res.redirect('/dashboard#demander'));
 // Anciennes adresses. Les anciennes pages restent dans le dépôt, mais ne sont plus servies.
@@ -1020,12 +1024,12 @@ for (const fichier of ['partage.png', 'robots.txt', 'sitemap.xml']) {
   app.get(`/${fichier}`, (req, res) => res.sendFile(path.join(WEB_DIST, fichier)));
 }
 app.get('/v2/favicon.svg', (req, res) => res.sendFile(path.join(WEB_DIST, 'favicon.svg')));
-app.get(['/v2', '/v2/'], (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
-app.get('/v2/mentions-legales', (req, res) => res.sendFile(path.join(WEB_DIST, 'mentions-legales.html')));
+app.get(['/v2', '/v2/'], (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html'), SANS_MEMOIRE));
+app.get('/v2/mentions-legales', (req, res) => res.sendFile(path.join(WEB_DIST, 'mentions-legales.html'), SANS_MEMOIRE));
 // Connexion encore en préparation : le build Vercel (`vercel-build`) ne la compile pas.
 app.get('/v2/sign-in', (req, res) => {
   const page = path.join(WEB_DIST, 'sign-in.html');
-  return fs.existsSync(page) ? res.sendFile(page) : res.redirect('/');
+  return fs.existsSync(page) ? res.sendFile(page, SANS_MEMOIRE) : res.redirect('/');
 });
 
 if (require.main === module) {
