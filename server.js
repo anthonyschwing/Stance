@@ -1016,6 +1016,9 @@ app.get(['/cockpit', '/employee', '/v2/dashboard', '/v2/cockpit'], (req, res) =>
 // ─── Nouveau front (web/dist) ────────────────────────────────────────────────
 const WEB_DIST = path.join(__dirname, 'web', 'dist');
 app.use('/v2/assets', express.static(path.join(WEB_DIST, 'assets'), { immutable: true, maxAge: '1y' }));
+for (const fichier of ['partage.png', 'robots.txt', 'sitemap.xml']) {
+  app.get(`/${fichier}`, (req, res) => res.sendFile(path.join(WEB_DIST, fichier)));
+}
 app.get('/v2/favicon.svg', (req, res) => res.sendFile(path.join(WEB_DIST, 'favicon.svg')));
 app.get(['/v2', '/v2/'], (req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
 app.get('/v2/mentions-legales', (req, res) => res.sendFile(path.join(WEB_DIST, 'mentions-legales.html')));

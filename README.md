@@ -37,6 +37,10 @@ L'ancien Ask Stance, un RAG en Python (`rag/`, `api/ask.py`), est fermé depuis 
 
 `RAG_CHROMA_COLLECTION`, `RAG_CHUNK_MAX_CHARS`, `RAG_CHUNK_OVERLAP_CHARS` sont optionnelles (voir `.env.example`) et n'ont besoin d'être définies que si tu changes le comportement de chunking par rapport aux défauts codés dans `rag/config.py`.
 
+## Partage et référencement
+
+L'aperçu LinkedIn et les descriptions pour Google sont dans les fichiers `web/*.html`. L'image `web/public/partage.png` se refait avec `node scripts/image-partage.js`. `robots.txt` et `sitemap.xml` sont dans `web/public/` et servis à la racine.
+
 ## Cockpit
 
 `/dashboard` sert le Cockpit (`web/vue-cockpit.html`, `web/src/pages/vue-cockpit/`), avec les styles de l'accueil. Maquette : `docs/cockpit-maquette.html`.
