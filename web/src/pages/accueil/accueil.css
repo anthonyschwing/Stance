@@ -27,7 +27,7 @@ a { color: inherit; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; border-radius: 6px; }
 
 .ac-cadre { width: 100%; max-width: 1184px; margin: 0 auto; padding: 0 32px; }
-.ac-section { padding: 128px 0; }
+.ac-section { padding: 88px 0; }
 .ac-aplat-lavande { background: var(--lavande); }
 .ac-aplat-clair { background: var(--clair); }
 .ac-note { font-size: 16px; color: var(--gris); }
@@ -36,6 +36,10 @@ a { color: inherit; text-underline-offset: 4px; }
 .ac-evitement:focus { top: 16px; }
 
 .ac-logo { display: inline-flex; align-items: center; gap: 11px; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+/* Sur l'accueil, le menu et le contact restent visibles. */
+.ac-fixe { position: sticky; top: 0; z-index: 4; }
+html:has(.ac-fixe) { scroll-padding-top: 92px; }
+.ac-fixe .ac-entete { padding-top: 14px; padding-bottom: 14px; }
 .ac-entete { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 20px; padding-bottom: 20px; }
 .ac-entete > a { display: inline-flex; align-items: center; text-decoration: none; }
 .ac-entete nav { display: flex; gap: 32px; }
@@ -61,6 +65,11 @@ a { color: inherit; text-underline-offset: 4px; }
 .ac-ouverture > .ac-cadre:first-child { display: grid; grid-template-columns: 1.55fr 1fr; gap: 64px; align-items: end; }
 .ac-ouverture p { font-size: 20px; }
 
+/* Qui a conçu Stance */
+.ac-auteur { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding-top: 28px; }
+.ac-auteur a { font-weight: 600; }
+.ac-auteur a:hover { color: var(--violet); }
+
 /* 2. Comment ça marche */
 .ac-etapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 48px; margin: 56px 0 0; padding: 0; list-style: none; counter-reset: etape; }
 .ac-etapes > li { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 0; align-content: start; counter-increment: etape; }
@@ -75,8 +84,8 @@ a { color: inherit; text-underline-offset: 4px; }
 .ac-etapes + .ac-note { margin-top: 24px; }
 
 /* 3. Curseur et barres */
-.ac-scene { --haut: 190px; padding-top: 96px; overflow: hidden; }
-.ac-scene .ag-message { margin-bottom: 56px; }
+.ac-scene { --haut: 190px; padding-top: 80px; overflow: hidden; }
+.ac-scene .ag-message { margin-bottom: 40px; }
 /* Hauteur du score choisi, derrière les barres. */
 .ac-ligne { position: absolute; left: 0; right: 0; bottom: calc(var(--s) * var(--haut)); border-top: 1.5px dashed var(--encre); transition: bottom 260ms ease-out; pointer-events: none; }
 .ac-reglage { display: grid; grid-template-columns: 1.55fr 1fr; gap: 64px; align-items: end; }
@@ -114,8 +123,8 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
 .ac-repere { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--encre); }
 .ac-barre-penchee .ac-repere { transform: translateX(-50%) rotate(-14deg); }
 
-.ac-lecture { padding: 64px 0 128px; }
-.ac-lecture-grille { display: grid; grid-template-columns: 1.55fr 1fr; gap: 56px 64px; }
+.ac-lecture { padding: 48px 0 80px; }
+.ac-lecture-grille { display: grid; grid-template-columns: 1.55fr 1fr; gap: 36px 64px; }
 .ac-resultats > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 24px; padding: 14px 0; border-top: 1.5px solid var(--encre); }
 .ac-resultats dd { flex: 0 0 168px; font-size: 48px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
 .ac-resultats dt { line-height: 1.4; }
@@ -133,20 +142,22 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
 .ac-pourquoi p { max-width: 34em; font-size: 22px; line-height: 1.55; }
 .ac-pourquoi p + p { margin-top: 24px; }
 
-/* 4. Ce qui n'a pas marché */
-.ac-echec { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 64px; }
-.ac-rangees { grid-column: 1 / -1; display: grid; gap: 40px; }
-.ac-rangee { display: flex; align-items: flex-end; justify-content: space-between; height: 120px; }
+/* 4. Ce qui n'a pas marché, et les limites */
+.ac-reperes { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 80px; }
+.ac-reperes h2 { max-width: 11em; font-size: 40px; }
+.ac-reperes h2 + * { margin-top: 24px; }
+.ac-rangees { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 32px; }
+.ac-rangee { display: flex; align-items: flex-end; justify-content: space-between; height: 96px; }
 .ac-rangee span { width: 10px; border-radius: 5px; background: var(--encre); }
-.ac-rangees figcaption { margin-top: 12px; font-weight: 600; }
+.ac-rangees figcaption { margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.35; }
 
 /* Un message fort, puis un grand extrait de l'outil */
 .ac-annonce { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; }
 .ac-annonce h2 { max-width: 13em; }
 .ac-annonce p { margin-top: 14px; font-size: 20px; line-height: 1.5; }
-.ac-panneau { padding: 48px; border-radius: 24px; background: var(--blanc); }
-.ac-cockpit, .ac-fiche, .ac-parcours { margin-top: 48px; }
-.ac-panneau h3 { max-width: 12em; font-size: 48px; line-height: 1.08; }
+.ac-panneau { padding: 40px 48px; border-radius: 24px; background: var(--blanc); }
+.ac-cockpit, .ac-fiche, .ac-parcours { margin-top: 40px; }
+.ac-panneau h3 { font-size: 40px; line-height: 1.1; }
 .ac-cockpit + .ac-note { margin-top: 24px; }
 
 .ac-fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; align-items: center; background: var(--clair); }
@@ -168,8 +179,9 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
 .ac-ascension > div { padding-bottom: 48px; }
 .ac-ascension p { max-width: 28em; margin-top: 14px; font-size: 20px; line-height: 1.5; }
 .ac-ascension + .ac-parcours { margin-top: 0; }
-.ac-parcours dl { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; }
-.ac-parcours dt { margin-bottom: 10px; font-size: 20px; font-weight: 700; }
+.ac-parcours dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 40px; }
+.ac-parcours dl > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; }
+.ac-parcours dt { align-self: end; margin-bottom: 10px; font-size: 18px; font-weight: 700; }
 .ac-parcours dd + dd { margin-top: 12px; }
 .ac-parcours i { display: block; height: 14px; margin-bottom: 4px; border-radius: 7px; background: var(--violet); }
 .ac-parcours .ac-superieur i { background: var(--encre); }
@@ -184,7 +196,7 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
 .ac-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
 .ac-duo > p { font-size: 20px; }
 .ac-duo > h2 { max-width: 9.5em; }
-.ac-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 44px; }
+.ac-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 32px; }
 .ac-chiffres dt { font-size: 16px; line-height: 1.4; }
 .ac-chiffres > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .ac-chiffres dd { font-size: 48px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
@@ -225,6 +237,8 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
   h1 { font-size: 60px; }
   h2, .ac-panneau h3 { font-size: 40px; }
   .ac-chiffres { grid-template-columns: 1fr 1fr; }
+  .ac-parcours dl { grid-template-columns: 1fr 1fr; }
+  .ac-parcours dl > div:nth-child(n + 3) { margin-top: 32px; }
   .ac-etapes { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .ac-etapes > li { display: block; }
 }
@@ -233,18 +247,24 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
   h1 { font-size: 42px; line-height: 1.06; }
   h2, .ac-panneau h3, .ac-mentions h1 { font-size: 32px; line-height: 1.12; }
   .ac-cadre { padding-left: 20px; padding-right: 20px; }
-  .ac-section { padding: 80px 0; }
+  .ac-section { padding: 64px 0; }
+  .ac-reperes { gap: 56px; }
+  .ac-reperes h2 { font-size: 32px; }
+  .ac-reperes #limites { margin-top: 32px; }
+  .ac-rangees { gap: 24px; }
+  .ac-auteur { padding-top: 20px; font-size: 16px; line-height: 1.45; }
+  html:has(.ac-fixe) { scroll-padding-top: 76px; }
   .ac-logo { font-size: 22px; gap: 9px; }
   .ac-entete { padding-top: 14px; padding-bottom: 14px; }
   .ac-entete .ac-bouton { min-height: 46px; padding: 0 18px; }
   .ac-ouverture { padding: 32px 0 0; }
   .ac-ouverture p, .ac-duo > p { font-size: 18px; }
-  .ac-ouverture > .ac-cadre:first-child, .ac-ascension, .ac-reglage, .ac-lecture-grille, .ac-pourquoi, .ac-echec,
+  .ac-ouverture > .ac-cadre:first-child, .ac-ascension, .ac-reglage, .ac-lecture-grille, .ac-pourquoi, .ac-reperes,
   .ac-fiche, .ac-dialogue, .ac-parcours dl, .ac-duo { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .ac-scene { --haut: 140px; padding-top: 64px; }
   .ac-reglage { gap: 12px; }
   .ac-curseur label { font-size: 20px; }
-  .ac-lecture { padding: 24px 0 80px; }
+  .ac-lecture { padding: 24px 0 64px; }
   .ac-lecture-grille { gap: 28px; }
   .ac-resultats > div { gap: 16px; padding: 12px 0; }
   .ac-resultats dd { flex-basis: 104px; font-size: 32px; }
@@ -257,9 +277,11 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
   .ac-reponse { font-size: 24px; }
   .ac-panneau { padding: 24px 20px; border-radius: 20px; }
   .ac-cockpit, .ac-fiche, .ac-parcours { margin-top: 32px; }
+  .ac-parcours dl { row-gap: 0; }
   .ac-ascension > div { padding-bottom: 0; }
   .ac-ascension p { font-size: 18px; }
   .ac-ascension .ag-scene { max-width: 280px; margin-left: auto; margin-right: 20px; }
+  .ac-parcours dl > div:nth-child(n + 2) { margin-top: 28px; }
   .ac-annonce { flex-direction: column; align-items: flex-start; }
   .ac-annonce p { font-size: 18px; }
   .ac-fiche-score { font-size: 60px; }

@@ -81,3 +81,15 @@ for (const width of [360, 768, 1024, 1280]) {
     expect(m.deborde).toBe(0);
   });
 }
+
+test('accueil : le menu et le contact restent visibles, sans cacher les titres', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Les agents' }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
+  await expect(page.getByRole('link', { name: 'Me contacter', exact: true })).toBeInViewport();
+  const [menu, titre] = await page.evaluate(() => [
+    document.querySelector('header').getBoundingClientRect().bottom,
+    document.querySelector('#agents h2').getBoundingClientRect().top,
+  ]);
+  expect(titre).toBeGreaterThan(menu);
+});

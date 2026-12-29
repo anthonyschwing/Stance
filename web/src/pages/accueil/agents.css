@@ -9,14 +9,14 @@
 .ag-yeux { transition: transform 120ms ease-out; }
 
 /* La rangée de salariés, au pied de l'ouverture */
-.ag-foule { display: block; width: calc(100% - 64px); max-width: 1120px; height: 230px; margin: 56px auto 0; }
+.ag-foule { display: block; width: calc(100% - 64px); max-width: 1120px; height: 230px; margin: 48px auto 0; }
 
 /* L'équipe : les dessins posés sur la fin de l'aplat, les noms dessous. */
-.ac-agents { padding-top: 112px; }
+.ac-agents { padding-top: 80px; }
 .ag-equipe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
 .ac-agents .ag-equipe { margin-top: 48px; }
 .ag-equipe .ag-agent { display: none; }
-.ag-noms { padding-top: 24px; padding-bottom: 88px; font-size: 20px; line-height: 1.4; }
+.ag-noms { padding-top: 24px; padding-bottom: 64px; font-size: 20px; line-height: 1.4; }
 .ag-noms a { display: block; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-decoration: none; }
 .ag-noms a:hover { color: var(--violet); text-decoration: underline; }
 
@@ -32,8 +32,8 @@
   .ag-equipe .ag-scene { display: none; }
   .ag-equipe .ag-agent { display: block; width: 100%; max-width: 110px; }
   .ag-foule { width: 100%; height: 150px; margin-top: 36px; }
-  .ac-agents { padding-top: 72px; }
-  .ag-noms { padding-top: 14px; padding-bottom: 56px; font-size: 15px; line-height: 1.35; }
+  .ac-agents { padding-top: 56px; }
+  .ag-noms { padding-top: 14px; padding-bottom: 48px; font-size: 15px; line-height: 1.35; }
   .ag-noms a { font-size: 17px; }
   .ag-message { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ag-message > .ag-agent { width: 96px; margin-left: -6px; }

@@ -35,7 +35,7 @@ const EXEMPLE = [
 const SCORE_EXEMPLE = EXEMPLE.reduce((s, c) => s + c.points, 0)
 
 // Vrais scores de l'échantillon, ramenés à la hauteur de la rangée.
-const NOTES_BAREME = donnees.barres.slice(0, 24).map((b) => Math.max(6, (b.score / 60) * 100))
+const NOTES_BAREME = donnees.barres.slice(0, 12).map((b) => Math.max(6, (b.score / 60) * 100))
 
 const EQUIPE: { nom: NomAgent; lien: string; titre: string; role: string }[] = [
   { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "repère les risques de départ." },
@@ -133,7 +133,7 @@ export function Accueil() {
       <a className="ac-evitement" href="#contenu">
         Aller au contenu
       </a>
-      <header className="ac-aplat-lavande">
+      <header className="ac-aplat-lavande ac-fixe">
         <div className="ac-cadre ac-entete">
           <a href="/" aria-label="Stance, accueil">
             <Logo />
@@ -173,6 +173,12 @@ export function Accueil() {
           </div>
           <Foule />
         </section>
+        <div className="ac-cadre ac-auteur">
+          <p>
+            Conçu par <b>Anthony Schwing</b>, 6 ans chez Orange, dont 4 ans en communication RH.
+          </p>
+          <a href={LINKEDIN}>Voir mon profil LinkedIn</a>
+        </div>
 
         <section id="fonctionnement" className="ac-section">
           <div className="ac-cadre">
@@ -378,35 +384,32 @@ export function Accueil() {
         </section>
 
         <section className="ac-section ac-aplat-clair">
-          <div className="ac-cadre ac-echec">
-            <h2>Pourquoi l’IA ne donne plus les notes</h2>
-            <div className="ac-echec-texte">
+          <div className="ac-cadre ac-reperes">
+            <div>
+              <h2>Pourquoi l’IA ne donne plus les notes</h2>
               <p>
                 Au premier essai, l’IA a donné 82 à 45 salariés sur 46. Aujourd’hui, le score vient d’un barème que
                 l’on peut vérifier. L’IA rédige, elle ne note plus.
               </p>
+              <div className="ac-rangees">
+                <figure>
+                  <Rangee hauteurs={NOTES_BAREME.map(() => 82)} />
+                  <figcaption>Premier essai, la même note</figcaption>
+                </figure>
+                <figure>
+                  <Rangee hauteurs={NOTES_BAREME} />
+                  <figcaption>Avec le barème, des notes différentes</figcaption>
+                </figure>
+              </div>
             </div>
-            <div className="ac-rangees">
-              <figure>
-                <Rangee hauteurs={NOTES_BAREME.map(() => 82)} />
-                <figcaption>Premier essai, la même note</figcaption>
-              </figure>
-              <figure>
-                <Rangee hauteurs={NOTES_BAREME} />
-                <figcaption>Avec le barème, des notes différentes</figcaption>
-              </figure>
+            <div id="limites">
+              <h2>Les limites</h2>
+              <ul className="ac-limites">
+                <li>Les données sont fictives.</li>
+                <li>Un score ne décide jamais à la place d’une personne.</li>
+                <li>L’âge, le genre et la situation familiale sont exclus du score.</li>
+              </ul>
             </div>
-          </div>
-        </section>
-
-        <section id="limites" className="ac-section">
-          <div className="ac-cadre ac-duo">
-            <h2>Les limites</h2>
-            <ul className="ac-limites">
-              <li>Les données sont fictives.</li>
-              <li>Un score ne décide jamais à la place d’une personne.</li>
-              <li>L’âge, le genre et la situation familiale sont exclus du score.</li>
-            </ul>
           </div>
         </section>
 

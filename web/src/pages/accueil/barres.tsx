@@ -4,7 +4,6 @@ import donnees from "./donnees.json"
 import { BARRES, SCORE_MAX } from "./echantillon"
 
 const nombre = new Intl.NumberFormat("fr-FR")
-const decimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 const BARRES_MOBILE = BARRES.filter((b) => b.mobile)
 // Barre ouverte au départ : le score le plus élevé visible sur tous les écrans.
@@ -114,15 +113,15 @@ export function Interaction() {
           <div>
             <dl className="ac-resultats" aria-live="polite">
               <div>
-                <dt>salariés présents signalés</dt>
+                <dt>salariés à regarder de plus près</dt>
                 <dd>{nombre.format(resultat.signales)}</dd>
               </div>
               <div>
-                <dt>des personnes au-dessus de ce seuil sont parties</dt>
-                <dd>{decimal.format(resultat.partDeparts)}&nbsp;%</dd>
+                <dt>des personnes à ce score ou plus ont quitté l’entreprise</dt>
+                <dd>{Math.round(resultat.partDeparts)}&nbsp;%</dd>
               </div>
               <div>
-                <dt>départs, sur {donnees.partis}, que ce seuil n’aurait pas repérés</dt>
+                <dt>départs manqués, sur {donnees.partis}</dt>
                 <dd>{nombre.format(resultat.manques)}</dd>
               </div>
             </dl>
@@ -146,7 +145,7 @@ export function Interaction() {
             )}
           </div>
           <p className="ac-conclusion">
-            Un seuil bas alerte trop souvent. Un seuil haut laisse passer des départs. Ce choix revient aux RH,
+            Trop bas, on alerte trop souvent. Trop haut, on manque des départs. Ce choix revient aux RH,
             pas à l’IA.
           </p>
           <p className="ac-note">
