@@ -1,15 +1,18 @@
 // Accueil : ordre du récit, liens vers les écrans et graphique dont la hauteur suit le score.
 const { test, expect } = require('@playwright/test');
+const { controler } = require('./outils');
 
 test('accueil : on explique avant de montrer', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('main h1, main h2')).toHaveText([
     'Repérez les départs avant qu’ils n’arrivent.',
     'Comment ça marche',
-    /^À partir de quel score faut-il s’inquiéter/,
+    'Sentinelle repère qui risque de partir.',
     /^Score de \d+ sur 100$/,
-    'Ce que vous pouvez ouvrir',
-    'Trois agents, chacun son rôle',
+    'Voyez où l’entreprise perd ses salariés.',
+    'Comprenez pourquoi, salarié par salarié.',
+    'Posez une question, Ask Stance répond avec les chiffres.',
+    'Compass montre la marche suivante.',
     'Pourquoi j’ai créé Stance',
     'Pourquoi l’IA ne donne plus les notes',
     'Les limites',
@@ -44,3 +47,35 @@ test('accueil : les barres signalées atteignent la ligne, les autres non', asyn
     for (const e of ecarts) expect(e.depasse).toBe(e.signalee);
   }
 });
+
+test('accueil : les agents suivent la souris du regard, sauf animations réduites', async ({ page }) => {
+  const regard = () => page.locator('.ag-scene .ag-yeux').first().evaluate(e => e.style.transform);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(page.locator('.ag-scene').first()).toBeVisible();
+  await expect.poll(async () => {
+    await page.mouse.move(100, 300);
+    await page.mouse.move(900, 300, { steps: 3 });
+    return regard();
+  }).toContain('translate');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.mouse.move(900, 300);
+  await page.waitForTimeout(150);
+  expect(await regard()).toBe('');
+});
+
+for (const width of [360, 768, 1024, 1280]) {
+  test(`accueil, ${width} px : contrastes et débordement`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const m = await page.evaluate(controler);
+    expect(m.vus).toBeGreaterThan(50);
+    // Le score au-dessus de la barre choisie est lu sur le fond lavande, pas sur la barre violette qui le contient.
+    const repere = await page.locator('.ac-repere').innerText();
+    expect(m.faibles.filter(f => !f.startsWith(`${repere} `))).toEqual([]);
+    expect(m.interdits, 'ombre, dégradé ou capitales').toBe(0);
+    expect(m.deborde).toBe(0);
+  });
+}

@@ -57,10 +57,11 @@ test('chiffres du Cockpit et de l\'exemple commercial, identiques à la maquette
   });
 });
 
-test('extrait de la liste : les trois scores les plus élevés, sans numéro', () => {
-  assert.equal(d.extrait.length, 3);
-  assert.ok(d.extrait[0].score >= d.extrait[1].score && d.extrait[1].score >= d.extrait[2].score);
-  for (const e of d.extrait) assert.deepEqual(Object.keys(e).sort(), ['poste', 'raison', 'score', 'service']);
+test('fiche en exemple : les points donnent le score affiché', () => {
+  assert.equal(d.fiche.numero, 1242);
+  assert.equal(d.fiche.points.reduce((t, p) => t + p.points, 0), d.fiche.score);
+  assert.equal(d.fiche.notes.length, 5);
+  assert.ok(d.fiche.compass.criteres.length >= 4);
 });
 
 test('le fichier lu par la page est à jour', () => {

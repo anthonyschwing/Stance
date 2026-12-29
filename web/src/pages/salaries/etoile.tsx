@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { Fiche } from "./donnees"
 import { NOTES } from "./textes"
+import "./etoile.css"
 
 const DUREE = 820
 const CENTRE = { x: 250, y: 165 }

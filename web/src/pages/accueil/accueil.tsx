@@ -1,5 +1,10 @@
+import { useMemo, useRef, useState } from "react"
+import { Etoile } from "@/pages/salaries/etoile"
+import { anciennete, CRITERES, NIVEAUX } from "@/pages/salaries/textes"
 import donnees from "./donnees.json"
+import { Agent, type NomAgent, Scene, useRegards } from "./agents"
 import { Interaction } from "./barres"
+import { Carte } from "./carte"
 import { LINKEDIN, Logo, PiedDePage } from "./elements"
 import { pourcent } from "./format"
 
@@ -32,8 +37,97 @@ const SCORE_EXEMPLE = EXEMPLE.reduce((s, c) => s + c.points, 0)
 // Vrais scores de l'échantillon, ramenés à la hauteur de la rangée.
 const NOTES_BAREME = donnees.barres.slice(0, 24).map((b) => Math.max(6, (b.score / 60) * 100))
 
+const EQUIPE: { nom: NomAgent; lien: string; titre: string; role: string }[] = [
+  { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "repère les risques de départ." },
+  { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions." },
+  { nom: "compass", lien: "#compass", titre: "Compass", role: "montre les évolutions possibles." },
+]
+
+function ExempleFiche() {
+  const { fiche } = donnees
+  const [choix, setChoix] = useState({ k: -1, tour: 0 })
+  const valeurs = useMemo(() => fiche.notes.map((n) => n.valeur), [fiche])
+  return (
+    <div className="ac-panneau ac-fiche">
+      <div>
+        <p className="ac-fiche-qui">
+          <b>{fiche.poste}</b>
+          <span>
+            {fiche.service}, {anciennete(fiche.anciennete).toLowerCase()} d’ancienneté
+          </span>
+        </p>
+        <p className="ac-fiche-score">
+          {fiche.score} <span>sur 100, risque {NIVEAUX[fiche.niveau].toLowerCase()}</span>
+        </p>
+        <ul>
+          {fiche.points.map((p) => (
+            <li key={p.cle}>
+              <span>{p.libelle.replace(/'/g, "’")}</span>
+              <i aria-hidden="true" style={{ width: `${(100 * p.points) / fiche.pointsMaximum}%` }} />
+              <b>{p.points}&nbsp;points</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <Etoile
+          notes={fiche.notes}
+          valeurs={valeurs}
+          choisie={choix.k}
+          tour={choix.tour}
+          choisir={(k) => setChoix((c) => ({ k: k === c.k ? -1 : k, tour: c.tour + 1 }))}
+        />
+        <p className="sl-legende">
+          <span>
+            <i className="sl-trait-salarie" />
+            Ce salarié
+          </span>
+          <span>
+            <i className="sl-trait-service" />
+            Moyenne du service
+          </span>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+// Le parcours du même salarié, face à la moitié des collègues du niveau supérieur.
+function ExempleParcours() {
+  const criteres = donnees.fiche.compass.criteres.filter((c) => c.cle !== "implication")
+  return (
+    <div className="ac-panneau ac-parcours">
+      <dl>
+        {criteres.map((c) => {
+          const { libelle, unite } = CRITERES[c.cle]
+          const plein = Math.max(c.valeur, c.mediane)
+          return (
+            <div key={c.cle}>
+              <dt>{libelle}</dt>
+              <dd>
+                <i style={{ width: `${(100 * c.valeur) / plein}%` }} aria-hidden="true" />
+                <span>
+                  Ce salarié&nbsp;: <b>{unite(c.valeur)}</b>
+                </span>
+              </dd>
+              <dd className="ac-superieur">
+                <i style={{ width: `${(100 * c.mediane) / plein}%` }} aria-hidden="true" />
+                <span>
+                  Niveau supérieur&nbsp;: <b>{unite(c.mediane)}</b>
+                </span>
+              </dd>
+            </div>
+          )
+        })}
+      </dl>
+    </div>
+  )
+}
+
 export function Accueil() {
   const { cockpit, commercial } = donnees
+  const page = useRef<HTMLElement>(null)
+  useRegards(page)
   return (
     <>
       <a className="ac-evitement" href="#contenu">
@@ -46,9 +140,10 @@ export function Accueil() {
           </a>
           <nav aria-label="Navigation principale">
             <a href="#fonctionnement">Comment ça marche</a>
-            <a href="#essayer">Essayer</a>
-            <a href="#agents">Agents</a>
-            <a href="#coulisses">Coulisses</a>
+            <a href="#sentinelle">Sentinelle</a>
+            <a href="#cockpit">Cockpit</a>
+            <a href="#ask-stance">Ask Stance</a>
+            <a href="#compass">Compass</a>
           </nav>
           <a className="ac-bouton" href={LINKEDIN}>
             Me contacter
@@ -56,7 +151,7 @@ export function Accueil() {
         </div>
       </header>
 
-      <main id="contenu">
+      <main id="contenu" ref={page}>
         <section className="ac-aplat-lavande ac-ouverture">
           <div className="ac-cadre">
             <h1>Repérez les départs avant qu’ils n’arrivent.</h1>
@@ -77,7 +172,22 @@ export function Accueil() {
               </div>
             </div>
           </div>
+          <div className="ac-cadre ag-equipe" aria-hidden="true">
+            {EQUIPE.map((a) => (
+              <div key={a.nom}>
+                <Scene nom={a.nom} />
+                <Agent nom={a.nom} />
+              </div>
+            ))}
+          </div>
         </section>
+        <ul className="ac-cadre ag-equipe ag-noms" aria-label="Les trois agents de Stance">
+          {EQUIPE.map((a) => (
+            <li key={a.nom}>
+              <a href={a.lien}>{a.titre}</a> {a.role}
+            </li>
+          ))}
+        </ul>
 
         <section id="fonctionnement" className="ac-section">
           <div className="ac-cadre">
@@ -133,78 +243,82 @@ export function Accueil() {
 
         <Interaction />
 
-        <section id="ouvrir" className="ac-section ac-aplat-clair">
+        <section id="cockpit" className="ac-section ac-aplat-clair">
           <div className="ac-cadre">
-            <h2>Ce que vous pouvez ouvrir</h2>
-
-            <div className="ac-ecran">
+            <div className="ac-annonce">
               <div>
-                <h3>Le Cockpit</h3>
-                <p>Où l’entreprise perd ses salariés, en un coup d’œil.</p>
-                {DEMO_OUVERTE && (
-                  <a className="ac-bouton" href="/dashboard">
-                    Ouvrir le Cockpit
-                  </a>
-                )}
+                <h2>Voyez où l’entreprise perd ses salariés.</h2>
+                <p>Le Cockpit résume la situation en une phrase, quatre chiffres et une carte.</p>
               </div>
-              <div className="ac-panneau">
-                <p className="ac-reponse">Le service Commercial perd un salarié sur cinq.</p>
-                <dl className="ac-chiffres">
-                  <div>
-                    <dt>de départs</dt>
-                    <dd>{pourcent(cockpit.taux)}</dd>
-                  </div>
-                  <div>
-                    <dt>salariés présents</dt>
-                    <dd>{donnees.presents.toLocaleString("fr-FR")}</dd>
-                  </div>
-                  <div>
-                    <dt>en risque critique</dt>
-                    <dd>{cockpit.critique}</dd>
-                  </div>
-                  <div>
-                    <dt>en risque élevé</dt>
-                    <dd>{cockpit.eleve}</dd>
-                  </div>
-                </dl>
-              </div>
+              {DEMO_OUVERTE && (
+                <a className="ac-bouton" href="/dashboard">
+                  Ouvrir le Cockpit
+                </a>
+              )}
             </div>
-
-            <div className="ac-ecran">
-              <div>
-                <h3>Les fiches salariés</h3>
-                <p>Le score de chacun, ses raisons et les points à aborder.</p>
-                {DEMO_OUVERTE && (
-                  <a className="ac-bouton" href="/salaries">
-                    Voir les salariés
-                  </a>
-                )}
-              </div>
-              <ul className="ac-panneau ac-apercu">
-                {donnees.extrait.map((s, i) => (
-                  <li key={i}>
-                    <div>
-                      <b>{s.poste}</b>
-                      <span>{s.raison && points(s.raison).libelle}</span>
-                    </div>
-                    <strong>{s.score}</strong>
-                  </li>
-                ))}
-              </ul>
+            <div className="ac-panneau ac-cockpit">
+              <h3>Le service Commercial perd un salarié sur cinq.</h3>
+              <dl className="ac-chiffres">
+                <div>
+                  <dt>de départs</dt>
+                  <dd>{pourcent(cockpit.taux)}</dd>
+                </div>
+                <div>
+                  <dt>salariés présents</dt>
+                  <dd>{donnees.presents.toLocaleString("fr-FR")}</dd>
+                </div>
+                <div>
+                  <dt>en risque critique</dt>
+                  <dd>{cockpit.critique}</dd>
+                </div>
+                <div>
+                  <dt>en risque élevé</dt>
+                  <dd>{cockpit.eleve}</dd>
+                </div>
+              </dl>
+              <p className="ac-carte-titre" id="carte-titre">
+                Part de départs, selon le service et l’ancienneté
+              </p>
+              <Carte carte={cockpit} titreId="carte-titre" />
             </div>
+            <p className="ac-note">
+              Calculé sur le jeu de données fictif IBM HR Analytics, {donnees.total.toLocaleString("fr-FR")} salariés
+              dont {donnees.partis} partis. Les groupes de moins de 20 personnes ne sont pas affichés.
+            </p>
+          </div>
+        </section>
 
-            <div className="ac-ecran">
+        <section id="fiches" className="ac-section">
+          <div className="ac-cadre">
+            <div className="ac-annonce">
               <div>
-                <h3>Ask Stance</h3>
-                <p>Posez une question en français, il répond avec les chiffres.</p>
-                {DEMO_OUVERTE && (
-                  <a className="ac-bouton" href="/dashboard#demander">
-                    Poser une question
-                  </a>
-                )}
+                <h2>Comprenez pourquoi, salarié par salarié.</h2>
+                <p>Chaque fiche montre le score, ses raisons et les points à aborder.</p>
               </div>
+              {DEMO_OUVERTE && (
+                <a className="ac-bouton" href="/salaries">
+                  Voir les salariés
+                </a>
+              )}
+            </div>
+            <ExempleFiche />
+          </div>
+        </section>
+
+        <section id="ask-stance" className="ac-section ac-aplat-lavande">
+          <div className="ac-cadre ac-dialogue">
+            <div>
+              <h2>Posez une question, Ask Stance répond avec les chiffres.</h2>
+              {DEMO_OUVERTE && (
+                <a className="ac-bouton" href="/dashboard#demander">
+                  Poser une question
+                </a>
+              )}
+            </div>
+            <div className="ac-echange">
+              <p className="ac-question">Quelle équipe perd le plus de monde, et pourquoi&nbsp;?</p>
+              <Agent nom="ask" />
               <div className="ac-panneau">
-                <p className="ac-question">Quelle équipe perd le plus de monde, et pourquoi&nbsp;?</p>
                 <p className="ac-reponse">
                   L’équipe commerciale&nbsp;: {pourcent(commercial.taux)} de départs, contre {pourcent(cockpit.taux)}{" "}
                   dans toute l’entreprise.
@@ -215,42 +329,25 @@ export function Accueil() {
                 </p>
               </div>
             </div>
-
-            <p className="ac-note">
-              Extraits calculés sur le jeu de données fictif IBM HR Analytics,{" "}
-              {donnees.total.toLocaleString("fr-FR")} salariés dont {donnees.partis} partis.
-            </p>
           </div>
         </section>
 
-        <section id="agents" className="ac-section">
+        <section id="compass" className="ac-section ac-aplat-clair">
           <div className="ac-cadre">
-            <h2>Trois agents, chacun son rôle</h2>
-            <dl className="ac-agents">
+            <div className="ac-ascension">
               <div>
-                <dt>Sentinelle</dt>
-                <dd>repère les risques et rédige une analyse pour les cas élevés et critiques.</dd>
+                <h2>Compass montre la marche suivante.</h2>
+                <p>
+                  Il compare un parcours à celui des collègues du niveau supérieur, pour trouver des pistes d’évolution.
+                </p>
               </div>
-              <div>
-                <dt>Ask Stance</dt>
-                <dd>répond aux questions sur les données.</dd>
-              </div>
-              <div>
-                <dt>Compass</dt>
-                <dd>
-                  compare un parcours à celui des collègues du niveau supérieur, pour trouver des pistes d’évolution.
-                </dd>
-              </div>
-            </dl>
-            <p className="ac-local">
-              J’ai conçu Stance avec N8N pour les agents, Airtable pour les données, l’API Claude pour la rédaction et
-              Claude Code pour le développement. Sentinelle tourne sur N8N, et Ask Stance répond en direct sur le site.
-            </p>
-            {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
+              <Scene nom="compass" />
+            </div>
+            <ExempleParcours />
           </div>
         </section>
 
-        <section id="coulisses" className="ac-section ac-aplat-clair">
+        <section id="coulisses" className="ac-section">
           <div className="ac-cadre ac-pourquoi">
             <h2>Pourquoi j’ai créé Stance</h2>
             <div>
@@ -265,11 +362,16 @@ export function Accueil() {
               <p>
                 Avec Stance, je veux alléger leur charge de travail, pour leur rendre une partie de ce temps.
               </p>
+              <p className="ac-local">
+                J’ai conçu Stance avec N8N pour les agents, Airtable pour les données, l’API Claude pour la rédaction et
+                Claude Code pour le développement. Sentinelle tourne sur N8N, et Ask Stance répond en direct sur le site.
+              </p>
+              {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
             </div>
           </div>
         </section>
 
-        <section className="ac-section">
+        <section className="ac-section ac-aplat-clair">
           <div className="ac-cadre ac-echec">
             <h2>Pourquoi l’IA ne donne plus les notes</h2>
             <div className="ac-echec-texte">
@@ -291,7 +393,7 @@ export function Accueil() {
           </div>
         </section>
 
-        <section id="limites" className="ac-section ac-aplat-clair">
+        <section id="limites" className="ac-section">
           <div className="ac-cadre ac-duo">
             <h2>Les limites</h2>
             <ul className="ac-limites">

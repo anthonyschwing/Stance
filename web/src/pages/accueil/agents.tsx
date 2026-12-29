@@ -1,0 +1,120 @@
+import { useEffect, type ReactNode, type RefObject } from "react"
+import "./agents.css"
+
+export type NomAgent = "sentinelle" | "ask" | "compass"
+
+// Une barre du logo, posée sur sa base.
+function Barre({ x, y, h, l = 13, c, angle = 0 }: { x: number; y: number; h: number; l?: number; c: string; angle?: number }) {
+  return (
+    <rect className={c} x={x} y={y} width={l} height={h} rx={l / 2} transform={angle ? `rotate(${angle} ${x + l / 2} ${y + h})` : undefined} />
+  )
+}
+
+function Yeux({ x, y, c }: { x: number; y: number; c: string }) {
+  return (
+    <g className="ag-yeux">
+      <Barre x={x} y={y} h={32} c={c} />
+      <Barre x={x + 32} y={y} h={32} c={c} />
+    </g>
+  )
+}
+
+// Les trois personnages, chacun dans un carré de 160. Une forme ronde, deux barres pour le regard.
+const CORPS: Record<NomAgent, ReactNode> = {
+  sentinelle: (
+    <>
+      <circle className="ag-encre" cx="74" cy="96" r="60" />
+      <Barre x={118} y={8} h={40} l={14} c="ag-violet" angle={24} />
+      <Yeux x={68} y={78} c="ag-blanc" />
+    </>
+  ),
+  ask: (
+    <>
+      <path className="ag-violet" d="M84 24a62 62 0 1 1-30 116L16 152l12-38A62 62 0 0 1 84 24z" />
+      <Yeux x={62} y={70} c="ag-blanc" />
+    </>
+  ),
+  compass: (
+    <>
+      <path className="ag-mauve" d="M78 28H132a8 8 0 0 1 8 8V92A62 62 0 1 1 78 28Z" />
+      <Yeux x={74} y={58} c="ag-encre" />
+    </>
+  ),
+}
+
+export function Agent({ nom, className = "" }: { nom: NomAgent; className?: string }) {
+  return (
+    <svg className={`ag-agent ${className}`} viewBox="0 0 160 160" aria-hidden="true">
+      {CORPS[nom]}
+    </svg>
+  )
+}
+
+// Chaque agent au travail. Le bas du dessin (y = 320) est le sol commun.
+const DECOR: Record<NomAgent, ReactNode> = {
+  sentinelle: (
+    <>
+      <path className="ag-clair" d="M150 218 400 112V320H372Z" />
+      <Barre x={236} y={214} h={106} l={18} c="ag-encre" />
+      <Barre x={272} y={176} h={144} l={18} c="ag-encre" />
+      <Barre x={306} y={150} h={170} l={18} c="ag-violet" angle={14} />
+      <Barre x={372} y={196} h={124} l={18} c="ag-encre" />
+      <g transform="translate(0 117) scale(1.3)">{CORPS.sentinelle}</g>
+    </>
+  ),
+  ask: (
+    <>
+      <path className="ag-blanc" d="M258 26h98a22 22 0 0 1 22 22v72a22 22 0 0 1-22 22H270l-34 30V48a22 22 0 0 1 22-22z" />
+      <Barre x={268} y={82} h={34} l={16} c="ag-encre" />
+      <Barre x={300} y={52} h={64} l={16} c="ag-violet" />
+      <Barre x={332} y={70} h={46} l={16} c="ag-encre" />
+      <g transform="translate(14 108) scale(1.39)">{CORPS.ask}</g>
+    </>
+  ),
+  compass: (
+    <>
+      <rect className="ag-encre" x="20" y="262" width="112" height="90" rx="16" />
+      <rect className="ag-encre" x="142" y="184" width="112" height="160" rx="16" />
+      <rect className="ag-violet" x="264" y="96" width="112" height="250" rx="16" />
+      <path className="ag-pointille" d="M152 84Q206 24 300 52" />
+      <g transform="translate(8 114) scale(.96)">{CORPS.compass}</g>
+      <circle className="ag-violet" cx="320" cy="62" r="17" />
+    </>
+  ),
+}
+
+export function Scene({ nom }: { nom: NomAgent }) {
+  return (
+    <svg className="ag-scene" viewBox="0 0 400 320" aria-hidden="true">
+      {DECOR[nom]}
+    </svg>
+  )
+}
+
+// Les personnages suivent le pointeur du regard. Sans souris, ou si les animations sont réduites, ils regardent devant eux.
+export function useRegards(zone: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = zone.current
+    if (!el || !window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return
+    let image = 0
+    const suivre = (e: PointerEvent) => {
+      cancelAnimationFrame(image)
+      image = requestAnimationFrame(() => {
+        for (const yeux of el.querySelectorAll<SVGGElement>(".ag-yeux")) {
+          const r = yeux.getBoundingClientRect()
+          if (!r.width) continue
+          const dx = e.clientX - (r.left + r.width / 2)
+          const dy = e.clientY - (r.top + r.height / 2)
+          const d = Math.hypot(dx, dy) || 1
+          const force = 11 * Math.min(1, d / 160)
+          yeux.style.transform = `translate(${((dx / d) * force).toFixed(1)}px, ${((dy / d) * force).toFixed(1)}px)`
+        }
+      })
+    }
+    window.addEventListener("pointermove", suivre, { passive: true })
+    return () => {
+      cancelAnimationFrame(image)
+      window.removeEventListener("pointermove", suivre)
+    }
+  }, [zone])
+}

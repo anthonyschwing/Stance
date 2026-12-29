@@ -4,12 +4,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { BAREME, lireFiches, noter, taux, calculerCockpit } = require('../lib/bareme');
-const { vueSalaries } = require('../lib/salaries');
+const { vueFiche } = require('../lib/salaries');
 
 const SORTIE = path.join(__dirname, '..', 'web', 'src', 'pages', 'accueil', 'donnees.json');
 
 const SEUILS = [25, 30, 35, 40, 45, 50, 55, 60];
 const NB_BARRES = 60;
+const FICHE_EXEMPLE = 1242;
 
 // Chiffres de l'exemple de réponse d'Ask Stance.
 function calculerCommercial(fiches) {
@@ -57,9 +58,8 @@ function calculer(fiches) {
     bareme: BAREME.map(({ cle, points, libelle }) => ({ cle, points, libelle })),
     seuils, barres: melangees,
     cockpit: calculerCockpit(fiches), commercial: calculerCommercial(fiches),
-    // Trois premières lignes de la page Salariés, montrées en extrait.
-    extrait: vueSalaries(fiches).salaries.slice(0, 3)
-      .map(({ poste, service, score, raison }) => ({ poste, service, score, raison })),
+    // Fiche montrée en exemple, la même que sur /salaries/1242.
+    fiche: vueFiche(fiches, FICHE_EXEMPLE),
   };
 }
 

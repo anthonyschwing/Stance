@@ -1,0 +1,35 @@
+/* Les personnages : Sentinelle, Ask Stance et Compass. Mêmes six couleurs que le site. */
+.ag-encre { fill: var(--encre); }
+.ag-violet { fill: var(--violet); }
+.ag-clair { fill: var(--clair); }
+.ag-blanc { fill: var(--blanc); }
+.ag-mauve { fill: #a98bee; }
+.ag-pointille { fill: none; stroke: var(--encre); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 0.1 19; }
+.ag-agent, .ag-scene { display: block; }
+.ag-yeux { transition: transform 120ms ease-out; }
+
+/* L'équipe, au pied de l'ouverture : les dessins posés sur la fin de l'aplat, les noms dessous. */
+.ag-equipe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
+.ac-ouverture .ag-equipe { margin-top: 48px; }
+.ag-equipe .ag-agent { display: none; }
+.ag-noms { padding-top: 24px; font-size: 20px; line-height: 1.4; }
+.ag-noms a { display: block; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-decoration: none; }
+.ag-noms a:hover { color: var(--violet); text-decoration: underline; }
+
+/* Un message fort, avec l'agent à côté de son nom */
+.ag-message { display: grid; grid-template-columns: auto 1fr; gap: 0 32px; align-items: center; }
+.ag-message > .ag-agent { width: 148px; }
+.ag-message h2 { max-width: 15em; }
+.ag-message p { max-width: 34em; margin-top: 14px; font-size: 20px; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .ag-equipe { gap: 0 12px; }
+  .ac-ouverture .ag-equipe { margin-top: 36px; }
+  .ag-equipe .ag-scene { display: none; }
+  .ag-equipe .ag-agent { display: block; width: 100%; max-width: 110px; }
+  .ag-noms { padding-top: 14px; font-size: 15px; line-height: 1.35; }
+  .ag-noms a { font-size: 17px; }
+  .ag-message { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ag-message > .ag-agent { width: 96px; margin-left: -6px; }
+  .ag-message p { font-size: 18px; }
+}

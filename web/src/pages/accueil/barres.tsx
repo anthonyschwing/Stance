@@ -1,4 +1,5 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
+import { Agent } from "./agents"
 import donnees from "./donnees.json"
 import { BARRES, SCORE_MAX } from "./echantillon"
 
@@ -49,12 +50,18 @@ export function Interaction() {
 
   return (
     <>
-      <section id="essayer" className="ac-aplat-lavande ac-scene" aria-labelledby="essayer-titre">
+      <section id="sentinelle" className="ac-aplat-lavande ac-scene" aria-labelledby="sentinelle-titre">
         <div className="ac-cadre">
-          <h2 id="essayer-titre">À partir de quel score faut-il s’inquiéter&nbsp;?</h2>
+          <div className="ag-message">
+            <Agent nom="sentinelle" />
+            <div>
+              <h2 id="sentinelle-titre">Sentinelle repère qui risque de partir.</h2>
+              <p>Elle calcule le score de chacun et rédige une analyse pour les cas élevés et critiques.</p>
+            </div>
+          </div>
           <div className="ac-reglage">
             <div className="ac-curseur">
-              <label htmlFor="seuil">Signaler les salariés à partir de ce score</label>
+              <label htmlFor="seuil">À partir de quel score faut-il s’inquiéter&nbsp;?</label>
               <div className="ac-curseur-ligne">
                 <input
                   id="seuil"

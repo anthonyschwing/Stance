@@ -699,24 +699,104 @@
     "jusquaDeuxAns": 35,
     "aPartirDeSixAns": 14.2
   },
-  "extrait": [
-    {
-      "poste": "Directeur de recherche",
-      "service": "R&D",
-      "score": 64,
-      "raison": "heures"
-    },
-    {
-      "poste": "Chercheur",
-      "service": "R&D",
-      "score": 64,
-      "raison": "heures"
-    },
-    {
-      "poste": "Chercheur",
-      "service": "R&D",
-      "score": 59,
-      "raison": "heures"
+  "fiche": {
+    "numero": 1242,
+    "poste": "Directeur de recherche",
+    "service": "R&D",
+    "anciennete": 1,
+    "score": 64,
+    "niveau": "critique",
+    "points": [
+      {
+        "cle": "heures",
+        "libelle": "Heures supplémentaires",
+        "points": 17
+      },
+      {
+        "cle": "anciennete",
+        "libelle": "Deux ans d'ancienneté ou moins",
+        "points": 11
+      },
+      {
+        "cle": "actions",
+        "libelle": "Aucune stock-option",
+        "points": 11
+      },
+      {
+        "cle": "environnement",
+        "libelle": "Environnement noté 1 sur 4",
+        "points": 10
+      },
+      {
+        "cle": "deplacements",
+        "libelle": "Déplacements fréquents",
+        "points": 8
+      },
+      {
+        "cle": "satisfaction",
+        "libelle": "Satisfaction au travail notée 1 sur 4",
+        "points": 7
+      }
+    ],
+    "pointsMaximum": 17,
+    "notes": [
+      {
+        "cle": "satisfaction",
+        "valeur": 1,
+        "moyenne": 2.7693236714975846
+      },
+      {
+        "cle": "relations",
+        "valeur": 3,
+        "moyenne": 2.739130434782609
+      },
+      {
+        "cle": "equilibre",
+        "valeur": 3,
+        "moyenne": 2.748792270531401
+      },
+      {
+        "cle": "implication",
+        "valeur": 3,
+        "moyenne": 2.7717391304347827
+      },
+      {
+        "cle": "environnement",
+        "valeur": 1,
+        "moyenne": 2.78743961352657
+      }
+    ],
+    "compass": {
+      "score": 74,
+      "effectif": 67,
+      "perimetre": "service",
+      "criteres": [
+        {
+          "cle": "experience",
+          "valeur": 20,
+          "mediane": 25
+        },
+        {
+          "cle": "anciennete",
+          "valeur": 1,
+          "mediane": 9
+        },
+        {
+          "cle": "etudes",
+          "valeur": 5,
+          "mediane": 3
+        },
+        {
+          "cle": "implication",
+          "valeur": 3,
+          "mediane": 3
+        },
+        {
+          "cle": "formations",
+          "valeur": 6,
+          "mediane": 3
+        }
+      ]
     }
-  ]
+  }
 }
