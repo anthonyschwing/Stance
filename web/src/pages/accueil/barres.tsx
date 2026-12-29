@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import donnees from "./donnees.json"
-import { BARRES } from "./echantillon"
+import { BARRES, SCORE_MAX } from "./echantillon"
 
 const nombre = new Intl.NumberFormat("fr-FR")
 const decimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -49,11 +49,12 @@ export function Interaction() {
 
   return (
     <>
-      <div className="ac-aplat-lavande ac-scene">
+      <section id="essayer" className="ac-aplat-lavande ac-scene" aria-labelledby="essayer-titre">
         <div className="ac-cadre">
+          <h2 id="essayer-titre">À partir de quel score faut-il s’inquiéter&nbsp;?</h2>
           <div className="ac-reglage">
             <div className="ac-curseur">
-              <label htmlFor="seuil">À partir de quel score faut-il s’inquiéter&nbsp;?</label>
+              <label htmlFor="seuil">Signaler les salariés à partir de ce score</label>
               <div className="ac-curseur-ligne">
                 <input
                   id="seuil"
@@ -69,8 +70,9 @@ export function Interaction() {
               </div>
             </div>
             <p className="ac-legende">
-              Chaque barre est un salarié présent. Plus elle est haute, plus il a d’ancienneté. Celles qui
-              penchent atteignent le seuil. Choisissez une barre pour voir le détail de son score.
+              Chaque barre est un salarié fictif&nbsp;: plus elle est haute, plus le risque est élevé. Déplacez le curseur,
+              les barres qui penchent sont les salariés signalés. Cliquez sur l’une d’elles pour voir d’où vient son
+              score.
             </p>
           </div>
           <div
@@ -80,6 +82,7 @@ export function Interaction() {
             aria-label="Échantillon de salariés, choisissez une barre pour lire le détail de son score"
             onKeyDown={auClavier}
           >
+            <span className="ac-ligne" aria-hidden="true" style={{ "--s": seuil / SCORE_MAX } as React.CSSProperties} />
             {barres.map((b) => (
               <button
                 key={b.id}
@@ -97,7 +100,7 @@ export function Interaction() {
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
       <section className="ac-lecture" aria-label="Résultats du seuil choisi">
         <div className="ac-cadre ac-lecture-grille">

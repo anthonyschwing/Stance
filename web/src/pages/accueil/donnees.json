@@ -698,5 +698,25 @@
     "sansHeures": 13.8,
     "jusquaDeuxAns": 35,
     "aPartirDeSixAns": 14.2
-  }
+  },
+  "extrait": [
+    {
+      "poste": "Directeur de recherche",
+      "service": "R&D",
+      "score": 64,
+      "raison": "heures"
+    },
+    {
+      "poste": "Chercheur",
+      "service": "R&D",
+      "score": 64,
+      "raison": "heures"
+    },
+    {
+      "poste": "Chercheur",
+      "service": "R&D",
+      "score": 59,
+      "raison": "heures"
+    }
+  ]
 }

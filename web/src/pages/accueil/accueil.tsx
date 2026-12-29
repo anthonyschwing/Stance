@@ -1,6 +1,5 @@
 import donnees from "./donnees.json"
 import { Interaction } from "./barres"
-import { Carte } from "./carte"
 import { LINKEDIN, Logo, PiedDePage } from "./elements"
 import { pourcent } from "./format"
 
@@ -20,6 +19,16 @@ function Rangee({ hauteurs }: { hauteurs: number[] }) {
   )
 }
 
+const points = (cle: string) => donnees.bareme.find((c) => c.cle === cle)!
+
+// Même salarié fictif d'une étape à l'autre : trois critères du barème s'appliquent.
+const EXEMPLE = [
+  { ...points("heures"), donnee: "Heures supplémentaires", valeur: "Oui" },
+  { ...points("niveau"), donnee: "Niveau de poste", valeur: "1 sur 5" },
+  { ...points("actions"), donnee: "Stock-options", valeur: "Aucune" },
+]
+const SCORE_EXEMPLE = EXEMPLE.reduce((s, c) => s + c.points, 0)
+
 // Vrais scores de l'échantillon, ramenés à la hauteur de la rangée.
 const NOTES_BAREME = donnees.barres.slice(0, 24).map((b) => Math.max(6, (b.score / 60) * 100))
 
@@ -36,10 +45,10 @@ export function Accueil() {
             <Logo />
           </a>
           <nav aria-label="Navigation principale">
-            <a href="#pourquoi">Pourquoi</a>
+            <a href="#fonctionnement">Comment ça marche</a>
+            <a href="#essayer">Essayer</a>
             <a href="#agents">Agents</a>
-            <a href="#cockpit">Cockpit</a>
-            <a href="#limites">Limites</a>
+            <a href="#coulisses">Coulisses</a>
           </nav>
           <a className="ac-bouton" href={LINKEDIN}>
             Me contacter
@@ -53,8 +62,8 @@ export function Accueil() {
             <h1>Repérez les départs avant qu’ils n’arrivent.</h1>
             <div>
               <p>
-                Stance lit des données RH, signale les risques de départ et donne ses raisons. C’est un projet
-                personnel d’Anthony Schwing, à la croisée des RH, de la data et de l’IA.
+                Stance aide les équipes RH à voir quels salariés risquent de partir, et à comprendre pourquoi. C’est un
+                projet personnel d’Anthony Schwing, présenté ici avec des données fictives.
               </p>
               <div className="ac-actions">
                 {DEMO_OUVERTE && (
@@ -62,19 +71,188 @@ export function Accueil() {
                     Ouvrir le Cockpit
                   </a>
                 )}
-                <a className={DEMO_OUVERTE ? "ac-bouton ac-bouton-contour" : "ac-bouton"} href={LINKEDIN}>
-                  Me contacter
+                <a className={DEMO_OUVERTE ? "ac-bouton ac-bouton-contour" : "ac-bouton"} href="#fonctionnement">
+                  Voir comment ça marche
                 </a>
               </div>
             </div>
           </div>
         </section>
 
+        <section id="fonctionnement" className="ac-section">
+          <div className="ac-cadre">
+            <h2>Comment ça marche</h2>
+            <ol className="ac-etapes">
+              <li>
+                <h3>Stance lit les données RH</h3>
+                <p>
+                  Ancienneté, heures supplémentaires, déplacements, satisfaction&nbsp;: des informations que
+                  l’entreprise a souvent déjà.
+                </p>
+                <dl className="ac-extrait">
+                  {EXEMPLE.map((c) => (
+                    <div key={c.cle}>
+                      <dt>{c.donnee}</dt>
+                      <dd>{c.valeur}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+              <li>
+                <h3>Il calcule un score de risque sur 100</h3>
+                <p>Dix critères, chacun avec ses points. Tout le monde peut les lire.</p>
+                <dl className="ac-extrait">
+                  {EXEMPLE.map((c) => (
+                    <div key={c.cle}>
+                      <dt>{c.libelle}</dt>
+                      <dd>{c.points}&nbsp;points</dd>
+                    </div>
+                  ))}
+                  <div className="ac-total">
+                    <dt>Score</dt>
+                    <dd>{SCORE_EXEMPLE} sur 100</dd>
+                  </div>
+                </dl>
+              </li>
+              <li>
+                <h3>Il explique, le RH décide</h3>
+                <p>Stance donne les raisons du score et des pistes pour préparer l’échange.</p>
+                <div className="ac-extrait">
+                  <p>
+                    <b>Risque élevé.</b> Les heures supplémentaires pèsent le plus dans ce score.
+                  </p>
+                  <p>
+                    <b>Piste&nbsp;:</b> parler de la charge de travail et de l’évolution possible.
+                  </p>
+                </div>
+              </li>
+            </ol>
+            <p className="ac-note">Un même salarié fictif, suivi d’une étape à l’autre.</p>
+          </div>
+        </section>
+
         <Interaction />
 
-        <section id="pourquoi" className="ac-section ac-aplat-clair">
+        <section id="ouvrir" className="ac-section ac-aplat-clair">
+          <div className="ac-cadre">
+            <h2>Ce que vous pouvez ouvrir</h2>
+
+            <div className="ac-ecran">
+              <div>
+                <h3>Le Cockpit</h3>
+                <p>Où l’entreprise perd ses salariés, en un coup d’œil.</p>
+                {DEMO_OUVERTE && (
+                  <a className="ac-bouton" href="/dashboard">
+                    Ouvrir le Cockpit
+                  </a>
+                )}
+              </div>
+              <div className="ac-panneau">
+                <p className="ac-reponse">Le service Commercial perd un salarié sur cinq.</p>
+                <dl className="ac-chiffres">
+                  <div>
+                    <dt>de départs</dt>
+                    <dd>{pourcent(cockpit.taux)}</dd>
+                  </div>
+                  <div>
+                    <dt>salariés présents</dt>
+                    <dd>{donnees.presents.toLocaleString("fr-FR")}</dd>
+                  </div>
+                  <div>
+                    <dt>en risque critique</dt>
+                    <dd>{cockpit.critique}</dd>
+                  </div>
+                  <div>
+                    <dt>en risque élevé</dt>
+                    <dd>{cockpit.eleve}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div className="ac-ecran">
+              <div>
+                <h3>Les fiches salariés</h3>
+                <p>Le score de chacun, ses raisons et les points à aborder.</p>
+                {DEMO_OUVERTE && (
+                  <a className="ac-bouton" href="/salaries">
+                    Voir les salariés
+                  </a>
+                )}
+              </div>
+              <ul className="ac-panneau ac-apercu">
+                {donnees.extrait.map((s, i) => (
+                  <li key={i}>
+                    <div>
+                      <b>{s.poste}</b>
+                      <span>{s.raison && points(s.raison).libelle}</span>
+                    </div>
+                    <strong>{s.score}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="ac-ecran">
+              <div>
+                <h3>Ask Stance</h3>
+                <p>Posez une question en français, il répond avec les chiffres.</p>
+                {DEMO_OUVERTE && (
+                  <a className="ac-bouton" href="/dashboard#demander">
+                    Poser une question
+                  </a>
+                )}
+              </div>
+              <div className="ac-panneau">
+                <p className="ac-question">Quelle équipe perd le plus de monde, et pourquoi&nbsp;?</p>
+                <p className="ac-reponse">
+                  L’équipe commerciale&nbsp;: {pourcent(commercial.taux)} de départs, contre {pourcent(cockpit.taux)}{" "}
+                  dans toute l’entreprise.
+                </p>
+                <p>
+                  Les départs montent à {pourcent(commercial.avecHeures)} chez les commerciaux qui font des heures
+                  supplémentaires, contre {pourcent(commercial.sansHeures)} chez les autres.
+                </p>
+              </div>
+            </div>
+
+            <p className="ac-note">
+              Extraits calculés sur le jeu de données fictif IBM HR Analytics,{" "}
+              {donnees.total.toLocaleString("fr-FR")} salariés dont {donnees.partis} partis.
+            </p>
+          </div>
+        </section>
+
+        <section id="agents" className="ac-section">
+          <div className="ac-cadre">
+            <h2>Trois agents, chacun son rôle</h2>
+            <dl className="ac-agents">
+              <div>
+                <dt>Sentinelle</dt>
+                <dd>repère les risques et rédige une analyse pour les cas élevés et critiques.</dd>
+              </div>
+              <div>
+                <dt>Ask Stance</dt>
+                <dd>répond aux questions sur les données.</dd>
+              </div>
+              <div>
+                <dt>Compass</dt>
+                <dd>
+                  compare un parcours à celui des collègues du niveau supérieur, pour trouver des pistes d’évolution.
+                </dd>
+              </div>
+            </dl>
+            <p className="ac-local">
+              J’ai conçu Stance avec N8N pour les agents, Airtable pour les données, l’API Claude pour la rédaction et
+              Claude Code pour le développement. Sentinelle tourne sur N8N, et Ask Stance répond en direct sur le site.
+            </p>
+            {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
+          </div>
+        </section>
+
+        <section id="coulisses" className="ac-section ac-aplat-clair">
           <div className="ac-cadre ac-pourquoi">
-            <h2>Pourquoi Stance</h2>
+            <h2>Pourquoi j’ai créé Stance</h2>
             <div>
               <p>
                 Pendant quatre ans, j’ai fait de la communication RH chez Orange. J’alimentais l’intranet des équipes
@@ -93,14 +271,11 @@ export function Accueil() {
 
         <section className="ac-section">
           <div className="ac-cadre ac-echec">
-            <h2>L’IA donnait la même note à presque tout le monde</h2>
+            <h2>Pourquoi l’IA ne donne plus les notes</h2>
             <div className="ac-echec-texte">
               <p>
-                Dans un premier essai de Sentinelle, en mai 2026, 45 salariés sur 46 ont reçu la même note&nbsp;: 82.
-                L’IA signalait parfois qu’il lui manquait des données, mais elle notait quand même. J’ai corrigé la
-                lecture des données, et les notes sont enfin devenues différentes. Il restait un problème&nbsp;: la
-                note d’une IA est difficile à vérifier. La nouvelle version s’appuie donc sur un barème de dix
-                critères, que l’on peut lire et modifier. L’IA rédige l’analyse, elle ne note plus.
+                Au premier essai, l’IA a donné 82 à 45 salariés sur 46. Aujourd’hui, le score vient d’un barème que
+                l’on peut vérifier. L’IA rédige, elle ne note plus.
               </p>
             </div>
             <div className="ac-rangees">
@@ -116,122 +291,9 @@ export function Accueil() {
           </div>
         </section>
 
-        <section id="agents" className="ac-section ac-aplat-clair">
-          <div className="ac-cadre">
-            <h2>Des agents, chacun son rôle</h2>
-
-            <div className="ac-sentinelle">
-              <div className="ac-dessin" aria-hidden="true">
-                {[62, 76, 70, 88, 66, 80, 58].map((h, i) => (
-                  <span key={i} className={i === 3 ? "ac-dessin-penche" : undefined} style={{ height: `${h}%` }} />
-                ))}
-              </div>
-              <p className="ac-role">
-                <strong>Sentinelle</strong> calcule un niveau de risque et rédige une recommandation pour les cas
-                élevés.
-              </p>
-            </div>
-
-            <div className="ac-ask">
-              <p className="ac-role">
-                <strong>Ask Stance</strong> répond à une question en français, avec les chiffres utilisés.
-              </p>
-              <div className="ac-echange">
-                <p className="ac-question">Quelle équipe perd le plus de monde, et pourquoi&nbsp;?</p>
-                <div>
-                  <p className="ac-reponse">
-                    L’équipe commerciale&nbsp;: {pourcent(commercial.taux)} de départs, contre{" "}
-                    {pourcent(cockpit.taux)} dans toute l’entreprise.
-                  </p>
-                  <dl>
-                    <div>
-                      <dt>Les heures supplémentaires</dt>
-                      <dd>
-                        {pourcent(commercial.avecHeures)} de départs parmi les commerciaux qui en font,{" "}
-                        {pourcent(commercial.sansHeures)} parmi les autres.
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Les premières années</dt>
-                      <dd>
-                        {pourcent(commercial.jusquaDeuxAns)} de départs jusqu’à deux ans d’ancienneté,{" "}
-                        {pourcent(commercial.aPartirDeSixAns)} à partir de six ans.
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="ac-note">Exemple calculé sur le jeu de données fictif IBM HR Analytics.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="ac-compass">
-              <p className="ac-role">
-                <strong>Compass</strong> compare un parcours à celui des collègues du niveau supérieur.
-              </p>
-              <div className="ac-marches" aria-hidden="true">
-                {[28, 42, 56, 70, 88].map((h) => (
-                  <span key={h} style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </div>
-
-            <p className="ac-local">
-              J’ai conçu Stance avec N8N pour les agents, Airtable pour les données, l’API Claude pour la rédaction et
-              Claude Code pour le développement. Sentinelle tourne sur N8N, et Ask Stance répond en direct sur le site.
-            </p>
-            {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
-          </div>
-        </section>
-
-        <section id="cockpit" className="ac-section ac-aplat-lavande">
-          <div className="ac-cadre">
-            <div className="ac-duo">
-              <h2>Le Cockpit, la vue d’ensemble pour la direction</h2>
-              <p>
-                Une phrase à retenir, quatre chiffres et une carte. La direction voit où agir, sans entrer dans les
-                dossiers individuels.
-              </p>
-            </div>
-            <div className="ac-panneau">
-              <h3>Le service Commercial perd un salarié sur cinq.</h3>
-              <dl className="ac-chiffres">
-                <div>
-                  <dt>de départs</dt>
-                  <dd>{pourcent(cockpit.taux)}</dd>
-                </div>
-                <div>
-                  <dt>salariés présents</dt>
-                  <dd>{donnees.presents.toLocaleString("fr-FR")}</dd>
-                </div>
-                <div>
-                  <dt>en risque critique</dt>
-                  <dd>{cockpit.critique}</dd>
-                </div>
-                <div>
-                  <dt>en risque élevé</dt>
-                  <dd>{cockpit.eleve}</dd>
-                </div>
-              </dl>
-              <p className="ac-carte-titre" id="carte-titre">
-                Part de départs, selon le service et l’ancienneté
-              </p>
-              <Carte carte={cockpit} titreId="carte-titre" />
-            </div>
-            <p className="ac-note">
-              Calculé sur le jeu de données fictif IBM HR Analytics, {donnees.total.toLocaleString("fr-FR")} salariés
-              dont {donnees.partis} partis. Les groupes de moins de 20 personnes ne sont pas affichés.
-            </p>
-            {DEMO_OUVERTE && (
-              <a className="ac-bouton" href="/dashboard">
-                Ouvrir le Cockpit
-              </a>
-            )}
-          </div>
-        </section>
-
-        <section id="limites" className="ac-section">
+        <section id="limites" className="ac-section ac-aplat-clair">
           <div className="ac-cadre ac-duo">
-            <h2>Limites</h2>
+            <h2>Les limites</h2>
             <ul className="ac-limites">
               <li>Les données sont fictives.</li>
               <li>Un score ne décide jamais à la place d’une personne.</li>
