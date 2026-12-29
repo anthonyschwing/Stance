@@ -1012,6 +1012,8 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'ind
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'vue-cockpit.html'), SANS_MEMOIRE));
 // Liste et fiche : une seule page, qui lit l'adresse.
 app.get(['/salaries', '/salaries/:numero'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'salaries.html'), SANS_MEMOIRE));
+// Fichier d'un visiteur : lu et calculé dans son navigateur, rien n'arrive ici.
+app.get('/charger', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'charger.html'), SANS_MEMOIRE));
 // Le chatbot s'ouvre sur le Cockpit.
 app.get('/demander', (req, res) => res.redirect('/dashboard#demander'));
 // Anciennes adresses. Les anciennes pages restent dans le dépôt, mais ne sont plus servies.
@@ -1020,7 +1022,7 @@ app.get(['/cockpit', '/employee', '/v2/dashboard', '/v2/cockpit'], (req, res) =>
 // ─── Nouveau front (web/dist) ────────────────────────────────────────────────
 const WEB_DIST = path.join(__dirname, 'web', 'dist');
 app.use('/v2/assets', express.static(path.join(WEB_DIST, 'assets'), { immutable: true, maxAge: '1y' }));
-for (const fichier of ['partage.png', 'robots.txt', 'sitemap.xml']) {
+for (const fichier of ['partage.png', 'robots.txt', 'sitemap.xml', 'exemple-salaries.csv']) {
   app.get(`/${fichier}`, (req, res) => res.sendFile(path.join(WEB_DIST, fichier)));
 }
 app.get('/v2/favicon.svg', (req, res) => res.sendFile(path.join(WEB_DIST, 'favicon.svg')));

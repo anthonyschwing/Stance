@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { lireImporte } from "@/pages/commun/importe"
 import { typographier } from "@/pages/vue-cockpit/donnees"
 import { aller } from "./adresse"
 import { cheminFiche, type Compass, type Fiche, lire, type Liste, type Textes, useLecture } from "./donnees"
@@ -70,8 +71,8 @@ function Appuis({ fiche }: { fiche: Fiche }) {
               </tbody>
             </table>
             <p className="ck-note">
-              Une base de travail pour préparer un échange, pas le reflet du terrain. Notes de 1 à 4 issues du fichier
-              IBM, à ne jamais utiliser pour classer.
+              Une base de travail pour préparer un échange, pas le reflet du terrain. Notes de 1 à 4 issues{" "}
+              {lireImporte() ? "de votre fichier" : "du fichier IBM"}, à ne jamais utiliser pour classer.
             </p>
           </div>
         </div>
@@ -270,7 +271,7 @@ export function VueFiche({ numero, liste, filtres }: { numero: string; liste?: L
           </div>
         </div>
       </section>
-      <Appuis fiche={fiche} />
+      {fiche.notes.length > 0 && <Appuis fiche={fiche} />}
       <Raisons fiche={fiche} />
       {textes?.sentinelle && <Preparation texte={textes.sentinelle} />}
       {fiche.compass && <Evolution compass={fiche.compass} textes={textes} />}

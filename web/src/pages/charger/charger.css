@@ -1,0 +1,42 @@
+/* Charger mes données. Complète accueil.css et vue-cockpit.css. */
+.ch-depot { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; align-items: center; }
+.ch-depot h1 + p, .ch-resume h1 + p { max-width: 30em; margin-top: 18px; font-size: 20px; }
+.ch-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 280px; padding: 32px; border: 2px dashed var(--encre); border-radius: 24px; background: var(--clair); text-align: center; }
+.ch-zone b { font-size: 22px; }
+.ch-zone .ac-bouton { margin-top: 20px; }
+.ch-zone input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+.ch-zone input:focus-visible + .ac-bouton { outline: 3px solid var(--encre); outline-offset: 3px; }
+.ch-survol { border-style: solid; border-color: var(--violet); background: var(--blanc); }
+.ch-erreur:not(:empty) { margin-top: 16px; font-weight: 600; }
+
+.ch-essai { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 64px; }
+.ch-essai .ck-actions { margin-top: 24px; }
+.ch-essai li { padding: 14px 0; border-top: 1.5px solid var(--encre); }
+
+.ch-resume { display: grid; grid-template-columns: 1.55fr auto; gap: 28px 64px; align-items: end; }
+.ch-resume > div:nth-child(2) { display: flex; flex-direction: column; gap: 12px; }
+.ch-resume > p { grid-column: 1 / -1; padding-top: 20px; border-top: 1.5px solid var(--encre); font-weight: 600; }
+.ch-resume .ac-bouton[aria-disabled="true"] { border-color: var(--encre); border-style: dashed; background: transparent; color: var(--encre); cursor: not-allowed; }
+
+.ch-colonnes { padding-top: 24px; padding-bottom: 72px; }
+.ch-groupe { display: grid; grid-template-columns: 1fr 2.6fr; gap: 20px 64px; padding: 40px 0; }
+.ch-groupe + .ch-groupe { border-top: 1.5px solid var(--encre); }
+.ch-groupe h2 { font-size: 28px; line-height: 1.15; }
+.ch-groupe h2 + p { margin-top: 10px; font-size: 16px; }
+.ch-groupe li { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px 24px; align-items: center; padding: 10px 0; }
+.ch-groupe label { font-weight: 600; }
+.ch-groupe select { width: 100%; min-width: 0; height: 48px; padding: 0 12px; border: 1.5px solid var(--encre); border-radius: 12px; background: var(--blanc); color: var(--encre); font: inherit; font-size: 16px; }
+.ch-etat { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.ch-etat span { display: block; color: var(--gris); }
+.ch-absent { color: var(--gris); }
+.ch-alerte { font-weight: 600; color: var(--violet); }
+
+@media (max-width: 1000px) {
+  .ch-groupe { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ch-depot, .ch-essai, .ch-resume { grid-template-columns: minmax(0, 1fr); }
+  .ch-depot h1 + p, .ch-resume h1 + p { font-size: 18px; }
+  .ch-zone { min-height: 220px; padding: 24px 16px; }
+  .ch-groupe li { grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
+}

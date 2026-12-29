@@ -1,11 +1,40 @@
 import { Logo } from "@/pages/accueil/elements"
+import { entier } from "@/pages/accueil/format"
+import { lireImporte, oublierImporte } from "./importe"
 
 const PAGES = [
   { cle: "cockpit", libelle: "Cockpit", adresse: "/dashboard" },
   { cle: "salaries", libelle: "Salariés", adresse: "/salaries" },
+  { cle: "charger", libelle: "Mes données", adresse: "/charger" },
 ]
 
-export function Entete({ page }: { page: "cockpit" | "salaries" }) {
+// Rappelle en permanence que ce ne sont plus les chiffres de la démo.
+function Bandeau() {
+  const importe = lireImporte()
+  if (!importe) return null
+  return (
+    <div className="ck-bandeau">
+      <div className="ac-cadre">
+        <p>
+          Vos données&nbsp;: <b>{importe.nom}</b>, {entier(importe.fiches.length)} salariés.
+          {importe.scoreMaximum < 100 &&
+            ` Il manque ${importe.criteresAbsents} critère${importe.criteresAbsents > 1 ? "s" : ""} : le score s’arrête à ${importe.scoreMaximum}, certains risques sont sous-estimés.`}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            oublierImporte()
+            location.assign("/dashboard")
+          }}
+        >
+          Revenir à la démo
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export function Entete({ page }: { page: "cockpit" | "salaries" | "charger" }) {
   return (
     <>
       <a className="ac-evitement" href="#contenu">
@@ -23,9 +52,10 @@ export function Entete({ page }: { page: "cockpit" | "salaries" }) {
               </a>
             ))}
           </nav>
-          <p>Données fictives, IBM HR Analytics</p>
+          {page !== "charger" && !lireImporte() && <p>Données fictives, IBM HR Analytics</p>}
         </div>
       </header>
+      <Bandeau />
     </>
   )
 }

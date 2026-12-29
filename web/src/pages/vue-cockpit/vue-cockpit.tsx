@@ -4,6 +4,7 @@ import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
 import { Chat } from "@/pages/commun/chat/chat"
 import { Entete } from "@/pages/commun/entete"
+import { lireImporte } from "@/pages/commun/importe"
 import { type Cockpit, type Facteur, lireCockpit, plusGrandsEcarts, titre, typographier } from "./donnees"
 
 type Etat = { etape: "chargement" } | { etape: "erreur" } | { etape: "pret"; donnees: Cockpit }
@@ -62,6 +63,7 @@ function Chiffres({ donnees }: { donnees: Cockpit }) {
 }
 
 function Sections({ donnees }: { donnees: Cockpit }) {
+  const ecarts = plusGrandsEcarts(donnees.facteurs, 4)
   return (
     <>
       <section className="ck-section">
@@ -78,8 +80,14 @@ function Sections({ donnees }: { donnees: Cockpit }) {
       <section className="ck-section ac-aplat-clair">
         <div className="ac-cadre">
           <h2>Ce qui distingue ceux qui partent</h2>
-          <Facteurs facteurs={plusGrandsEcarts(donnees.facteurs, 4)} />
-          <p className="ck-note">Un écart observé n’est pas une cause prouvée.</p>
+          {ecarts.length > 0 ? (
+            <>
+              <Facteurs facteurs={ecarts} />
+              <p className="ck-note">Un écart observé n’est pas une cause prouvée.</p>
+            </>
+          ) : (
+            <p>Il y a trop peu de salariés pour comparer ces groupes.</p>
+          )}
         </div>
       </section>
 
@@ -174,7 +182,8 @@ export function VueCockpit() {
         {etat.etape === "pret" && <Sections donnees={etat.donnees} />}
       </main>
       <PiedDePage />
-      <Chat />
+      {/* Ask Stance ne connaît que la démo. */}
+      {!lireImporte() && <Chat />}
     </>
   )
 }

@@ -69,6 +69,17 @@ L'aperçu LinkedIn et les descriptions pour Google sont dans les fichiers `web/*
 - `POST /api/v2/demander` `{ question, precedentes }` (trois questions précédentes au plus) : Ask Stance, dans `lib/ask-stance.js`. Claude (`claude-haiku-5-5`, clé `ANTHROPIC_API_KEY`) traduit la question en calcul, le serveur calcule sur le fichier IBM, Claude rédige, et tout nombre absent du calcul fait refuser la réponse. 15 questions par heure et par visiteur, 300 par jour, comptées en mémoire par instance du serveur. Même logique que le workflow N8N « Ask Stance » : une consigne changée d'un côté est à reporter de l'autre.
 - Les lectures Airtable d'affichage sont gardées 15 minutes en mémoire, par instance du serveur.
 
+## Mes données : charger son fichier dans le navigateur
+
+La page `/charger` lit un fichier Excel ou CSV, propose une correspondance des colonnes, puis affiche le Cockpit, la liste et les fiches avec ces chiffres et le même barème que la démo.
+
+- Rien n'est envoyé : lecture et calculs se font dans le navigateur (`lib/import.js`, `lib/calculs.js`, `lib/salaries.js`). Les colonnes choisies restent dans l'onglet (`sessionStorage`).
+- Une donnée absente ne donne aucun point, et l'écran annonce le score maximum possible.
+- Ask Stance et les textes des agents restent sur la démo.
+- Fichier d'exemple : `node scripts/exemple-salaries.js` (entreprise inventée, 420 salariés).
+
+L'import décrit ci-dessous est l'ancien. Il est coupé.
+
 ## Import client — mapping de colonnes intelligent
 
 Sentinelle attend en interne le schéma exact du dataset IBM HR Attrition (`Department`, `YearsAtCompany`, `MonthlyIncome`, `OverTime`, `JobSatisfaction`, etc. — liste complète et niveaux obligatoire/recommandé dans `field-schema.js`). Un client dont l'export CSV/Excel utilise d'autres noms de colonnes n'a plus besoin d'être re-câblé à la main :

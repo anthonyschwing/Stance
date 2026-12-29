@@ -22,7 +22,8 @@ const EN_LETTRES = ["deux", "trois", "quatre", "cinq", "six", "sept", "huit", "n
 export function titre(services: Cockpit["services"]) {
   const connus = services.flatMap((s) => (s.partDeparts === null ? [] : [{ libelle: s.libelle, part: s.partDeparts }]))
   const premier = connus.sort((a, b) => b.part - a.part)[0]
-  if (!premier || premier.part === 0) return "Aucun service ne perd de salarié."
+  if (!premier) return "Des services trop petits pour être comparés."
+  if (premier.part === 0) return "Aucun service ne perd de salarié."
   const sur = Math.round(100 / premier.part)
   if (sur < 2) return `Le service ${premier.libelle} perd presque tous ses salariés.`
   return `Le service ${premier.libelle} perd un salarié sur ${EN_LETTRES[sur - 2] ?? sur.toLocaleString("fr-FR")}.`

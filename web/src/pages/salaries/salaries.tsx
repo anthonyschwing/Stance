@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { Chat } from "@/pages/commun/chat/chat"
 import { Entete } from "@/pages/commun/entete"
+import { lireImporte } from "@/pages/commun/importe"
 import { useAdresse } from "./adresse"
 import { LISTE, type Liste, useLecture } from "./donnees"
 import { VueFiche } from "./fiche"
@@ -57,7 +58,8 @@ export function Salaries() {
         )}
       </main>
       <PiedDePage />
-      <Chat />
+      {/* Ask Stance ne connaît que la démo. */}
+      {!lireImporte() && <Chat />}
     </>
   )
 }

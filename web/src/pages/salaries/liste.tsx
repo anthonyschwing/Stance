@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode } from "react"
-import { BARRES } from "@/pages/accueil/echantillon"
+import { useEffect, useMemo, useRef, type ReactNode } from "react"
+import { BARRES, SCORE_MAX } from "@/pages/accueil/echantillon"
+import { lireImporte } from "@/pages/commun/importe"
 import { typographier } from "@/pages/vue-cockpit/donnees"
 import { remplacer } from "./adresse"
 import type { Liste, Salarie } from "./donnees"
@@ -8,10 +9,22 @@ import { Lien } from "./lien"
 import { Titre } from "./titre"
 import { anciennete, NIVEAUX, titreListe } from "./textes"
 
-function Barres({ seuil }: { seuil: number }) {
+// Fichier du visiteur : même tirage régulier que l'échantillon de la démo (scripts/accueil-donnees.js).
+function echantillonner(liste: Liste) {
+  const tries = [...liste.salaries].sort((a, b) => a.score - b.score)
+  const n = Math.min(BARRES.length, tries.length)
+  const barres = Array.from({ length: n }, (_, i) => {
+    const { score } = tries[Math.floor(((i + 0.5) * tries.length) / n)]
+    return { id: i, score, mobile: i % 3 === 1, hauteur: Math.min(1.1, Math.max(0.05, score / SCORE_MAX)) }
+  })
+  return n === 60 ? barres.map((_, i) => barres[(i * 23) % 60]) : barres
+}
+
+function Barres({ seuil, liste }: { seuil: number; liste: Liste }) {
+  const barres = useMemo(() => (lireImporte() ? echantillonner(liste) : BARRES), [liste])
   return (
     <div className="ac-barres sl-barres" aria-hidden="true">
-      {BARRES.map((b) => (
+      {barres.map((b) => (
         <span
           key={b.id}
           className={`ac-barre${b.score >= seuil ? " ac-barre-penchee" : ""}${b.mobile ? "" : " sl-grand-ecran"}`}
@@ -122,7 +135,7 @@ export function VueListe({ liste, filtres: demandes }: { liste: Liste; filtres: 
               />
             </div>
           </div>
-          <Barres seuil={filtres.seuil} />
+          <Barres seuil={filtres.seuil} liste={liste} />
         </div>
       </section>
 

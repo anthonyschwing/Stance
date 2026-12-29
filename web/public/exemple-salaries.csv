@@ -1,0 +1,421 @@
+﻿Matricule;Service;Poste;Site;Ancienneté (années);A quitté l’entreprise;Heures supplémentaires;Niveau de poste;Stock-options;Déplacements;Années depuis la dernière promotion;Satisfaction au travail;Équilibre de vie;Environnement de travail;Implication;Relations de travail;Années d’expérience;Niveau d’études;Formations suivies
+1830;Ressources humaines;Gestionnaire de paie;Paris;8;Non;Non;3;0;Aucun;5;2;3;3;3;3;9;4;2
+1359;Logistique;Responsable d’entrepôt;Nantes;0;Non;Non;2;2;Aucun;0;4;1;2;4;2;5;4;2
+1686;Informatique;Développeur;Paris;6;Non;Non;2;2;Rares;1;1;3;2;3;2;6;4;3
+1693;Informatique;Développeur;Paris;13;Oui;Oui;4;0;Fréquents;2;1;4;3;2;2;13;2;0
+1293;Atelier;Chef d’équipe;Nantes;0;Non;Non;2;0;Rares;0;3;2;2;3;3;2;2;5
+1716;Informatique;Technicien support;Paris;18;Oui;Non;3;0;Rares;0;4;1;4;3;3;23;1;0
+1148;Atelier;Chef d’équipe;Lyon;5;Non;Non;3;0;Rares;1;3;4;3;4;4;9;2;2
+1327;Logistique;Responsable d’entrepôt;Nantes;1;Non;Non;1;2;Aucun;1;3;2;3;4;3;6;3;1
+1215;Atelier;Opérateur;Lyon;13;Non;Non;3;0;Rares;0;2;2;3;4;3;18;5;0
+1423;Logistique;Cariste;Nantes;0;Non;Non;1;2;Aucun;0;3;1;4;4;4;3;3;0
+1565;Boutiques;Responsable de boutique;Lyon;15;Non;Non;3;2;Rares;1;3;3;3;3;3;19;2;4
+1707;Informatique;Chef de projet;Paris;4;Non;Non;2;2;Aucun;4;3;3;1;4;1;9;2;4
+1696;Informatique;Technicien support;Paris;0;Non;Non;1;2;Aucun;0;3;1;2;4;3;2;3;5
+1774;Finance;Comptable;Paris;7;Non;Non;2;1;Fréquents;4;4;4;4;3;2;12;4;3
+1097;Atelier;Régleur;Nantes;11;Oui;Non;3;1;Aucun;3;3;4;3;4;2;11;1;0
+1493;Boutiques;Conseiller de vente;Lyon;0;Oui;Oui;1;0;Rares;0;4;4;2;4;3;0;4;5
+1832;Ressources humaines;Chargé de recrutement;Paris;20;Non;Non;4;2;Aucun;0;1;3;3;2;3;28;1;4
+1123;Atelier;Régleur;Lyon;0;Oui;Non;1;0;Rares;0;2;4;4;4;3;2;3;3
+1738;Informatique;Développeur;Paris;0;Non;Oui;2;2;Rares;0;4;2;3;4;4;2;2;0
+1701;Informatique;Technicien support;Paris;9;Non;Non;3;2;Rares;2;1;4;1;2;4;17;5;0
+1558;Boutiques;Responsable de boutique;Paris;14;Oui;Non;3;0;Rares;4;3;3;4;1;2;22;1;5
+1037;Atelier;Opérateur;Lyon;7;Non;Non;2;1;Aucun;7;2;3;3;3;2;11;3;1
+1227;Atelier;Opérateur;Lyon;9;Non;Oui;3;1;Aucun;3;4;3;4;1;3;14;4;4
+1175;Atelier;Opérateur;Nantes;15;Non;Non;3;1;Rares;5;2;3;4;3;2;20;2;3
+1404;Logistique;Responsable d’entrepôt;Nantes;16;Oui;Oui;4;0;Aucun;0;3;3;1;3;4;21;1;1
+1679;Informatique;Chef de projet;Paris;14;Oui;Non;3;1;Aucun;0;1;4;3;3;3;16;2;1
+1807;Ressources humaines;Gestionnaire de paie;Paris;5;Non;Non;2;2;Aucun;4;2;3;4;3;2;9;2;2
+1445;Logistique;Cariste;Nantes;7;Non;Oui;2;2;Rares;7;2;3;2;3;1;7;2;4
+1748;Finance;Comptable;Paris;10;Non;Oui;2;0;Rares;2;2;4;4;4;3;17;4;1
+1224;Atelier;Chef d’équipe;Lyon;13;Non;Non;4;0;Aucun;0;3;3;3;4;1;17;3;1
+1755;Finance;Comptable;Paris;9;Non;Non;2;2;Fréquents;0;2;2;3;2;2;12;3;4
+1698;Informatique;Développeur;Paris;0;Non;Oui;1;1;Rares;0;4;3;2;3;1;5;4;4
+1812;Ressources humaines;Chargé de recrutement;Paris;4;Oui;Oui;1;2;Fréquents;1;4;4;4;2;4;9;3;1
+1362;Logistique;Cariste;Nantes;15;Oui;Non;4;1;Fréquents;7;3;1;3;3;2;21;5;4
+1605;Boutiques;Responsable de boutique;Lyon;6;Non;Oui;3;0;Aucun;5;4;4;1;4;4;10;4;4
+1751;Finance;Comptable;Paris;6;Non;Oui;2;2;Rares;0;1;4;1;2;1;14;3;4
+1211;Atelier;Opérateur;Lyon;5;Non;Oui;3;1;Rares;5;2;3;3;2;2;6;2;2
+1408;Logistique;Cariste;Nantes;9;Oui;Oui;2;0;Fréquents;0;4;4;4;4;3;13;4;4
+1021;Atelier;Opérateur;Lyon;2;Non;Non;2;2;Aucun;1;3;4;1;3;3;2;3;2
+1252;Atelier;Opérateur;Nantes;8;Non;Non;3;1;Rares;0;4;4;2;3;1;9;2;1
+1713;Informatique;Technicien support;Paris;0;Oui;Non;2;0;Rares;0;2;1;3;2;3;7;5;1
+1648;Boutiques;Conseiller de vente;Lyon;16;Non;Non;4;2;Aucun;1;2;3;3;3;3;24;4;5
+1291;Atelier;Chef d’équipe;Lyon;1;Non;Oui;2;2;Fréquents;1;3;4;4;2;2;6;5;5
+1102;Atelier;Régleur;Nantes;4;Non;Non;2;0;Rares;4;3;4;3;2;3;5;5;5
+1214;Atelier;Régleur;Lyon;0;Non;Oui;1;0;Rares;0;4;2;4;1;3;4;2;0
+1592;Boutiques;Conseiller de vente;Lyon;1;Non;Non;1;0;Fréquents;1;4;2;3;3;4;4;1;3
+1042;Atelier;Régleur;Lyon;1;Non;Non;2;0;Rares;1;4;4;3;2;4;1;3;4
+1022;Atelier;Régleur;Nantes;0;Oui;Oui;1;1;Aucun;0;2;4;4;4;3;5;2;5
+1486;Boutiques;Conseiller de vente;Paris;2;Non;Non;1;1;Aucun;1;3;3;3;3;3;10;3;3
+1428;Logistique;Préparateur;Nantes;9;Non;Non;3;1;Aucun;8;2;3;3;4;3;12;2;5
+1575;Boutiques;Responsable de boutique;Paris;1;Oui;Oui;2;2;Rares;0;1;3;4;4;1;4;4;3
+1479;Boutiques;Responsable de boutique;Lyon;0;Oui;Oui;2;1;Aucun;0;2;3;4;3;3;3;1;1
+1438;Logistique;Cariste;Nantes;6;Non;Non;3;1;Aucun;0;4;2;3;1;4;12;5;0
+1517;Boutiques;Responsable de boutique;Paris;3;Oui;Oui;1;0;Fréquents;1;4;3;3;3;3;3;2;0
+1124;Atelier;Chef d’équipe;Lyon;11;Non;Non;3;1;Fréquents;3;4;3;4;4;3;13;2;4
+1016;Atelier;Opérateur;Nantes;0;Non;Non;1;1;Aucun;0;3;4;4;2;2;8;1;3
+1149;Atelier;Opérateur;Nantes;7;Non;Non;3;1;Aucun;3;4;2;1;1;1;9;2;5
+1341;Logistique;Responsable d’entrepôt;Nantes;5;Oui;Non;2;1;Rares;3;4;1;4;2;2;8;1;3
+1798;Finance;Contrôleur de gestion;Paris;1;Non;Non;2;0;Fréquents;1;3;3;3;3;3;5;3;5
+1153;Atelier;Chef d’équipe;Nantes;12;Non;Oui;2;2;Aucun;6;3;4;1;3;4;18;5;1
+1399;Logistique;Cariste;Nantes;2;Non;Non;2;2;Rares;2;1;4;3;4;2;10;3;1
+1132;Atelier;Régleur;Lyon;0;Non;Non;1;1;Aucun;0;1;3;3;2;2;3;5;3
+1010;Atelier;Opérateur;Lyon;7;Non;Non;2;2;Aucun;4;4;3;1;2;1;11;3;1
+1581;Boutiques;Responsable de boutique;Paris;0;Non;Non;1;0;Rares;0;3;2;1;4;4;5;2;3
+1023;Atelier;Opérateur;Nantes;4;Oui;Non;2;1;Aucun;4;1;1;2;2;1;7;1;3
+1257;Atelier;Chef d’équipe;Lyon;21;Non;Non;4;0;Aucun;5;3;1;4;2;3;26;1;0
+1364;Logistique;Responsable d’entrepôt;Nantes;0;Non;Non;1;0;Rares;0;4;4;3;3;2;1;2;3
+1771;Finance;Comptable;Paris;2;Non;Oui;2;1;Rares;2;1;2;1;4;3;8;2;0
+1114;Atelier;Opérateur;Lyon;7;Non;Non;2;1;Rares;0;4;2;2;4;4;12;3;3
+1537;Boutiques;Responsable de boutique;Lyon;17;Non;Non;4;0;Rares;0;3;1;4;4;2;17;4;0
+1514;Boutiques;Conseiller de vente;Paris;0;Oui;Non;1;2;Fréquents;0;3;4;2;3;3;4;2;3
+1482;Boutiques;Conseiller de vente;Lyon;19;Oui;Non;5;2;Rares;8;3;2;1;4;4;19;2;0
+1828;Ressources humaines;Chargé de recrutement;Paris;15;Non;Non;3;2;Aucun;6;4;2;3;4;3;21;5;5
+1490;Boutiques;Responsable de boutique;Paris;4;Non;Oui;1;1;Aucun;0;4;2;1;3;3;5;5;4
+1142;Atelier;Régleur;Nantes;4;Non;Oui;1;0;Rares;0;2;3;3;2;3;10;4;0
+1136;Atelier;Opérateur;Nantes;10;Non;Non;3;1;Rares;2;3;3;4;4;3;12;2;2
+1562;Boutiques;Conseiller de vente;Paris;1;Oui;Oui;2;0;Aucun;1;1;2;3;3;4;5;3;1
+1187;Atelier;Opérateur;Lyon;17;Non;Non;4;0;Rares;3;3;2;1;3;2;22;2;4
+1269;Atelier;Opérateur;Lyon;0;Non;Non;2;0;Fréquents;0;3;2;4;4;3;6;4;2
+1160;Atelier;Chef d’équipe;Lyon;0;Non;Non;1;2;Aucun;0;3;4;4;2;3;7;5;2
+1277;Atelier;Chef d’équipe;Lyon;0;Non;Oui;2;1;Rares;0;4;3;4;4;4;4;2;0
+1775;Finance;Contrôleur de gestion;Paris;14;Non;Oui;4;1;Fréquents;0;4;4;3;2;4;16;4;4
+1235;Atelier;Régleur;Nantes;9;Non;Oui;3;0;Rares;0;2;2;4;3;3;10;3;3
+1608;Boutiques;Responsable de boutique;Lyon;0;Non;Non;1;1;Rares;0;2;4;1;3;3;5;4;0
+1664;Informatique;Chef de projet;Paris;0;Non;Non;2;0;Rares;0;2;4;3;3;4;7;5;2
+1458;Logistique;Cariste;Nantes;8;Non;Non;3;1;Fréquents;1;3;3;4;3;3;15;1;3
+1104;Atelier;Opérateur;Nantes;0;Non;Non;1;2;Rares;0;3;4;2;2;2;6;2;3
+1324;Logistique;Responsable d’entrepôt;Nantes;4;Non;Oui;2;2;Fréquents;4;1;3;2;3;3;10;1;5
+1045;Atelier;Opérateur;Lyon;12;Non;Non;3;0;Aucun;1;2;2;3;3;4;15;3;1
+1469;Logistique;Cariste;Nantes;0;Non;Non;1;0;Rares;0;3;4;2;3;3;8;3;3
+1051;Atelier;Opérateur;Lyon;17;Non;Non;4;2;Fréquents;1;3;4;3;2;4;17;4;1
+1806;Ressources humaines;Chargé de recrutement;Paris;1;Non;Non;1;1;Rares;0;3;3;3;4;1;7;5;3
+1239;Atelier;Chef d’équipe;Lyon;0;Non;Non;2;0;Aucun;0;3;3;2;2;4;3;4;1
+1250;Atelier;Régleur;Lyon;0;Oui;Oui;1;0;Fréquents;0;1;4;1;2;2;0;1;0
+1767;Finance;Contrôleur de gestion;Paris;0;Non;Non;2;2;Rares;0;3;2;3;2;4;2;3;0
+1476;Logistique;Responsable d’entrepôt;Nantes;1;Oui;Oui;2;2;Rares;0;3;3;4;3;3;9;2;4
+1374;Logistique;Préparateur;Nantes;7;Oui;Non;2;2;Rares;6;3;3;1;4;1;8;1;4
+1462;Logistique;Responsable d’entrepôt;Nantes;1;Non;Oui;1;1;Rares;0;4;2;4;2;3;5;2;5
+1659;Informatique;Développeur;Paris;7;Non;Non;2;1;Aucun;0;4;2;3;4;4;11;5;5
+1769;Finance;Comptable;Paris;9;Non;Non;3;1;Fréquents;0;3;2;4;4;1;12;5;0
+1094;Atelier;Chef d’équipe;Nantes;0;Non;Non;1;1;Rares;0;2;4;3;4;3;2;5;3
+1198;Atelier;Opérateur;Lyon;17;Non;Oui;4;2;Fréquents;0;4;2;4;4;4;23;4;5
+1275;Atelier;Chef d’équipe;Nantes;0;Non;Non;1;1;Fréquents;0;4;1;2;4;3;4;5;4
+1379;Logistique;Préparateur;Nantes;2;Non;Non;2;0;Rares;2;4;3;1;2;3;6;5;1
+1589;Boutiques;Conseiller de vente;Lyon;3;Non;Non;2;1;Fréquents;1;3;1;1;3;2;5;1;3
+1786;Finance;Comptable;Paris;0;Oui;Oui;2;0;Aucun;0;3;2;3;3;3;6;4;2
+1502;Boutiques;Conseiller de vente;Lyon;1;Oui;Non;1;2;Aucun;1;4;2;4;4;1;9;3;5
+1300;Logistique;Préparateur;Nantes;11;Oui;Oui;2;0;Aucun;6;2;3;4;2;3;18;1;3
+1279;Atelier;Chef d’équipe;Lyon;2;Oui;Oui;1;1;Rares;1;3;3;4;4;2;8;2;3
+1640;Boutiques;Responsable de boutique;Paris;15;Non;Non;4;1;Rares;0;3;4;2;3;4;20;4;4
+1710;Informatique;Développeur;Paris;16;Non;Non;4;1;Rares;0;3;2;3;4;2;23;5;3
+1163;Atelier;Chef d’équipe;Nantes;13;Non;Non;4;0;Aucun;5;3;4;1;2;1;14;2;4
+1317;Logistique;Responsable d’entrepôt;Nantes;15;Non;Non;4;1;Rares;0;3;2;2;3;3;22;2;3
+1540;Boutiques;Responsable de boutique;Lyon;16;Non;Oui;3;2;Rares;5;4;3;3;2;4;20;3;0
+1013;Atelier;Opérateur;Nantes;19;Non;Oui;5;2;Aucun;0;3;3;1;4;4;27;3;2
+1498;Boutiques;Conseiller de vente;Lyon;1;Non;Non;1;0;Aucun;1;4;3;4;3;4;7;5;4
+1660;Informatique;Développeur;Paris;0;Non;Non;1;2;Rares;0;1;3;3;4;1;8;4;2
+1138;Atelier;Opérateur;Lyon;1;Non;Non;1;1;Fréquents;1;1;3;4;2;3;4;2;5
+1375;Logistique;Cariste;Nantes;11;Oui;Oui;4;0;Rares;0;1;4;4;4;3;15;3;1
+1721;Informatique;Technicien support;Paris;2;Oui;Oui;2;2;Rares;2;3;2;3;3;4;4;4;3
+1435;Logistique;Responsable d’entrepôt;Nantes;12;Non;Non;4;0;Aucun;0;4;3;4;4;2;13;1;2
+1319;Logistique;Responsable d’entrepôt;Nantes;2;Oui;Oui;1;2;Rares;0;3;2;3;2;3;6;5;0
+1117;Atelier;Régleur;Lyon;0;Non;Non;1;1;Aucun;0;2;2;4;2;2;2;4;4
+1354;Logistique;Responsable d’entrepôt;Nantes;0;Non;Oui;1;1;Fréquents;0;4;4;2;3;4;0;5;4
+1272;Atelier;Opérateur;Lyon;0;Non;Oui;1;2;Rares;0;3;2;3;2;1;4;5;0
+1613;Boutiques;Responsable de boutique;Paris;1;Non;Non;1;0;Rares;1;2;4;2;3;3;7;5;0
+1072;Atelier;Régleur;Lyon;3;Non;Non;2;0;Fréquents;1;4;2;3;4;4;11;4;1
+1463;Logistique;Préparateur;Nantes;0;Non;Non;2;0;Rares;0;1;3;4;2;2;6;1;3
+1005;Atelier;Opérateur;Nantes;6;Non;Oui;1;2;Rares;6;4;2;2;3;2;6;1;2
+1302;Logistique;Responsable d’entrepôt;Nantes;10;Non;Non;3;1;Aucun;0;4;4;3;4;3;16;1;5
+1634;Boutiques;Conseiller de vente;Paris;0;Oui;Non;2;2;Fréquents;0;3;3;2;4;3;1;1;0
+1658;Informatique;Technicien support;Paris;2;Non;Oui;2;1;Fréquents;0;1;2;3;2;2;2;1;2
+1372;Logistique;Responsable d’entrepôt;Nantes;19;Oui;Oui;5;1;Rares;8;1;1;3;4;2;24;5;2
+1054;Atelier;Chef d’équipe;Lyon;8;Non;Non;3;2;Aucun;0;3;2;1;4;1;8;5;4
+1141;Atelier;Régleur;Lyon;3;Non;Non;2;2;Aucun;0;3;3;3;4;2;11;2;3
+1169;Atelier;Régleur;Nantes;17;Oui;Oui;5;1;Fréquents;8;2;3;2;4;3;18;5;0
+1205;Atelier;Chef d’équipe;Lyon;1;Non;Non;2;0;Rares;0;3;4;3;4;4;1;1;1
+1532;Boutiques;Responsable de boutique;Lyon;19;Non;Oui;3;0;Aucun;4;3;4;4;4;1;26;2;0
+1080;Atelier;Opérateur;Nantes;18;Non;Oui;4;2;Aucun;4;4;3;4;4;3;26;3;1
+1244;Atelier;Opérateur;Nantes;1;Oui;Non;1;0;Rares;1;3;4;3;3;4;8;5;3
+1348;Logistique;Cariste;Nantes;7;Non;Non;2;1;Aucun;0;3;3;4;4;4;12;5;1
+1735;Informatique;Technicien support;Paris;5;Non;Oui;3;0;Aucun;5;4;4;4;3;4;13;4;5
+1805;Ressources humaines;Chargé de recrutement;Paris;21;Non;Non;5;1;Rares;0;1;4;4;4;2;28;2;4
+1339;Logistique;Responsable d’entrepôt;Nantes;4;Non;Non;1;1;Rares;1;1;3;1;1;3;9;4;3
+1815;Ressources humaines;Chargé de recrutement;Paris;16;Non;Non;4;2;Rares;0;4;4;2;4;3;18;3;1
+1667;Informatique;Développeur;Paris;5;Non;Non;2;1;Aucun;3;1;3;2;3;1;6;4;5
+1039;Atelier;Opérateur;Nantes;1;Non;Non;2;0;Aucun;1;3;2;1;3;4;7;5;4
+1096;Atelier;Opérateur;Lyon;11;Non;Non;2;2;Aucun;6;3;2;3;1;3;16;4;2
+1068;Atelier;Régleur;Nantes;1;Oui;Non;1;0;Aucun;0;1;4;1;2;3;4;5;5
+1390;Logistique;Préparateur;Nantes;2;Oui;Oui;1;0;Rares;0;1;3;4;2;1;6;2;0
+1645;Boutiques;Conseiller de vente;Lyon;18;Non;Oui;4;2;Rares;4;2;2;3;1;1;19;5;1
+1651;Boutiques;Responsable de boutique;Paris;1;Oui;Non;2;0;Aucun;0;3;3;3;3;2;1;4;5
+1144;Atelier;Chef d’équipe;Lyon;16;Non;Oui;4;0;Rares;0;3;4;1;2;4;19;1;2
+1281;Atelier;Opérateur;Nantes;14;Non;Non;3;0;Aucun;5;4;3;2;3;3;21;3;2
+1730;Informatique;Technicien support;Paris;1;Non;Non;2;2;Rares;1;4;3;4;4;4;2;2;4
+1065;Atelier;Régleur;Lyon;12;Non;Oui;4;2;Rares;0;3;3;2;3;4;20;4;1
+1636;Boutiques;Conseiller de vente;Lyon;8;Non;Oui;2;2;Rares;4;2;4;4;1;3;8;3;3
+1796;Finance;Contrôleur de gestion;Paris;4;Non;Non;2;2;Fréquents;4;2;4;4;3;4;5;1;1
+1311;Logistique;Responsable d’entrepôt;Nantes;21;Non;Oui;4;1;Rares;8;4;3;1;1;4;27;5;1
+1115;Atelier;Chef d’équipe;Lyon;4;Non;Non;3;0;Aucun;1;4;4;3;4;4;11;2;1
+1718;Informatique;Développeur;Paris;13;Non;Non;3;2;Rares;6;4;3;4;4;4;14;5;0
+1825;Ressources humaines;Chargé de recrutement;Paris;1;Non;Oui;2;2;Fréquents;1;2;3;2;2;3;7;5;2
+1434;Logistique;Responsable d’entrepôt;Nantes;0;Non;Non;1;1;Rares;0;4;2;4;2;4;6;1;5
+1508;Boutiques;Responsable de boutique;Paris;2;Non;Non;1;1;Aucun;1;4;4;2;2;3;9;1;4
+1159;Atelier;Chef d’équipe;Nantes;0;Non;Non;1;1;Rares;0;3;3;2;3;3;5;2;1
+1314;Logistique;Cariste;Nantes;2;Non;Non;2;0;Rares;2;1;3;3;3;4;8;2;3
+1361;Logistique;Cariste;Nantes;0;Non;Non;1;1;Rares;0;4;2;3;3;4;5;4;1
+1554;Boutiques;Responsable de boutique;Paris;10;Non;Oui;3;1;Rares;2;1;3;4;4;3;14;1;5
+1724;Informatique;Développeur;Paris;0;Non;Non;2;0;Aucun;0;2;3;3;4;3;4;1;0
+1467;Logistique;Responsable d’entrepôt;Nantes;9;Non;Non;2;2;Aucun;4;3;2;1;4;3;11;5;3
+1135;Atelier;Chef d’équipe;Nantes;3;Non;Oui;2;1;Aucun;0;2;2;3;3;4;5;2;4
+1007;Atelier;Opérateur;Nantes;12;Non;Non;3;2;Aucun;1;1;4;2;4;4;17;5;4
+1472;Logistique;Cariste;Nantes;0;Oui;Non;2;0;Fréquents;0;4;2;3;4;3;6;1;3
+1444;Logistique;Préparateur;Nantes;8;Non;Oui;2;2;Aucun;3;2;3;4;3;3;11;2;5
+1262;Atelier;Régleur;Lyon;15;Non;Oui;3;2;Rares;0;3;4;4;4;3;15;3;2
+1397;Logistique;Cariste;Nantes;4;Non;Oui;2;1;Rares;4;4;3;2;2;4;12;2;4
+1668;Informatique;Chef de projet;Paris;5;Non;Non;1;2;Fréquents;0;3;3;3;4;3;9;5;1
+1578;Boutiques;Responsable de boutique;Lyon;8;Oui;Non;2;1;Aucun;0;1;2;4;4;4;12;4;4
+1092;Atelier;Chef d’équipe;Lyon;6;Non;Non;2;1;Fréquents;0;3;3;3;4;3;7;4;3
+1002;Atelier;Opérateur;Lyon;4;Non;Non;2;0;Rares;0;3;4;2;1;1;6;3;5
+1579;Boutiques;Responsable de boutique;Lyon;0;Oui;Non;1;1;Fréquents;0;3;1;2;3;3;2;3;5
+1553;Boutiques;Responsable de boutique;Lyon;0;Oui;Non;1;1;Rares;0;4;4;3;2;3;3;3;5
+1213;Atelier;Opérateur;Nantes;0;Non;Oui;2;0;Rares;0;2;1;4;3;4;3;3;1
+1323;Logistique;Cariste;Nantes;15;Non;Oui;4;2;Rares;0;2;2;3;4;3;16;1;4
+1516;Boutiques;Responsable de boutique;Lyon;2;Non;Non;1;1;Rares;0;1;3;3;2;4;6;5;0
+1384;Logistique;Responsable d’entrepôt;Nantes;5;Non;Non;2;0;Aucun;5;3;4;3;1;2;12;2;4
+1315;Logistique;Responsable d’entrepôt;Nantes;5;Oui;Non;1;0;Fréquents;4;3;3;4;4;3;9;5;1
+1345;Logistique;Préparateur;Nantes;1;Non;Non;2;2;Rares;0;4;2;4;3;4;8;5;1
+1689;Informatique;Développeur;Paris;11;Non;Non;2;0;Fréquents;8;4;2;3;2;4;16;1;4
+1150;Atelier;Régleur;Nantes;16;Non;Non;3;1;Fréquents;0;3;4;4;4;1;18;1;2
+1378;Logistique;Cariste;Nantes;10;Non;Non;3;2;Rares;0;2;2;3;1;2;11;4;3
+1120;Atelier;Opérateur;Nantes;6;Non;Non;2;0;Aucun;1;4;3;4;2;4;7;1;1
+1060;Atelier;Chef d’équipe;Nantes;15;Non;Non;4;2;Rares;4;3;1;2;3;3;16;5;2
+1545;Boutiques;Conseiller de vente;Lyon;10;Non;Oui;3;1;Rares;0;3;4;4;3;3;15;3;5
+1442;Logistique;Responsable d’entrepôt;Nantes;20;Non;Oui;3;1;Aucun;4;2;4;3;3;1;25;4;3
+1166;Atelier;Régleur;Nantes;12;Non;Non;4;2;Aucun;1;3;3;1;3;2;20;1;5
+1329;Logistique;Cariste;Nantes;0;Non;Oui;2;0;Rares;0;3;4;3;3;3;0;5;0
+1129;Atelier;Opérateur;Nantes;7;Non;Non;3;1;Rares;2;4;4;2;4;2;13;4;0
+1726;Informatique;Technicien support;Paris;13;Non;Non;4;0;Aucun;6;3;3;3;4;4;15;1;0
+1394;Logistique;Préparateur;Nantes;0;Oui;Non;1;0;Rares;0;3;4;2;4;2;3;2;1
+1483;Boutiques;Conseiller de vente;Paris;6;Oui;Oui;3;2;Rares;0;3;1;3;4;4;11;5;1
+1672;Informatique;Chef de projet;Paris;3;Non;Non;2;0;Fréquents;2;2;4;1;4;1;10;2;2
+1607;Boutiques;Conseiller de vente;Paris;9;Non;Oui;2;2;Fréquents;0;4;4;4;4;1;13;1;4
+1222;Atelier;Chef d’équipe;Nantes;2;Non;Non;2;0;Aucun;2;1;3;4;4;4;4;3;1
+1674;Informatique;Chef de projet;Paris;3;Non;Non;2;1;Fréquents;1;3;3;3;4;3;3;4;4
+1474;Logistique;Responsable d’entrepôt;Nantes;2;Non;Non;2;2;Rares;2;4;4;3;3;1;7;5;2
+1306;Logistique;Cariste;Nantes;0;Oui;Non;1;0;Aucun;0;1;4;3;3;4;0;3;4
+1156;Atelier;Régleur;Lyon;13;Non;Non;4;2;Aucun;0;3;2;1;3;4;14;3;1
+1784;Finance;Contrôleur de gestion;Paris;0;Non;Non;1;0;Fréquents;0;3;4;4;2;3;1;4;2
+1461;Logistique;Préparateur;Nantes;2;Non;Non;2;2;Aucun;0;2;2;3;3;2;9;1;0
+1057;Atelier;Opérateur;Nantes;10;Non;Oui;3;0;Rares;3;4;3;3;1;3;15;4;2
+1233;Atelier;Opérateur;Lyon;0;Non;Non;2;0;Rares;0;3;4;4;3;1;2;2;2
+1193;Atelier;Opérateur;Lyon;0;Non;Non;2;0;Rares;0;3;4;3;2;4;7;1;2
+1210;Atelier;Régleur;Nantes;2;Oui;Non;1;1;Rares;2;3;4;2;3;4;5;3;2
+1402;Logistique;Cariste;Nantes;12;Non;Non;3;0;Aucun;0;2;4;2;3;3;17;1;4
+1643;Boutiques;Conseiller de vente;Lyon;13;Non;Non;3;2;Rares;8;3;1;4;4;2;18;4;0
+1520;Boutiques;Responsable de boutique;Paris;12;Oui;Non;2;1;Rares;3;3;3;2;3;3;17;3;3
+1100;Atelier;Opérateur;Nantes;19;Non;Oui;4;1;Aucun;7;3;2;3;2;2;27;2;3
+1219;Atelier;Chef d’équipe;Nantes;0;Non;Non;1;0;Aucun;0;4;3;4;4;4;5;5;5
+1570;Boutiques;Responsable de boutique;Paris;10;Non;Non;2;2;Rares;2;4;3;2;3;3;18;3;5
+1370;Logistique;Préparateur;Nantes;1;Non;Non;1;2;Rares;1;3;2;2;4;3;1;1;0
+1470;Logistique;Responsable d’entrepôt;Nantes;15;Non;Non;3;0;Rares;0;4;3;1;4;1;18;4;0
+1077;Atelier;Chef d’équipe;Lyon;5;Non;Non;3;1;Aucun;0;4;3;1;4;1;10;3;3
+1779;Finance;Contrôleur de gestion;Paris;0;Non;Non;1;2;Rares;0;4;4;2;3;2;6;2;0
+1452;Logistique;Préparateur;Nantes;2;Oui;Oui;1;2;Fréquents;2;3;3;3;4;3;8;2;2
+1420;Logistique;Cariste;Nantes;1;Non;Non;1;0;Fréquents;0;3;4;4;2;4;9;2;4
+1455;Logistique;Responsable d’entrepôt;Nantes;3;Non;Non;2;2;Rares;0;2;1;3;3;3;6;2;4
+1555;Boutiques;Responsable de boutique;Paris;0;Oui;Oui;1;0;Rares;0;4;3;1;4;3;4;5;3
+1572;Boutiques;Responsable de boutique;Lyon;19;Non;Non;3;0;Rares;2;4;3;3;4;3;19;4;2
+1172;Atelier;Chef d’équipe;Lyon;0;Non;Oui;2;1;Rares;0;4;3;2;2;3;7;2;0
+1602;Boutiques;Responsable de boutique;Paris;3;Non;Non;1;2;Rares;0;3;3;3;2;3;5;5;4
+1799;Finance;Contrôleur de gestion;Paris;2;Non;Oui;1;2;Rares;2;3;4;3;4;3;10;2;1
+1792;Finance;Contrôleur de gestion;Paris;17;Oui;Non;3;0;Rares;2;1;3;1;1;1;19;3;2
+1309;Logistique;Cariste;Nantes;0;Non;Non;1;2;Aucun;0;1;3;2;3;4;4;4;4
+1052;Atelier;Régleur;Lyon;16;Non;Non;4;0;Aucun;1;4;3;4;3;4;24;5;1
+1446;Logistique;Préparateur;Nantes;0;Oui;Non;1;0;Aucun;0;2;4;3;4;3;8;1;2
+1196;Atelier;Opérateur;Nantes;1;Non;Non;1;1;Aucun;1;2;1;4;3;4;1;4;3
+1145;Atelier;Chef d’équipe;Lyon;13;Non;Non;3;2;Aucun;7;1;2;4;3;4;14;2;0
+1127;Atelier;Régleur;Lyon;0;Non;Non;1;0;Rares;0;4;2;3;3;1;5;4;4
+1048;Atelier;Chef d’équipe;Lyon;5;Oui;Oui;3;0;Rares;5;2;3;1;2;2;13;5;0
+1076;Atelier;Opérateur;Lyon;2;Non;Non;2;2;Rares;2;2;3;4;4;3;10;1;2
+1261;Atelier;Opérateur;Lyon;19;Oui;Oui;3;0;Aucun;1;3;3;3;3;1;24;2;2
+1090;Atelier;Chef d’équipe;Nantes;18;Non;Oui;3;2;Aucun;0;2;2;4;3;4;26;3;4
+1587;Boutiques;Conseiller de vente;Lyon;0;Non;Non;2;2;Aucun;0;4;3;2;2;4;7;3;1
+1088;Atelier;Régleur;Nantes;7;Non;Non;2;1;Fréquents;2;1;3;3;3;3;14;5;2
+1417;Logistique;Préparateur;Nantes;0;Non;Non;1;1;Fréquents;0;2;1;3;3;4;3;5;5
+1073;Atelier;Chef d’équipe;Lyon;19;Non;Oui;5;0;Aucun;1;4;2;4;2;3;19;1;1
+1388;Logistique;Responsable d’entrepôt;Nantes;19;Non;Oui;4;0;Rares;0;3;3;3;2;1;24;3;3
+1035;Atelier;Régleur;Lyon;16;Oui;Non;4;0;Fréquents;2;2;2;3;2;3;21;1;0
+1464;Logistique;Cariste;Nantes;2;Non;Non;2;1;Fréquents;0;3;2;4;3;4;5;2;1
+1393;Logistique;Préparateur;Nantes;15;Non;Non;4;0;Rares;7;3;4;2;3;1;23;5;0
+1759;Finance;Comptable;Paris;2;Non;Non;2;1;Rares;2;2;1;4;4;4;6;3;1
+1761;Finance;Contrôleur de gestion;Paris;19;Non;Non;5;1;Aucun;6;2;3;2;2;1;20;2;4
+1620;Boutiques;Conseiller de vente;Paris;6;Oui;Non;2;1;Rares;5;2;1;1;3;3;13;5;4
+1496;Boutiques;Responsable de boutique;Lyon;4;Oui;Oui;1;0;Aucun;0;3;4;3;3;3;11;5;4
+1515;Boutiques;Conseiller de vente;Paris;0;Non;Non;2;0;Rares;0;2;3;3;1;3;5;2;2
+1584;Boutiques;Responsable de boutique;Paris;20;Non;Non;5;1;Rares;4;4;4;3;2;3;20;5;4
+1286;Atelier;Régleur;Nantes;12;Non;Non;3;1;Rares;8;2;4;1;3;4;18;5;2
+1762;Finance;Contrôleur de gestion;Paris;5;Non;Oui;3;1;Aucun;5;3;3;4;3;1;8;5;5
+1032;Atelier;Régleur;Nantes;9;Non;Non;3;1;Rares;2;1;4;3;3;3;17;5;3
+1627;Boutiques;Conseiller de vente;Lyon;7;Non;Oui;3;1;Rares;7;4;3;1;2;3;9;1;3
+1656;Informatique;Chef de projet;Paris;1;Non;Non;2;0;Rares;1;2;3;3;3;1;6;1;5
+1363;Logistique;Cariste;Nantes;1;Non;Non;2;2;Rares;1;4;1;2;2;2;8;4;4
+1765;Finance;Contrôleur de gestion;Paris;0;Non;Non;1;0;Rares;0;4;4;2;3;4;5;2;1
+1228;Atelier;Opérateur;Lyon;3;Non;Non;1;2;Rares;3;3;3;3;3;2;4;5;0
+1283;Atelier;Opérateur;Lyon;14;Non;Non;4;2;Aucun;8;3;3;1;4;4;16;3;1
+1500;Boutiques;Responsable de boutique;Paris;18;Non;Non;4;0;Aucun;5;3;3;3;2;4;20;1;5
+1671;Informatique;Chef de projet;Paris;3;Non;Non;2;1;Rares;3;3;4;4;4;3;3;1;3
+1258;Atelier;Régleur;Nantes;0;Non;Non;2;1;Aucun;0;3;4;4;1;4;8;2;1
+1734;Informatique;Développeur;Paris;17;Non;Oui;4;0;Rares;0;2;3;4;4;3;23;2;5
+1412;Logistique;Préparateur;Nantes;6;Non;Non;2;2;Rares;0;4;2;4;4;3;10;4;1
+1655;Informatique;Technicien support;Paris;13;Oui;Oui;4;1;Fréquents;5;4;2;3;2;3;17;4;2
+1247;Atelier;Régleur;Nantes;14;Non;Non;4;0;Aucun;4;3;3;4;2;3;16;2;4
+1549;Boutiques;Conseiller de vente;Lyon;0;Non;Non;1;2;Rares;0;4;3;2;1;4;6;1;0
+1638;Boutiques;Responsable de boutique;Paris;0;Non;Non;1;0;Rares;0;3;3;1;4;1;6;3;3
+1200;Atelier;Régleur;Lyon;2;Non;Oui;1;2;Rares;2;3;3;4;3;2;9;5;5
+1382;Logistique;Préparateur;Nantes;0;Oui;Non;1;1;Rares;0;1;2;3;3;3;5;1;4
+1178;Atelier;Opérateur;Nantes;0;Non;Oui;2;1;Rares;0;4;4;3;4;3;6;1;2
+1559;Boutiques;Conseiller de vente;Lyon;9;Non;Oui;2;1;Aucun;3;2;3;3;4;4;16;3;1
+1487;Boutiques;Responsable de boutique;Paris;14;Non;Oui;3;0;Fréquents;3;2;3;2;2;2;21;2;0
+1683;Informatique;Technicien support;Paris;10;Oui;Non;2;0;Aucun;0;4;3;1;2;4;11;2;1
+1053;Atelier;Chef d’équipe;Nantes;1;Non;Non;1;0;Aucun;0;2;3;3;3;3;4;2;1
+1621;Boutiques;Responsable de boutique;Lyon;1;Oui;Oui;2;0;Rares;1;2;3;4;4;4;7;4;1
+1105;Atelier;Chef d’équipe;Nantes;6;Non;Non;2;2;Aucun;0;1;2;1;1;3;6;2;1
+1182;Atelier;Chef d’équipe;Lyon;7;Non;Non;2;0;Aucun;7;4;4;3;1;2;11;5;3
+1817;Ressources humaines;Chargé de recrutement;Paris;1;Non;Oui;2;0;Rares;0;3;3;1;3;2;1;1;1
+1431;Logistique;Préparateur;Nantes;3;Non;Non;3;0;Aucun;3;3;2;3;3;2;9;4;2
+1208;Atelier;Opérateur;Nantes;7;Non;Non;2;1;Aucun;0;2;2;3;2;4;12;3;2
+1139;Atelier;Régleur;Nantes;0;Non;Non;2;1;Rares;0;2;1;4;2;2;2;3;4
+1780;Finance;Contrôleur de gestion;Paris;0;Non;Oui;1;1;Rares;0;3;3;3;2;2;0;4;3
+1468;Logistique;Responsable d’entrepôt;Nantes;12;Non;Non;2;0;Aucun;1;2;2;4;4;3;12;5;1
+1074;Atelier;Chef d’équipe;Lyon;6;Non;Oui;2;0;Rares;1;1;3;3;2;3;7;5;0
+1321;Logistique;Responsable d’entrepôt;Nantes;19;Non;Non;4;0;Aucun;4;4;3;1;4;3;27;4;2
+1741;Informatique;Technicien support;Paris;2;Non;Oui;1;0;Rares;2;3;3;2;1;3;10;5;5
+1597;Boutiques;Conseiller de vente;Paris;10;Non;Non;3;0;Aucun;0;2;3;2;4;3;16;4;3
+1749;Finance;Contrôleur de gestion;Paris;4;Oui;Non;2;0;Fréquents;0;4;4;2;4;3;12;4;0
+1344;Logistique;Préparateur;Nantes;2;Oui;Non;2;2;Rares;0;3;2;2;3;4;5;1;3
+1777;Finance;Contrôleur de gestion;Paris;13;Non;Non;3;2;Rares;0;4;3;3;4;1;20;2;0
+1682;Informatique;Développeur;Paris;0;Oui;Oui;1;1;Aucun;0;1;3;3;3;1;3;2;4
+1218;Atelier;Opérateur;Nantes;0;Non;Non;1;0;Rares;0;3;3;1;4;2;0;4;4
+1240;Atelier;Opérateur;Nantes;6;Non;Non;3;0;Rares;0;4;2;3;4;4;14;3;3
+1268;Atelier;Régleur;Nantes;11;Non;Non;3;1;Fréquents;7;4;3;4;3;2;15;3;5
+1590;Boutiques;Conseiller de vente;Lyon;13;Non;Oui;3;1;Rares;1;3;3;4;3;3;21;5;0
+1050;Atelier;Régleur;Nantes;3;Non;Oui;1;2;Aucun;0;4;2;1;3;4;6;4;2
+1691;Informatique;Développeur;Paris;20;Non;Non;4;2;Aucun;0;3;2;3;4;1;20;2;4
+1086;Atelier;Opérateur;Lyon;3;Non;Non;1;0;Fréquents;2;4;3;3;2;3;10;3;0
+1151;Atelier;Opérateur;Lyon;19;Non;Non;4;2;Rares;1;1;2;2;2;1;25;1;2
+1739;Informatique;Développeur;Paris;17;Non;Non;3;0;Rares;6;3;4;2;3;4;18;3;4
+1787;Finance;Comptable;Paris;7;Non;Non;2;0;Aucun;0;3;1;4;2;3;12;1;0
+1526;Boutiques;Conseiller de vente;Lyon;17;Non;Non;4;1;Aucun;1;3;3;4;4;3;24;2;3
+1331;Logistique;Responsable d’entrepôt;Nantes;14;Oui;Oui;3;0;Fréquents;1;3;1;3;4;3;20;2;1
+1289;Atelier;Opérateur;Nantes;20;Non;Non;5;2;Rares;5;3;2;3;4;2;24;5;0
+1020;Atelier;Opérateur;Lyon;4;Non;Oui;1;1;Fréquents;4;4;2;2;2;2;9;3;5
+1265;Atelier;Chef d’équipe;Nantes;0;Non;Non;2;0;Rares;0;3;2;2;4;4;0;1;4
+1406;Logistique;Responsable d’entrepôt;Nantes;0;Non;Non;1;2;Aucun;0;4;4;3;3;3;7;5;5
+1190;Atelier;Opérateur;Lyon;3;Non;Non;1;0;Rares;1;4;4;3;4;2;9;1;0
+1026;Atelier;Chef d’équipe;Nantes;0;Oui;Oui;1;0;Rares;0;3;3;4;3;3;5;2;4
+1505;Boutiques;Conseiller de vente;Lyon;4;Non;Oui;3;0;Aucun;4;3;2;3;4;1;4;1;2
+1401;Logistique;Responsable d’entrepôt;Nantes;2;Oui;Non;2;0;Aucun;0;2;1;2;3;3;2;3;0
+1511;Boutiques;Conseiller de vente;Lyon;1;Non;Non;2;2;Rares;1;2;2;2;2;3;7;3;5
+1225;Atelier;Régleur;Lyon;21;Non;Non;4;0;Aucun;1;3;4;3;3;1;24;2;5
+1822;Ressources humaines;Gestionnaire de paie;Paris;11;Non;Oui;3;2;Rares;5;3;3;4;4;3;19;5;5
+1766;Finance;Contrôleur de gestion;Paris;0;Oui;Non;1;1;Aucun;0;4;2;2;3;1;0;2;5
+1070;Atelier;Régleur;Nantes;9;Non;Non;2;0;Rares;1;3;3;4;3;3;13;5;3
+1437;Logistique;Cariste;Nantes;15;Non;Non;4;1;Aucun;0;3;4;3;3;1;19;2;5
+1598;Boutiques;Conseiller de vente;Paris;10;Non;Non;2;2;Rares;0;4;2;1;2;4;18;2;2
+1064;Atelier;Chef d’équipe;Nantes;0;Non;Non;2;0;Rares;0;2;3;1;2;2;6;2;4
+1184;Atelier;Régleur;Lyon;5;Non;Oui;2;2;Aucun;0;3;3;3;4;4;13;4;1
+1449;Logistique;Cariste;Nantes;10;Non;Non;2;1;Aucun;0;2;4;3;4;1;13;5;0
+1525;Boutiques;Conseiller de vente;Lyon;8;Non;Oui;3;2;Aucun;6;2;4;3;4;3;13;1;0
+1536;Boutiques;Responsable de boutique;Lyon;15;Non;Non;3;1;Rares;7;4;3;3;4;3;15;4;4
+1079;Atelier;Opérateur;Nantes;17;Non;Non;4;1;Aucun;0;2;2;3;4;4;22;1;4
+1181;Atelier;Opérateur;Nantes;0;Non;Non;1;0;Rares;0;4;2;4;3;1;3;3;0
+1121;Atelier;Chef d’équipe;Lyon;0;Non;Non;2;2;Rares;0;4;3;4;3;2;7;3;0
+1425;Logistique;Préparateur;Nantes;14;Oui;Non;3;0;Rares;5;4;3;2;3;4;14;3;5
+1242;Atelier;Régleur;Lyon;1;Oui;Non;2;1;Rares;0;1;3;1;3;3;8;3;4
+1535;Boutiques;Responsable de boutique;Lyon;14;Non;Oui;4;0;Fréquents;2;1;4;3;3;4;15;2;4
+1336;Logistique;Préparateur;Nantes;0;Oui;Oui;2;0;Aucun;0;3;4;4;2;2;2;5;0
+1790;Finance;Comptable;Paris;0;Non;Non;1;1;Aucun;0;1;3;1;1;4;6;3;2
+1259;Atelier;Opérateur;Lyon;13;Non;Non;4;0;Aucun;0;4;2;3;4;1;21;4;4
+1030;Atelier;Chef d’équipe;Lyon;6;Non;Non;2;2;Aucun;6;4;4;2;3;3;13;2;1
+1230;Atelier;Opérateur;Nantes;18;Non;Oui;4;1;Aucun;0;1;2;2;2;3;21;4;5
+1802;Finance;Comptable;Paris;20;Non;Non;5;1;Rares;0;2;3;2;3;1;28;5;5
+1746;Finance;Contrôleur de gestion;Paris;0;Non;Non;2;1;Fréquents;0;4;4;4;2;4;6;1;5
+1616;Boutiques;Conseiller de vente;Paris;6;Oui;Oui;2;2;Fréquents;3;2;1;3;3;4;9;3;5
+1497;Boutiques;Responsable de boutique;Paris;12;Non;Non;4;0;Rares;1;2;3;3;3;3;16;3;0
+1788;Finance;Comptable;Paris;7;Oui;Oui;2;2;Fréquents;7;3;3;1;1;4;10;4;0
+1028;Atelier;Régleur;Nantes;11;Non;Non;2;1;Aucun;8;3;3;3;3;3;18;1;5
+1236;Atelier;Chef d’équipe;Nantes;3;Non;Non;2;1;Aucun;1;4;3;1;4;3;9;1;4
+1641;Boutiques;Responsable de boutique;Paris;0;Non;Non;2;0;Rares;0;3;2;3;2;3;0;4;4
+1318;Logistique;Cariste;Nantes;1;Non;Non;2;0;Rares;0;4;1;3;3;4;3;4;3
+1773;Finance;Comptable;Paris;4;Non;Non;2;1;Rares;2;2;4;1;3;1;7;5;4
+1333;Logistique;Cariste;Nantes;14;Non;Non;3;0;Aucun;2;4;2;4;2;1;19;3;5
+1410;Logistique;Préparateur;Nantes;11;Oui;Non;4;0;Aucun;0;3;2;3;1;3;13;2;5
+1019;Atelier;Chef d’équipe;Nantes;0;Non;Non;2;0;Rares;0;2;4;3;1;3;6;2;1
+1727;Informatique;Technicien support;Paris;2;Non;Non;2;1;Aucun;2;4;4;4;4;1;10;1;3
+1543;Boutiques;Conseiller de vente;Paris;10;Non;Oui;4;0;Aucun;6;4;4;4;3;4;11;2;0
+1631;Boutiques;Conseiller de vente;Paris;21;Non;Non;4;1;Aucun;6;3;3;2;4;3;26;4;0
+1547;Boutiques;Conseiller de vente;Lyon;18;Non;Non;5;0;Aucun;0;4;2;3;2;2;24;4;1
+1731;Informatique;Technicien support;Paris;7;Non;Non;2;0;Aucun;1;3;3;2;3;3;10;5;5
+1743;Finance;Comptable;Paris;2;Oui;Oui;1;0;Rares;0;3;2;2;4;3;7;4;5
+1170;Atelier;Chef d’équipe;Lyon;3;Non;Oui;3;1;Aucun;2;2;4;2;3;3;4;3;3
+1357;Logistique;Préparateur;Nantes;1;Non;Non;2;2;Rares;0;3;3;3;4;2;6;4;1
+1095;Atelier;Chef d’équipe;Nantes;11;Non;Non;4;1;Rares;0;3;2;1;4;1;12;1;2
+1781;Finance;Contrôleur de gestion;Paris;0;Non;Non;2;0;Aucun;0;3;1;3;4;1;1;5;5
+1255;Atelier;Régleur;Lyon;20;Non;Non;5;0;Rares;8;3;4;3;3;3;21;4;0
+1676;Informatique;Chef de projet;Paris;21;Non;Oui;5;2;Aucun;6;2;4;3;3;1;29;1;2
+1723;Informatique;Développeur;Paris;3;Non;Non;1;0;Fréquents;0;1;3;2;4;3;11;5;4
+1550;Boutiques;Conseiller de vente;Lyon;3;Oui;Oui;2;1;Rares;0;3;1;3;3;3;7;2;3
+1529;Boutiques;Conseiller de vente;Lyon;0;Oui;Non;2;1;Aucun;0;3;3;3;2;3;8;3;3
+1560;Boutiques;Conseiller de vente;Lyon;19;Non;Non;4;2;Rares;0;4;2;4;3;4;21;1;2
+1351;Logistique;Préparateur;Nantes;1;Oui;Non;2;0;Fréquents;1;4;3;3;4;3;1;2;1
+1295;Logistique;Responsable d’entrepôt;Nantes;2;Non;Non;2;1;Rares;0;3;4;4;4;4;10;2;3
+1367;Logistique;Préparateur;Nantes;3;Non;Oui;2;2;Aucun;2;2;3;3;3;2;5;2;4
+1823;Ressources humaines;Chargé de recrutement;Paris;3;Non;Non;2;1;Fréquents;3;4;3;3;3;4;6;4;2
+1106;Atelier;Opérateur;Nantes;13;Non;Non;3;1;Aucun;0;2;2;2;3;3;20;3;0
+1396;Logistique;Préparateur;Nantes;2;Non;Non;1;2;Rares;2;3;3;4;1;1;9;5;1
+1202;Atelier;Régleur;Lyon;5;Non;Non;1;2;Rares;0;1;4;3;2;4;7;5;2
+1794;Finance;Contrôleur de gestion;Paris;12;Non;Non;3;0;Fréquents;3;4;3;1;4;3;12;4;1
+1663;Informatique;Développeur;Paris;3;Non;Non;2;2;Aucun;0;4;4;2;3;3;9;1;2
+1574;Boutiques;Responsable de boutique;Lyon;1;Non;Oui;2;2;Rares;0;4;4;4;3;3;9;4;1
+1758;Finance;Comptable;Paris;5;Non;Non;3;1;Aucun;2;1;4;1;2;2;12;4;3
+1754;Finance;Comptable;Paris;13;Non;Non;3;0;Fréquents;1;3;3;2;1;4;21;5;2
+1678;Informatique;Chef de projet;Paris;9;Non;Non;3;0;Fréquents;0;3;4;3;3;3;17;3;2
+1567;Boutiques;Responsable de boutique;Lyon;4;Oui;Non;3;0;Rares;4;4;4;3;1;1;11;1;2
+1226;Atelier;Opérateur;Lyon;4;Non;Non;3;1;Rares;4;2;2;3;3;1;8;5;5
+1624;Boutiques;Responsable de boutique;Paris;12;Oui;Non;4;0;Rares;7;3;4;1;4;3;20;5;0
+1063;Atelier;Chef d’équipe;Lyon;19;Non;Non;4;2;Rares;7;3;3;2;2;3;27;4;2
+1522;Boutiques;Responsable de boutique;Paris;19;Oui;Non;3;0;Rares;1;4;3;3;3;3;24;2;5
+1599;Boutiques;Responsable de boutique;Lyon;11;Oui;Oui;2;1;Aucun;0;4;4;2;3;4;17;1;0
+1610;Boutiques;Responsable de boutique;Lyon;3;Non;Non;2;1;Fréquents;0;3;4;1;2;2;5;2;2
+1267;Atelier;Opérateur;Lyon;8;Non;Oui;3;0;Aucun;1;2;3;2;4;4;13;1;4
+1491;Boutiques;Conseiller de vente;Lyon;4;Non;Non;1;2;Rares;1;4;3;3;4;1;5;5;5
+1133;Atelier;Régleur;Lyon;15;Oui;Oui;3;2;Rares;7;3;3;4;3;4;16;2;2
+1056;Atelier;Chef d’équipe;Nantes;3;Non;Non;2;2;Rares;3;3;3;3;4;3;10;3;4
+1652;Informatique;Technicien support;Paris;3;Oui;Oui;3;1;Fréquents;0;3;4;4;1;3;5;3;3
+1595;Boutiques;Conseiller de vente;Lyon;16;Non;Non;3;0;Aucun;7;2;4;3;2;4;16;4;1
+1101;Atelier;Opérateur;Lyon;8;Non;Non;2;2;Rares;1;2;3;3;4;4;16;5;4
+1040;Atelier;Chef d’équipe;Lyon;15;Non;Oui;4;0;Rares;0;3;4;2;3;3;18;3;2
+1729;Informatique;Développeur;Paris;6;Non;Non;2;2;Rares;1;3;3;4;2;2;6;5;2
+1441;Logistique;Préparateur;Nantes;13;Non;Non;4;2;Aucun;1;4;3;2;2;3;20;2;4
+1385;Logistique;Préparateur;Nantes;17;Non;Non;5;0;Aucun;6;3;4;4;4;2;25;4;2
+1810;Ressources humaines;Chargé de recrutement;Paris;16;Non;Oui;4;0;Rares;7;4;4;2;2;2;22;4;2
+1776;Finance;Comptable;Paris;3;Non;Oui;1;2;Rares;3;2;2;4;4;1;3;5;1
+1808;Ressources humaines;Gestionnaire de paie;Paris;14;Oui;Oui;3;0;Aucun;0;1;3;3;3;2;19;3;2
+1297;Logistique;Préparateur;Nantes;17;Non;Non;4;1;Rares;8;1;3;1;2;4;22;5;4
+1111;Atelier;Opérateur;Nantes;16;Non;Non;4;1;Rares;0;4;4;1;4;2;18;4;4
+1320;Logistique;Cariste;Nantes;19;Non;Non;4;0;Aucun;2;4;2;1;1;4;22;4;3
+1706;Informatique;Développeur;Paris;12;Non;Non;3;2;Aucun;7;3;2;2;4;1;14;2;0
+1629;Boutiques;Conseiller de vente;Lyon;13;Non;Oui;3;1;Rares;6;1;3;3;3;3;14;4;1
+1415;Logistique;Préparateur;Nantes;18;Oui;Oui;4;2;Aucun;0;3;1;4;1;4;21;1;3
+1703;Informatique;Développeur;Paris;21;Non;Non;4;2;Rares;4;4;2;4;4;4;25;1;5
+1305;Logistique;Cariste;Nantes;10;Non;Non;2;2;Rares;8;4;4;3;4;2;15;5;1
+1819;Ressources humaines;Chargé de recrutement;Paris;2;Non;Non;2;1;Fréquents;1;3;2;2;4;4;5;2;1
+1619;Boutiques;Responsable de boutique;Paris;11;Oui;Non;3;1;Rares;1;1;3;1;3;1;15;1;0
+1639;Boutiques;Responsable de boutique;Paris;18;Non;Oui;4;2;Fréquents;0;4;3;4;3;3;21;3;1
+1556;Boutiques;Conseiller de vente;Paris;15;Non;Non;3;2;Aucun;2;4;2;4;3;4;21;1;4
+1192;Atelier;Chef d’équipe;Lyon;2;Non;Non;1;2;Rares;1;1;4;2;3;4;10;2;4
+1083;Atelier;Régleur;Nantes;14;Non;Oui;4;0;Rares;0;3;4;3;3;3;17;3;0
+1108;Atelier;Opérateur;Nantes;16;Oui;Non;4;0;Rares;1;1;3;2;3;3;19;1;0
