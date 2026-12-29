@@ -72,7 +72,7 @@ test('chargement, erreur, puis nouvel essai au clavier', async ({ page }) => {
 test('clavier : ordre logique et repère visible', async ({ page }) => {
   await ouvrir(page);
   const vus = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Tab');
     const f = await page.evaluate(() => {
       const e = document.activeElement;
@@ -81,7 +81,7 @@ test('clavier : ordre logique et repère visible', async ({ page }) => {
     expect(f.trait, f.nom).toBe('solid');
     vus.push(f.nom);
   }
-  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Mes données', 'Voir les salariés', 'Télécharger la synthèse', 'Mentions légales', 'Demander à Stance']);
+  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Mes données', 'Voir les salariés', 'Télécharger la synthèse', 'Confiance', 'Mentions légales', 'Demander à Stance']);
 });
 
 test('« Télécharger la synthèse » ouvre l’impression', async ({ page }) => {

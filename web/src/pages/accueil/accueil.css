@@ -217,6 +217,9 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; bo
 /* 7. Limites */
 .ac-limites li { padding: 20px 0; border-top: 1.5px solid var(--encre); font-size: 22px; line-height: 1.4; }
 
+
+.ac-suite { margin-top: 24px; font-weight: 600; }
+
 /* 8. Contact et pied de page */
 .ac-nuit, .ac-pied { background: var(--encre); color: var(--blanc); }
 .ac-nuit :focus-visible, .ac-pied :focus-visible { outline-color: var(--blanc); }

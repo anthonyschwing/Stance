@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => ({
         main: path.resolve(__dirname, 'index.html'),
         'mentions-legales': path.resolve(__dirname, 'mentions-legales.html'),
         introuvable: path.resolve(__dirname, 'introuvable.html'),
+        confiance: path.resolve(__dirname, 'confiance.html'),
         charger: path.resolve(__dirname, 'charger.html'),
         salaries: path.resolve(__dirname, 'salaries.html'),
         'vue-cockpit': path.resolve(__dirname, 'vue-cockpit.html'),

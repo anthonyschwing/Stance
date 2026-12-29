@@ -1014,6 +1014,7 @@ app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'web', 'di
 app.get(['/salaries', '/salaries/:numero'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'salaries.html'), SANS_MEMOIRE));
 // Fichier d'un visiteur : lu et calculé dans son navigateur, rien n'arrive ici.
 app.get('/charger', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'charger.html'), SANS_MEMOIRE));
+app.get('/confiance', (req, res) => res.sendFile(path.join(__dirname, 'web', 'dist', 'confiance.html'), SANS_MEMOIRE));
 // Le chatbot s'ouvre sur le Cockpit.
 app.get('/demander', (req, res) => res.redirect('/dashboard#demander'));
 // Anciennes adresses. Les anciennes pages restent dans le dépôt, mais ne sont plus servies.

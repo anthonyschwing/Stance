@@ -17,6 +17,7 @@ export function PiedDePage() {
       <div className="ac-cadre">
         <Logo />
         <p>Stance, un projet d’Anthony Schwing</p>
+        <a href="/confiance">Confiance</a>
         <a href="/v2/mentions-legales">Mentions légales</a>
       </div>
     </footer>

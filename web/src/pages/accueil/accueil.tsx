@@ -409,6 +409,9 @@ export function Accueil() {
                 <li>Un score ne décide jamais à la place d’une personne.</li>
                 <li>L’âge, le genre et la situation familiale sont exclus du score.</li>
               </ul>
+              <p className="ac-suite">
+                <a href="/confiance">Comment le score et les données sont traités</a>
+              </p>
             </div>
           </div>
         </section>
