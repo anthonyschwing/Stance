@@ -7,6 +7,7 @@ test('accueil : on explique avant de montrer', async ({ page }) => {
   await expect(page.locator('main h1, main h2')).toHaveText([
     'Repérez les départs avant qu’ils n’arrivent.',
     'Comment ça marche',
+    'Trois agents, chacun son rôle.',
     'Sentinelle repère qui risque de partir.',
     /^Score de \d+ sur 100$/,
     'Voyez où l’entreprise perd ses salariés.',
@@ -52,6 +53,7 @@ test('accueil : les agents suivent la souris du regard, sauf animations réduite
   const regard = () => page.locator('.ag-scene .ag-yeux').first().evaluate(e => e.style.transform);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
+  await page.locator('#agents').scrollIntoViewIfNeeded();
   await expect(page.locator('.ag-scene').first()).toBeVisible();
   await expect.poll(async () => {
     await page.mouse.move(100, 300);

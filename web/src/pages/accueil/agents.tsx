@@ -91,6 +91,29 @@ export function Scene({ nom }: { nom: NomAgent }) {
   )
 }
 
+// Une rangée de salariés : un point et une barre, comme dans le logo. Un seul commence à partir.
+const TAILLES = [104, 128, 92, 140, 112, 98, 134, 108, 124, 118, 96, 138, 110, 126, 100, 132]
+const PARTANT = 8
+
+export function Foule() {
+  return (
+    <svg className="ag-foule" viewBox="0 0 1120 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      {TAILLES.map((h, i) => {
+        // La place devant elle reste libre.
+        if (i === PARTANT + 1) return null
+        const x = 22 + i * 70
+        const c = i === PARTANT ? "ag-violet" : "ag-encre"
+        return (
+          <g key={i} transform={i === PARTANT ? `rotate(14 ${x + 13} 230)` : undefined}>
+            <circle className={c} cx={x + 13} cy={230 - h - 22} r="16" />
+            <Barre x={x} y={230 - h} h={h} l={26} c={c} />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 // Les personnages suivent le pointeur du regard. Sans souris, ou si les animations sont réduites, ils regardent devant eux.
 export function useRegards(zone: RefObject<HTMLElement | null>) {
   useEffect(() => {

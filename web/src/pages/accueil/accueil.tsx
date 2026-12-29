@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react"
 import { Etoile } from "@/pages/salaries/etoile"
 import { anciennete, CRITERES, NIVEAUX } from "@/pages/salaries/textes"
 import donnees from "./donnees.json"
-import { Agent, type NomAgent, Scene, useRegards } from "./agents"
+import { Agent, Foule, type NomAgent, Scene, useRegards } from "./agents"
 import { Interaction } from "./barres"
 import { Carte } from "./carte"
 import { LINKEDIN, Logo, PiedDePage } from "./elements"
@@ -140,10 +140,9 @@ export function Accueil() {
           </a>
           <nav aria-label="Navigation principale">
             <a href="#fonctionnement">Comment ça marche</a>
-            <a href="#sentinelle">Sentinelle</a>
+            <a href="#agents">Les agents</a>
             <a href="#cockpit">Cockpit</a>
-            <a href="#ask-stance">Ask Stance</a>
-            <a href="#compass">Compass</a>
+            <a href="#fiches">Fiches salariés</a>
           </nav>
           <a className="ac-bouton" href={LINKEDIN}>
             Me contacter
@@ -172,22 +171,8 @@ export function Accueil() {
               </div>
             </div>
           </div>
-          <div className="ac-cadre ag-equipe" aria-hidden="true">
-            {EQUIPE.map((a) => (
-              <div key={a.nom}>
-                <Scene nom={a.nom} />
-                <Agent nom={a.nom} />
-              </div>
-            ))}
-          </div>
+          <Foule />
         </section>
-        <ul className="ac-cadre ag-equipe ag-noms" aria-label="Les trois agents de Stance">
-          {EQUIPE.map((a) => (
-            <li key={a.nom}>
-              <a href={a.lien}>{a.titre}</a> {a.role}
-            </li>
-          ))}
-        </ul>
 
         <section id="fonctionnement" className="ac-section">
           <div className="ac-cadre">
@@ -240,6 +225,27 @@ export function Accueil() {
             <p className="ac-note">Un même salarié fictif, suivi d’une étape à l’autre.</p>
           </div>
         </section>
+
+        <section id="agents" className="ac-aplat-lavande ac-agents">
+          <div className="ac-cadre">
+            <h2>Trois agents, chacun son rôle.</h2>
+          </div>
+          <div className="ac-cadre ag-equipe" aria-hidden="true">
+            {EQUIPE.map((a) => (
+              <div key={a.nom}>
+                <Scene nom={a.nom} />
+                <Agent nom={a.nom} />
+              </div>
+            ))}
+          </div>
+        </section>
+        <ul className="ac-cadre ag-equipe ag-noms" aria-label="Les trois agents de Stance">
+          {EQUIPE.map((a) => (
+            <li key={a.nom}>
+              <a href={a.lien}>{a.titre}</a> {a.role}
+            </li>
+          ))}
+        </ul>
 
         <Interaction />
 
