@@ -369,8 +369,8 @@ export function Accueil() {
                 RH, et je me suis rendu compte qu’elles n’avaient pas toujours le temps de lire ce que je publiais.
               </p>
               <p>
-                Ce n’était pas un manque d’intérêt. Elles avaient très souvent la tête dans le guidon. Difficile, dans
-                ces conditions, de regarder autour de soi et d’accorder du temps à l’humain.
+                Ce n’était pas un manque d’intérêt. Leurs journées étaient très souvent déjà pleines. Difficile,
+                dans ces conditions, de regarder autour de soi et d’accorder du temps à l’humain.
               </p>
               <p>
                 Avec Stance, je veux alléger leur charge de travail, pour leur rendre une partie de ce temps.
