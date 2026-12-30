@@ -1,3 +1,4 @@
+import { Chat } from "@/pages/commun/chat/chat"
 import symbole from "../../../../assets/stance-symbol.svg"
 
 export const LINKEDIN = "https://www.linkedin.com/in/anthony-schwing"
@@ -11,15 +12,19 @@ export function Logo() {
   )
 }
 
+// Commun à toutes les pages : Ask Stance y est donc partout.
 export function PiedDePage() {
   return (
-    <footer className="ac-pied">
-      <div className="ac-cadre">
-        <Logo />
-        <p>Stance, un projet d’Anthony Schwing</p>
-        <a href="/confiance">Confiance</a>
-        <a href="/v2/mentions-legales">Mentions légales</a>
-      </div>
-    </footer>
+    <>
+      <footer className="ac-pied">
+        <div className="ac-cadre">
+          <Logo />
+          <p>Stance, un projet d’Anthony Schwing</p>
+          <a href="/confiance">Confiance</a>
+          <a href="/v2/mentions-legales">Mentions légales</a>
+        </div>
+      </footer>
+      <Chat />
+    </>
   )
 }

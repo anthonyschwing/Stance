@@ -81,7 +81,7 @@ test('clavier : ordre logique et repère visible', async ({ page }) => {
     expect(f.trait, f.nom).toBe('solid');
     vus.push(f.nom);
   }
-  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Mes données', 'Voir les salariés', 'Télécharger la synthèse', 'Confiance', 'Mentions légales', 'Demander à Stance']);
+  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Mes données', 'Voir les salariés', 'Télécharger la synthèse', 'Confiance', 'Mentions légales', 'Ask Stance']);
 });
 
 test('« Télécharger la synthèse » ouvre l’impression', async ({ page }) => {

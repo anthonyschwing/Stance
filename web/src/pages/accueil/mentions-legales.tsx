@@ -45,7 +45,7 @@ export function MentionsLegales() {
             envoyé à Stance. Les colonnes utiles restent dans l’onglet et disparaissent quand vous le fermez.
           </p>
           <p>
-            Les questions posées dans la discussion Demander à Stance sont envoyées à Anthropic, qui fournit le modèle Claude,
+            Les questions posées dans la discussion Ask Stance sont envoyées à Anthropic, qui fournit le modèle Claude,
             pour rédiger la réponse. N’y écrivez aucune donnée personnelle. Votre adresse IP est gardée une heure en
             mémoire, seulement pour limiter le nombre de questions.
           </p>

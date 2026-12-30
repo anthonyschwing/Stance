@@ -323,7 +323,7 @@ export function Accueil() {
             <div>
               <h2>Posez une question, Ask Stance répond avec les chiffres.</h2>
               {DEMO_OUVERTE && (
-                <a className="ac-bouton" href="/dashboard#demander">
+                <a className="ac-bouton" href="#demander">
                   Poser une question
                 </a>
               )}

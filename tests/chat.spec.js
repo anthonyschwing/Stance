@@ -1,4 +1,4 @@
-// Discussion « Demander à Stance ». Le serveur de test n'a pas de clé Claude : les
+// Discussion Ask Stance, présente sur toutes les pages. Le serveur de test n'a pas de clé Claude : les
 // réponses sont simulées dans la page.
 const { test, expect } = require('@playwright/test');
 const path = require('path');
@@ -20,8 +20,8 @@ const REPONSE = {
   calcul: { mesure: 'départs', groupe: null, champ: 'Service', lignes: [
     { valeur: 'Commercial', effectif: 446, nombre: 92, part: 20.6 }, { valeur: 'RH', effectif: 63, nombre: 12, part: 19 }, { valeur: 'R&D', effectif: 961, nombre: 133, part: 13.8 }] },
 };
-const fenetre = (page) => page.getByRole('dialog', { name: 'Demander à Stance' });
-const ouvrir = (page) => page.getByRole('button', { name: 'Demander à Stance' }).click();
+const fenetre = (page) => page.getByRole('dialog', { name: 'Ask Stance' });
+const ouvrir = (page) => page.getByRole('button', { name: 'Ask Stance' }).click();
 const champ = (page) => page.getByLabel('Votre question');
 
 test('discussion : ouverture, attente, réponse, question de suite', async ({ page }) => {
@@ -67,15 +67,47 @@ test('la discussion suit le visiteur : Cockpit, liste, fiche', async ({ page }) 
   }
   await champ(page).press('Escape');
   await expect(fenetre(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Demander à Stance' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Ask Stance' })).toBeFocused();
   await page.reload();
   await expect(fenetre(page)).toHaveCount(0);
   await ouvrir(page);
   await expect(page.locator('.ch-question')).toHaveCount(1);
   await page.getByRole('button', { name: 'Effacer' }).click();
   await expect(page.locator('.ch-question')).toHaveCount(0);
-  await page.goto('/');
-  await expect(page.locator('.ch-ouvrir, .ch-fenetre')).toHaveCount(0);
+});
+
+for (const adresse of ['/', '/dashboard', '/salaries', '/salaries/1242', '/charger', '/confiance', '/v2/mentions-legales', '/une-page-absente']) {
+  test(`le personnage ouvre la discussion : ${adresse}`, async ({ page }) => {
+    await page.goto(adresse);
+    await expect(page.locator('.ch-ouvrir .ag-yeux')).toHaveCount(1);
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+      const [b, l] = [await page.locator('.ch-ouvrir').boundingBox(), await page.getByRole('link', { name: 'Mentions légales' }).last().boundingBox()];
+      expect(l.y + l.height).toBeLessThanOrEqual(b.y);
+      const m = await page.evaluate(controler);
+      expect([m.faibles.filter((f) => f.startsWith('Ask Stance')), m.interdits, m.deborde]).toEqual([[], 0, 0]);
+    }
+    await ouvrir(page);
+    await expect(fenetre(page)).toBeVisible();
+    await expect(champ(page)).toBeFocused();
+  });
+}
+
+test('avec le fichier d’un visiteur : Ask Stance dit qu’il ne peut pas le lire', async ({ page }) => {
+  let envois = 0;
+  await page.route(API, (r) => { envois++; return r.fulfill({ json: REPONSE }); });
+  await page.goto('/charger');
+  await page.getByRole('button', { name: 'Essayer avec l’exemple' }).click();
+  await page.getByRole('button', { name: 'Voir mon Cockpit' }).click();
+  await expect(page.locator('.ck-bandeau')).toBeVisible();
+  await ouvrir(page);
+  await expect(fenetre(page)).toContainText('Je ne peux pas lire votre fichier.');
+  await expect(champ(page)).toHaveCount(0);
+  await fenetre(page).getByRole('button', { name: 'Revenir à la démo' }).click();
+  await expect(page.locator('.ck-bandeau')).toHaveCount(0);
+  await expect(champ(page)).toBeVisible();
+  expect(envois).toBe(0);
 });
 
 test('refus, limite atteinte et panne : le message reste dans le fil', async ({ page }) => {

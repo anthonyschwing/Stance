@@ -39,7 +39,6 @@ test('accueil : « Essayer avec vos données » est visible sans défiler et ouv
 test('accueil : Poser une question ouvre Ask Stance', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Poser une question' }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 

@@ -1,4 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react"
+import { Agent, useRegards } from "@/pages/accueil/agents"
+import { lireImporte, oublierImporte } from "@/pages/commun/importe"
+import "./chat.css"
 import { type Calcul, demander, type Reponse } from "./donnees"
 
 const MAX = 300
@@ -31,15 +34,18 @@ function relire(): Memoire {
 
 export function Chat() {
   const [depart] = useState(relire)
-  const [ouvert, setOuvert] = useState(depart.ouvert || location.hash === ANCRE)
+  const [ouvert, setOuvert] = useState((depart.ouvert && !lireImporte()) || location.hash === ANCRE)
   const [echanges, setEchanges] = useState(depart.echanges)
   const [question, setQuestion] = useState("")
   const demande = useRef<AbortController | null>(null)
   const champ = useRef<HTMLInputElement>(null)
   const bouton = useRef<HTMLButtonElement>(null)
   const dernier = useRef<HTMLLIElement>(null)
+  const zone = useRef<HTMLDivElement>(null)
+  const importe = lireImporte()
   const occupe = echanges.some((e) => !e.reponse && !e.erreur)
 
+  useRegards(zone)
   useEffect(() => () => demande.current?.abort(), [])
   useEffect(() => {
     try {
@@ -96,71 +102,110 @@ export function Chat() {
     poser(question)
   }
 
-  if (!ouvert) {
+  return <div ref={zone}>{ouvert ? fenetre() : lanceur()}</div>
+
+  function lanceur() {
     return (
-      <button ref={bouton} type="button" className="ac-bouton ch-ouvrir" onClick={ouvrir}>
-        Demander à Stance
+      <button ref={bouton} id="demander" type="button" className="ch-ouvrir" onClick={ouvrir}>
+        <Agent nom="ask" />
+        <span>Ask Stance</span>
       </button>
     )
   }
-  return (
-    <section
-      className="ch-fenetre"
-      role="dialog"
-      aria-labelledby="ch-titre"
-      onKeyDown={(e) => e.key === "Escape" && fermer()}
-    >
-      <header>
-        <h2 id="ch-titre">Demander à Stance</h2>
-        {echanges.length > 0 && (
-          <button type="button" className="ch-lien" onClick={effacer}>
-            Effacer
+  function fenetre() {
+    return (
+      <section
+        id="demander"
+        className="ch-fenetre"
+        role="dialog"
+        aria-labelledby="ch-titre"
+        onKeyDown={(e) => e.key === "Escape" && fermer()}
+      >
+        <header>
+          <Agent nom="ask" />
+          <h2 id="ch-titre">Ask Stance</h2>
+          {!importe && echanges.length > 0 && (
+            <button type="button" className="ch-lien" onClick={effacer}>
+              Effacer
+            </button>
+          )}
+          <button type="button" className="ch-lien" onClick={fermer}>
+            Fermer
           </button>
-        )}
-        <button type="button" className="ch-lien" onClick={fermer}>
-          Fermer
-        </button>
-      </header>
-      <div className="ch-fil" tabIndex={0} role="log" aria-label="Discussion" aria-busy={occupe}>
-        {echanges.length === 0 && (
-          <div className="ch-accueil">
-            <p>
-              Posez une question sur les départs ou les niveaux de risque. Stance fait le calcul sur les 1&nbsp;470 fiches
-              du fichier, puis Claude rédige la réponse.
-            </p>
-            <Suggestions liste={SUGGESTIONS} poser={poser} />
-          </div>
-        )}
-        <ul>
-          {echanges.map((e, i) => (
-            <li key={e.id} ref={i === echanges.length - 1 ? dernier : undefined}>
-              <p className="ch-question">{composer(e.question)}</p>
-              {e.reponse ? <Texte reponse={e.reponse} /> : <p>{e.erreur ?? "Stance fait le calcul…"}</p>}
-              {i === echanges.length - 1 && e.reponse?.faisable === false && (
+        </header>
+        {importe ? (
+          <AutreFichier nom={importe.nom} />
+        ) : (
+          <>
+          <div className="ch-fil" tabIndex={0} role="log" aria-label="Discussion" aria-busy={occupe}>
+            {echanges.length === 0 && (
+              <div className="ch-accueil">
+                <p>
+                  Posez une question sur les départs ou les niveaux de risque. Stance fait le calcul sur les 1&nbsp;470 fiches
+                  fictives de la démo, puis Claude rédige la réponse.
+                </p>
                 <Suggestions liste={SUGGESTIONS} poser={poser} />
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <form onSubmit={envoyer}>
-        <input
-          ref={champ}
-          aria-label="Votre question"
-          aria-describedby="ch-avis"
-          type="text"
-          autoComplete="off"
-          maxLength={MAX}
-          value={question}
-          placeholder={echanges.some(comprise) ? "Et en R&D ?" : "Votre question"}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-        <button type="submit" className="ac-bouton" aria-disabled={occupe}>
-          Envoyer
-        </button>
-        <p id="ch-avis">Envoyé à Claude, d’Anthropic. N’écrivez aucune donnée personnelle.</p>
-      </form>
-    </section>
+              </div>
+            )}
+            <ul>
+              {echanges.map((e, i) => (
+                <li key={e.id} ref={i === echanges.length - 1 ? dernier : undefined}>
+                  <p className="ch-question">{composer(e.question)}</p>
+                  {e.reponse ? <Texte reponse={e.reponse} /> : <p>{e.erreur ?? "Stance fait le calcul…"}</p>}
+                  {i === echanges.length - 1 && e.reponse?.faisable === false && (
+                    <Suggestions liste={SUGGESTIONS} poser={poser} />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <form onSubmit={envoyer}>
+            <input
+              ref={champ}
+              aria-label="Votre question"
+              aria-describedby="ch-avis"
+              type="text"
+              autoComplete="off"
+              maxLength={MAX}
+              value={question}
+              placeholder={echanges.some(comprise) ? "Et en R&D ?" : "Votre question"}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+            <button type="submit" className="ac-bouton" aria-disabled={occupe}>
+              Envoyer
+            </button>
+            <p id="ch-avis">Envoyé à Claude, d’Anthropic. N’écrivez aucune donnée personnelle.</p>
+          </form>
+          </>
+        )}
+      </section>
+    )
+  }
+}
+
+// Le fichier d'un visiteur ne quitte pas son navigateur : Ask Stance, qui répond depuis le serveur, ne peut pas le lire.
+// Le laisser répondre ici donnerait les chiffres de la démo pour ceux du visiteur.
+function AutreFichier({ nom }: { nom: string }) {
+  return (
+    <div className="ch-fil ch-autre">
+      <p className="ch-principale">Je ne peux pas lire votre fichier.</p>
+      <p>
+        <b>{nom}</b> reste dans votre navigateur. Moi, je réponds depuis un serveur, et seulement sur l’entreprise fictive
+        de la démo.
+      </p>
+      <p>Pour me poser une question, revenez à la démo. Votre fichier sera alors oublié.</p>
+      <button
+        type="button"
+        className="ac-bouton"
+        onClick={() => {
+          oublierImporte()
+          location.assign("/dashboard#demander")
+          location.reload()
+        }}
+      >
+        Revenir à la démo
+      </button>
+    </div>
   )
 }
 

@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Carte } from "@/pages/accueil/carte"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
-import { Chat } from "@/pages/commun/chat/chat"
 import { Entete } from "@/pages/commun/entete"
-import { lireImporte } from "@/pages/commun/importe"
 import { type Cockpit, type Facteur, lireCockpit, plusGrandsEcarts, titre, typographier } from "./donnees"
 
 type Etat = { etape: "chargement" } | { etape: "erreur" } | { etape: "pret"; donnees: Cockpit }
@@ -183,7 +181,6 @@ export function VueCockpit() {
       </main>
       <PiedDePage />
       {/* Ask Stance ne connaît que la démo. */}
-      {!lireImporte() && <Chat />}
     </>
   )
 }
