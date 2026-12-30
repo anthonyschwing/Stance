@@ -8,7 +8,7 @@ import { ecrireFiltres, type Filtres, filtrer } from "./filtres"
 import { Lien } from "./lien"
 import { Message, Panne } from "./message"
 import { Titre } from "./titre"
-import { anciennete, annees, composer, CRITERES, enumerer, NIVEAUX, NOTES } from "./textes"
+import { anciennete, annees, composer, CRITERES, enumerer, LEVIERS, NIVEAUX, NOTES } from "./textes"
 
 const uneDecimale = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -100,6 +100,65 @@ function Raisons({ fiche }: { fiche: Fiche }) {
               </li>
             ))}
           </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function Mesure({ libelle, score, niveau, simule }: { libelle: string; score: number; niveau: string; simule?: boolean }) {
+  return (
+    <div className="sl-mesure">
+      <p>
+        <span>{libelle}</span>
+        <b>{score}</b>
+        <span>Risque {NIVEAUX[niveau].toLowerCase()}</span>
+      </p>
+      <span className="sl-jauge" aria-hidden="true">
+        <span className={simule ? "sl-jauge-simulee" : undefined} style={{ width: `${score}%` }} />
+      </span>
+    </div>
+  )
+}
+
+function Simulation({ fiche }: { fiche: Fiche }) {
+  const { leviers, resultats } = fiche.simulation
+  const [choisis, setChoisis] = useState<string[]>([])
+  const simule = resultats[leviers.filter((l) => choisis.includes(l.cle)).map((l) => l.cle).join("+")]
+  const basculer = (cle: string) => setChoisis((c) => (c.includes(cle) ? c.filter((x) => x !== cle) : [...c, cle]))
+
+  return (
+    <section className="ck-section ac-aplat-lavande">
+      <div className="ac-cadre">
+        <h2>Et si on agissait&nbsp;?</h2>
+        {leviers.length === 0 ? (
+          <p>
+            Les heures supplémentaires, les déplacements et la promotion ne pèsent pas dans ce score. Il n’y a rien à
+            simuler ici.
+          </p>
+        ) : (
+          <div className="sl-simulation">
+            <fieldset>
+              <legend>Cochez une action pour voir le score changer.</legend>
+              {leviers.map((l) => (
+                <label key={l.cle}>
+                  <input type="checkbox" checked={choisis.includes(l.cle)} onChange={() => basculer(l.cle)} />
+                  <span>{LEVIERS[l.cle]}</span>
+                  <b>{l.points}&nbsp;points de moins</b>
+                </label>
+              ))}
+            </fieldset>
+            <div>
+              <Mesure libelle="Score actuel" score={fiche.score} niveau={fiche.niveau} />
+              <div role="status">
+                <Mesure libelle="Score simulé" score={simule.score} niveau={simule.niveau} simule />
+              </div>
+              <p className="sl-reserve">
+                C’est une simulation, à discuter avec le salarié. Elle montre l’effet sur le score, pas sur sa décision de
+                partir ou de rester. Rien n’est enregistré.
+              </p>
+            </div>
+          </div>
         )}
       </div>
     </section>
@@ -273,6 +332,7 @@ export function VueFiche({ numero, liste, filtres }: { numero: string; liste?: L
       </section>
       {fiche.notes.length > 0 && <Appuis fiche={fiche} />}
       <Raisons fiche={fiche} />
+      <Simulation key={fiche.numero} fiche={fiche} />
       {textes?.sentinelle && <Preparation texte={textes.sentinelle} />}
       {fiche.compass && <Evolution compass={fiche.compass} textes={textes} />}
     </>

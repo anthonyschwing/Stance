@@ -254,6 +254,35 @@ test.describe('fiche', () => {
     await expect(page.locator('.sl-notes [aria-pressed="true"]')).toHaveCount(0);
   });
 
+  test('simulation : le score simulé suit les actions cochées', async ({ page }) => {
+    await page.goto('/salaries/1242');
+    const zone = page.locator('.sl-simulation');
+    const simule = zone.getByRole('status');
+    await expect(zone.getByRole('checkbox')).toHaveCount(2);
+    await expect(simule).toContainText('64');
+    await zone.getByLabel(/heures supplémentaires/).check();
+    await expect(simule).toContainText('47');
+    await expect(simule).toContainText('Risque élevé');
+    await zone.getByLabel(/déplacements/).focus();
+    await page.keyboard.press('Space');
+    await expect(simule).toContainText('39');
+    await expect(simule).toContainText('Risque modéré');
+    await expect(page.locator('.sl-total')).toHaveText('64 sur 100');
+    await expect(page.getByText(/C’est une simulation, à discuter avec le salarié/)).toBeVisible();
+    expect((await page.evaluate(controler)).faibles).toEqual([]);
+    for (const width of [1280, 390, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect((await page.evaluate(controler)).deborde).toBe(0);
+      await page.locator('section', { has: zone }).screenshot({ path: path.join(CAPTURES, `simulation-${width}.png`) });
+    }
+    // Rien ne passe d'un salarié à l'autre.
+    await page.getByRole('button', { name: 'Salarié suivant' }).click();
+    await expect(h1(page)).toHaveText(/1704/);
+    await expect(zone.locator('input:checked')).toHaveCount(0);
+    await page.goto('/salaries/32');
+    await expect(page.getByText(/Il n’y a rien à simuler ici/)).toBeVisible();
+  });
+
   test('textes des agents : affichés pour le bon salarié seulement', async ({ page }) => {
     await page.route('**/api/v2/salaries/1242/textes', (r) => r.fulfill({ json: { textesDisponibles: true, sentinelle: { analyse: 'Analyse simulée.', pistes: ['Piste une.', 'Piste deux.'], questions: ["Comment s'organise la semaine ?"], date: 'x' }, compass: { texte: 'Parcours simulé.', piste: 'piste simulée.', date: 'x' } } }));
     await page.goto('/salaries/1242');

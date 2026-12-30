@@ -71,8 +71,32 @@
 .sl-piste .ck-trait { display: block; }
 .sl-raisons li b { flex: 0 0 80px; text-align: right; }
 
-/* Même fond que « Pourquoi ce score » : les deux se lisent ensemble. */
-.sl-preparation { padding-top: 0; }
+/* Et si on agissait ? */
+.sl-simulation { display: flex; flex-wrap: wrap; gap: 40px 64px; }
+.sl-simulation > * { flex: 1 1 320px; min-width: 0; }
+.sl-simulation fieldset { margin: 0; padding: 0; border: 0; }
+.sl-simulation legend { margin-bottom: 16px; padding: 0; }
+.sl-simulation label { display: flex; align-items: center; gap: 6px 16px; min-height: 60px; padding: 12px 0; border-top: 1.5px solid var(--encre); cursor: pointer; }
+.sl-simulation label > span { flex: 1 1 0; }
+.sl-simulation label:hover > span { text-decoration: underline; text-underline-offset: 4px; }
+.sl-simulation input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--violet); cursor: pointer; }
+.sl-simulation label b { flex: none; }
+.sl-mesure { margin-bottom: 24px; }
+.sl-mesure p { display: flex; align-items: baseline; gap: 14px; }
+.sl-mesure p b { font-size: 40px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sl-mesure p span:first-child { min-width: 104px; }
+.sl-mesure p span:last-child { margin-left: auto; font-weight: 600; }
+.sl-jauge { display: block; height: 14px; margin-top: 8px; border-radius: 7px; background: var(--blanc); overflow: hidden; }
+.sl-jauge > span { display: block; height: 100%; border-radius: 7px; background: var(--encre); transition: width 260ms ease-out; }
+.sl-jauge > .sl-jauge-simulee { background: var(--violet); }
+.sl-reserve { font-size: 16px; }
+@media (max-width: 420px) {
+  .sl-simulation label { flex-wrap: wrap; }
+  .sl-simulation label b { flex: 1 0 100%; padding-left: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .sl-jauge > span { transition: none; } }
+
+/* Pour préparer l'échange */
 .sl-lecture { max-width: 42em; }
 .sl-listes { display: flex; flex-wrap: wrap; gap: 32px 64px; margin-top: 32px; }
 .sl-listes > div { flex: 1 1 320px; }

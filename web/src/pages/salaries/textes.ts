@@ -12,6 +12,12 @@ export const NOTES: Record<string, { lignes: [string, string]; phrase: string }>
   environnement: { lignes: ["Environnement", "de travail"], phrase: "l’environnement de travail" },
 }
 
+export const LEVIERS: Record<string, string> = {
+  heures: "Arrêter les heures supplémentaires",
+  deplacements: "Réduire les déplacements",
+  promotion: "Lui proposer une promotion",
+}
+
 export function enumerer(mots: string[], vide: string) {
   if (mots.length < 2) return mots[0] ?? vide
   return `${mots.slice(0, -1).join(", ")} et ${mots.at(-1)}`

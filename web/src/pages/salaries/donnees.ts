@@ -25,6 +25,11 @@ export type Fiche = Omit<Salarie, "tranche" | "raison"> & {
   points: Point[]
   pointsMaximum: number
   notes: { cle: string; valeur: number; moyenne: number }[]
+  simulation: {
+    leviers: { cle: string; points: number }[]
+    // Une entrée par combinaison d'actions, « heures+promotion » par exemple.
+    resultats: Record<string, { score: number; niveau: string }>
+  }
   compass: Compass | null
 }
 export type Textes = {

@@ -25,6 +25,7 @@ function calculerCommercial(fiches) {
 }
 
 function calculer(fiches) {
+  const { simulation, ...fiche } = vueFiche(fiches, FICHE_EXEMPLE);
   const notees = fiches.map(f => ({
     ...noter(f), annees: +f.YearsAtCompany, parti: f.Attrition === 'Yes', numero: +f.EmployeeNumber,
   }));
@@ -58,8 +59,8 @@ function calculer(fiches) {
     bareme: BAREME.map(({ cle, points, libelle }) => ({ cle, points, libelle })),
     seuils, barres: melangees,
     cockpit: calculerCockpit(fiches), commercial: calculerCommercial(fiches),
-    // Fiche montrée en exemple, la même que sur /salaries/1242.
-    fiche: vueFiche(fiches, FICHE_EXEMPLE),
+    // Fiche montrée en exemple, la même que sur /salaries/1242, sans la simulation.
+    fiche,
   };
 }
 
