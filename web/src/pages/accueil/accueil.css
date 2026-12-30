@@ -64,6 +64,7 @@ html:has(.ac-fixe) { scroll-padding-top: 92px; }
 .ac-ouverture { padding: 56px 0 0; }
 .ac-ouverture > .ac-cadre:first-child { display: grid; grid-template-columns: 1.55fr 1fr; gap: 64px; align-items: end; }
 .ac-ouverture p { font-size: 20px; }
+.ac-ouverture .ac-garantie { margin-top: 14px; font-size: 16px; }
 
 /* Qui a conçu Stance */
 .ac-auteur { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding-top: 28px; }

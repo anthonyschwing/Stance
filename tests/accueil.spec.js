@@ -25,6 +25,17 @@ test('accueil : on explique avant de montrer', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Voir les salariés' })).toHaveAttribute('href', '/salaries');
 });
 
+test('accueil : « Essayer avec vos données » est visible sans défiler et ouvre Mes données', async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [390, 740]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Essayer avec vos données' })).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole('link', { name: 'Essayer avec vos données' }).click();
+  await expect(page).toHaveURL(/\/charger$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Voyez Stance avec vos données.');
+});
+
 test('accueil : Poser une question ouvre Ask Stance', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Poser une question' }).click();

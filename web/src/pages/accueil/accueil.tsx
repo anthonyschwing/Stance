@@ -165,10 +165,11 @@ export function Accueil() {
                     Ouvrir le Cockpit
                   </a>
                 )}
-                <a className={DEMO_OUVERTE ? "ac-bouton ac-bouton-contour" : "ac-bouton"} href="#fonctionnement">
-                  Voir comment ça marche
+                <a className={DEMO_OUVERTE ? "ac-bouton ac-bouton-contour" : "ac-bouton"} href="/charger">
+                  Essayer avec vos données
                 </a>
               </div>
+              <p className="ac-garantie">Excel ou CSV. Votre fichier ne quitte pas votre appareil.</p>
             </div>
           </div>
           <Foule />
