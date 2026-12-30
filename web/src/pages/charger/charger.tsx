@@ -17,12 +17,15 @@ function etat(champ: Champ, examen: Examen | null) {
   if (!examen.utilisable)
     return {
       ton: "alerte",
-      texte: `Non utilisée : Stance attend ${champ.attendu}${examen.illisible ? `, pas « ${examen.illisible} »` : ""}.`,
+      texte: examen.refus ?? `Non utilisée : Stance attend ${champ.attendu}${examen.illisible ? `, pas « ${examen.illisible} »` : ""}.`,
     }
-  const oublis = examen.illisibles + examen.vides
+  const oublis = [
+    examen.vides > 0 && `${entier(examen.vides)} vide${examen.vides > 1 ? "s" : ""}`,
+    examen.illisibles > 0 && `${entier(examen.illisibles)} non comprise${examen.illisibles > 1 ? "s" : ""}, comme « ${examen.illisible} »`,
+  ].filter(Boolean)
   return {
-    ton: "bon",
-    texte: `${entier(examen.lues)} valeurs lues${oublis > 0 ? `, ${entier(oublis)} vides ou illisibles` : ""}`,
+    ton: examen.douteux ? "alerte" : "bon",
+    texte: [`${entier(examen.lues)} valeurs lues`, ...oublis].join(", "),
   }
 }
 
@@ -47,7 +50,8 @@ function Colonnes({ tableau, choix, examens, changer }: { tableau: Tableau; choi
               </select>
               <p id={`etat-${c.cle}`} className={`ch-etat ch-${e.ton}`}>
                 {e.texte}
-                {e.ton === "bon" && <span>Par exemple&nbsp;: {examens[c.cle]!.exemples.join(", ")}</span>}
+                {examens[c.cle]?.utilisable && examens[c.cle]!.remarque && <span>{examens[c.cle]!.remarque}</span>}
+                {examens[c.cle]?.utilisable && <span>Par exemple&nbsp;: {examens[c.cle]!.exemples.join(", ")}</span>}
               </p>
             </li>
           )
@@ -57,7 +61,7 @@ function Colonnes({ tableau, choix, examens, changer }: { tableau: Tableau; choi
   ))
 }
 
-type Lu = { nom: string; tableau: Tableau; choix: Choix }
+type Lu = { nom: string; feuille: string | null; tableau: Tableau; choix: Choix }
 
 function Verification({ lu, changer, recommencer }: { lu: Lu; changer: (cle: string, colonne: string | null) => void; recommencer: () => void }) {
   const [erreur, setErreur] = useState("")
@@ -79,12 +83,16 @@ function Verification({ lu, changer, recommencer }: { lu: Lu; changer: (cle: str
     }
   }
 
+  const remarques = [...(lu.feuille ? [`Feuille lue : « ${lu.feuille} ».`] : []), ...v.remarques]
+
   const probleme =
     v.manquants.length > 0
       ? `Il manque ${v.manquants.length > 1 ? "des colonnes indispensables" : "une colonne indispensable"} : ${v.manquants.join(", ")}.`
       : !v.pret
         ? `Le score a besoin d’au moins 5 critères. Votre fichier en contient ${v.criteres}.`
-        : ""
+        : v.douteux.length > 0
+          ? `Trop de valeurs non comprises, le score peut être faux : ${v.douteux.join(", ")}.`
+          : ""
 
   return (
     <>
@@ -112,6 +120,16 @@ function Verification({ lu, changer, recommencer }: { lu: Lu; changer: (cle: str
           </p>
         </div>
       </section>
+      {remarques.length > 0 && (
+        <section className="ac-cadre ch-remarques" aria-labelledby="ch-adapte">
+          <h2 id="ch-adapte">Ce que Stance a adapté</h2>
+          <ul>
+            {remarques.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="ac-cadre ch-colonnes">
         <Colonnes tableau={tableau} choix={choix} examens={v.examens} changer={(cle, colonne) => {
           setErreur("")
@@ -213,8 +231,8 @@ export function Charger() {
     setOccupe(true)
     try {
       const fichier = typeof source === "function" ? await source() : source
-      const tableau = await ouvrir(fichier)
-      setLu({ nom: fichier.name, tableau, choix: proposer(tableau) })
+      const { tableau, feuille } = await ouvrir(fichier)
+      setLu({ nom: fichier.name, feuille, tableau, choix: proposer(tableau) })
       window.scrollTo({ top: 0, behavior: "instant" })
     } catch (err) {
       if (!(err instanceof FichierIllisible)) console.error("[fichier]", err)

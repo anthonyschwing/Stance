@@ -89,12 +89,6 @@ test('fichiers refusés avec un message clair', () => {
   assert.throws(() => versTableau(lireCsv('a;b\n1;2')), /au moins 20 salariés/);
 });
 
-test('notes sur 5 ou sur 10 : la colonne n’est pas utilisée plutôt que mal lue', () => {
-  const { t } = charger(petit('Service;Parti;Satisfaction au travail', i => `Vente;non;${5 + (i % 5)}`));
-  assert.equal(proposer(t).JobSatisfaction, null);
-  assert.equal(verifier(t, { JobSatisfaction: 'Satisfaction au travail' }).examens.JobSatisfaction.utilisable, false);
-});
-
 test('beaucoup de services : les plus petits sont regroupés', () => {
   const { t, choix } = charger(petit('Service;Parti;Ancienneté', i => `S${i % 20};non;3`, 200));
   const { services, fiches } = convertir(t, choix);

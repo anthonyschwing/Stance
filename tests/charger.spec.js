@@ -50,6 +50,29 @@ test('Excel : le même exemple en .xlsx donne les mêmes chiffres', async ({ pag
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Le service Boutiques perd un salarié sur trois.');
 });
 
+test('fichier abîmé : lu quand même, et chaque adaptation est annoncée', async ({ page }) => {
+  const { generer } = require('../scripts/exemple-salaries');
+  const { lireCsv } = require('../lib/import');
+  const [entete, ...salaries] = lireCsv(generer().trim());
+  const notes = ['Satisfaction au travail', 'Équilibre de vie', 'Environnement de travail', 'Implication', 'Relations de travail'].map((n) => entete.indexOf(n));
+  const sur5 = salaries.map((l) => l.map((v, i) => (notes.includes(i) && v === '4' ? '5' : v)));
+  const classeur = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(classeur, XLSX.utils.aoa_to_sheet([['Notice']]), 'Notice');
+  XLSX.utils.book_append_sheet(classeur, XLSX.utils.aoa_to_sheet([['Effectifs 2026'], [], entete, ...sur5, ...sur5.slice(0, 7)]), 'Effectifs');
+  await page.goto('/charger');
+  await page.locator('#fichier').setInputFiles(fichier('export.xlsx', XLSX.write(classeur, { type: 'buffer', bookType: 'xlsx' })));
+  const adapte = page.getByRole('region', { name: 'Ce que Stance a adapté' });
+  for (const texte of ['« Effectifs »', '5 colonnes de notes sont sur 5', '1 ligne sautée', '7 lignes en double retirées']) await expect(adapte).toContainText(texte);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const m = await page.evaluate(controler);
+    expect([m.faibles, m.interdits, m.deborde]).toEqual([[], 0, 0]);
+  }
+  await page.getByRole('button', { name: 'Voir mon Cockpit' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Le service Boutiques perd un salarié sur trois.');
+  await expect(page.locator('.ck-chiffres')).toContainText('332');
+});
+
 test('colonne mal nommée : signalée, corrigée à la main, puis le score partiel est annoncé', async ({ page }) => {
   await page.goto('/charger');
   await page.locator('#fichier').setInputFiles(fichier('rh.csv', lignes('BU;Nom;Parti;Ancienneté;Heures supplémentaires;Niveau de poste;Déplacements;Années depuis la dernière promotion',

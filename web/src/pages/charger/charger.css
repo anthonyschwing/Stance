@@ -18,6 +18,12 @@
 .ch-resume > p { grid-column: 1 / -1; padding-top: 20px; border-top: 1.5px solid var(--encre); font-weight: 600; }
 .ch-resume .ac-bouton[aria-disabled="true"] { border-color: var(--encre); border-style: dashed; background: transparent; color: var(--encre); cursor: not-allowed; }
 
+.ch-remarques { display: grid; grid-template-columns: 1fr 2.6fr; gap: 20px 64px; padding-top: 40px; padding-bottom: 40px; }
+.ch-remarques + .ch-colonnes { padding-top: 0; }
+.ch-remarques + .ch-colonnes .ch-groupe:first-child { border-top: 1.5px solid var(--encre); }
+.ch-remarques h2 { font-size: 28px; line-height: 1.15; }
+.ch-remarques li { padding: 10px 0; }
+.ch-remarques li + li { border-top: 1px solid var(--lavande); }
 .ch-colonnes { padding-top: 24px; padding-bottom: 72px; }
 .ch-groupe { display: grid; grid-template-columns: 1fr 2.6fr; gap: 20px 64px; padding: 40px 0; }
 .ch-groupe + .ch-groupe { border-top: 1.5px solid var(--encre); }
@@ -32,7 +38,7 @@
 .ch-alerte { font-weight: 600; color: var(--violet); }
 
 @media (max-width: 1000px) {
-  .ch-groupe { grid-template-columns: minmax(0, 1fr); }
+  .ch-groupe, .ch-remarques { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .ch-depot, .ch-essai, .ch-resume { grid-template-columns: minmax(0, 1fr); }
