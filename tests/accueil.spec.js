@@ -36,6 +36,27 @@ test('accueil : « Essayer avec vos données » est visible sans défiler et ouv
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Voyez Stance avec vos données.');
 });
 
+test('accueil : les trois personnages regardent des deux côtés, sans que les yeux sortent du visage', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await page.locator('.ac-agents').scrollIntoViewIfNeeded();
+  const lire = () => page.locator('.ac-agents .ag-scene .ag-yeux').evaluateAll((l) => l.map((y) => {
+    const [a, b] = [y, y.parentElement.firstElementChild].map((e) => e.getBoundingClientRect());
+    return { ecart: a.x + a.width / 2 - (b.x + b.width / 2), dedans: a.x > b.x && a.right < b.right && a.y > b.y && a.bottom < b.bottom };
+  }));
+  for (const [x, sens] of [[2, -1], [1278, 1]]) {
+    await page.mouse.move(x, 450);
+    await page.waitForTimeout(400);
+    const yeux = await lire();
+    expect(yeux).toHaveLength(3);
+    for (const y of yeux) {
+      expect(y.ecart * sens).toBeGreaterThan(8);
+      expect(y.dedans).toBe(true);
+    }
+  }
+});
+
 test('accueil : Poser une question ouvre Ask Stance', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Poser une question' }).click();

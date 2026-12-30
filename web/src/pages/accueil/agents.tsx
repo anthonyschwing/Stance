@@ -10,9 +10,10 @@ function Barre({ x, y, h, l = 13, c, angle = 0 }: { x: number; y: number; h: num
   )
 }
 
-function Yeux({ x, y, c }: { x: number; y: number; c: string }) {
+// cx, cy : le centre du visage. Au repos, les yeux peuvent en être écartés ; pour suivre la souris, ils en repartent.
+function Yeux({ x, y, c, cx, cy }: { x: number; y: number; c: string; cx: number; cy: number }) {
   return (
-    <g className="ag-yeux">
+    <g className="ag-yeux" data-dx={cx - (x + 22.5)} data-dy={cy - (y + 16)}>
       <Barre x={x} y={y} h={32} c={c} />
       <Barre x={x + 32} y={y} h={32} c={c} />
     </g>
@@ -25,19 +26,19 @@ const CORPS: Record<NomAgent, ReactNode> = {
     <>
       <circle className="ag-encre" cx="74" cy="96" r="60" />
       <Barre x={118} y={8} h={40} l={14} c="ag-violet" angle={24} />
-      <Yeux x={68} y={78} c="ag-blanc" />
+      <Yeux x={68} y={78} c="ag-blanc" cx={74} cy={96} />
     </>
   ),
   ask: (
     <>
       <path className="ag-violet" d="M84 24a62 62 0 1 1-30 116L16 152l12-38A62 62 0 0 1 84 24z" />
-      <Yeux x={62} y={70} c="ag-blanc" />
+      <Yeux x={62} y={70} c="ag-blanc" cx={84} cy={86} />
     </>
   ),
   compass: (
     <>
       <path className="ag-mauve" d="M78 28H132a8 8 0 0 1 8 8V92A62 62 0 1 1 78 28Z" />
-      <Yeux x={74} y={58} c="ag-encre" />
+      <Yeux x={74} y={58} c="ag-encre" cx={78} cy={90} />
     </>
   ),
 }
@@ -124,13 +125,15 @@ export function useRegards(zone: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(image)
       image = requestAnimationFrame(() => {
         for (const yeux of el.querySelectorAll<SVGGElement>(".ag-yeux")) {
-          const r = yeux.getBoundingClientRect()
+          // Le premier dessin du personnage est son corps : lui ne bouge pas.
+          const r = yeux.parentElement!.firstElementChild!.getBoundingClientRect()
           if (!r.width) continue
           const dx = e.clientX - (r.left + r.width / 2)
           const dy = e.clientY - (r.top + r.height / 2)
           const d = Math.hypot(dx, dy) || 1
-          const force = 11 * Math.min(1, d / 160)
-          yeux.style.transform = `translate(${((dx / d) * force).toFixed(1)}px, ${((dy / d) * force).toFixed(1)}px)`
+          const force = 20 * Math.min(1, d / 160)
+          const [x, y] = [Number(yeux.dataset.dx) + (dx / d) * force, Number(yeux.dataset.dy) + (dy / d) * force]
+          yeux.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
         }
       })
     }
