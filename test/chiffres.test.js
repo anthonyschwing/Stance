@@ -126,15 +126,15 @@ test('cases à cocher : cochée vaut Yes, vide vaut No', () => {
   assert.deepEqual(lues.map(e => [e.Attrition, e.OverTime]), [['Yes', 'Yes'], ['No', 'No'], ['Yes', 'No']]);
 });
 
-test('/api/employees : mêmes totaux et même barème que le cockpit', async () => {
-  for (const chemin of ['/api/employees', '/api/employees?source=IBM%20Demo']) {
-    const e = await lire(chemin);
+test('ancien Stance : mêmes totaux et même barème que le cockpit', async () => {
+  for (const source of [undefined, 'IBM Demo']) {
+    const e = await app.getEmployees(source);
     const agregats = app.computeStabilityAggregates(e);
     assert.deepEqual([agregats.total, agregats.attritionRate, agregats.criticalCount, agregats.highCount], [1470, 16.1, 11, 103]);
     assert.ok(e.filter(x => x.Attrition === 'Yes').every(x => x['Risk Score'] === undefined));
     assert.equal(`${e[0]['First Name']} ${e[0]['Last Name']}`, 'Salarié n° 1');
   }
-  const s = await lire('/api/cockpit/summary');
+  const s = app.computeCockpitSummary(app.presents(await app.getEmployees()));
   assert.deepEqual([s.headcount, s.critical, s.high, s.moderate, s.low], [1233, 11, 103, 365, 754]);
   assert.equal(appels.length, 0);
 });

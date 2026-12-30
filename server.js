@@ -25,8 +25,16 @@ app.use(['/api/upload', '/api/import'], (req, res, next) => {
 // Le code reste dans api/ask.py et rag/. Le nouveau : POST /api/v2/demander.
 app.use(['/api/ask', '/api/rag-ask'], (req, res) => res.status(410).json({ error: 'Cette adresse est fermée. Utilisez /api/v2/demander.' }));
 
-// Default 100kb limit is too small for a base64-encoded Excel HR export
-app.use(express.json({ limit: '15mb' }));
+// Adresses du premier Stance, qu'aucune page n'utilise plus : fermées avant tout traitement.
+// L'une d'elles pouvait appeler Claude sans limite. Le code reste plus bas.
+const ADRESSES_FERMEES = [
+  '/api/employees', '/api/departments', '/api/summary', '/api/cockpit',
+  '/api/stability-history', '/api/snapshot-stability',
+];
+app.use(ADRESSES_FERMEES, (req, res) => res.status(410).json({ error: 'Cette adresse est fermée.' }));
+
+// Seul Ask Stance reçoit du texte ; 15 Mo ne servent qu'à l'ancien import, coupé.
+app.use(express.json({ limit: IMPORT_ENABLED ? '15mb' : '100kb' }));
 
 // ─── IBM HR data helpers ─────────────────────────────────────────────
 
@@ -980,19 +988,8 @@ app.get('/api/import/mapping/:client', async (req, res) => {
   }
 });
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
-    configured: !!(API_KEY && BASE_ID),
-    csvUploadWebhook: !!MAKE_CSV_WEBHOOK_URL,
-    tables: {
-      employee: TABLE_EMPLOYEE, department: TABLE_DEPARTMENT, executive: TABLE_EXECUTIVE,
-      turnoverCost: TABLE_TURNOVER_COST, cockpitBriefing: TABLE_COCKPIT_BRIEFING
-    },
-    anthropicConfigured: !!ANTHROPIC_API_KEY
-  });
-});
+// Le serveur répond. Rien sur sa configuration : l'adresse est publique.
+app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // ─── Static files ────────────────────────────────────────────────────────────
 
@@ -1056,7 +1053,7 @@ if (require.main === module) {
 
 Object.assign(app, {
   getEmployees, airtableFetch, airtableLireEnMemoire, normaliserCases, computeStabilityAggregates, isValidCronAuth, mapStabilitySnapshots,
-  getCookie, tenureBucket, computeCockpitSummary, computeFinancialEstimate,
+  getCookie, tenureBucket, computeCockpitSummary, presents, computeFinancialEstimate,
   normalizeHeader, applyMapping, rowsToCSV, csvEscape, parseImportFile
 });
 

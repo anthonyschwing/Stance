@@ -30,7 +30,7 @@ L'ancien Ask Stance, un RAG en Python (`rag/`, `api/ask.py`), est fermé depuis 
 | `ANTHROPIC_MODEL` | `server.js` | Synthèse quotidienne et import, défaut : `claude-sonnet-5`. Le chatbot utilise toujours `claude-haiku-5-5` |
 | `MAKE_CSV_WEBHOOK_URL` | `server.js` | Upload CSV uniquement (`/api/upload`) — n'a plus de rôle dans Ask Stance |
 | `AGENTS_N8N_DEPUIS` | `server.js` | Mise en service du workflow N8N (`AAAA-MM-JJ` ou `AAAA-MM-JJTHH:MM:SSZ`). Textes plus anciens ignorés ; absente ou illisible : aucun texte |
-| `CRON_SECRET` | `server.js` | Protège `/api/snapshot-stability` (route gardée, sans tâche planifiée : sa table n'existe pas dans Airtable) |
+| `CRON_SECRET` | `server.js` | Protégeait `/api/snapshot-stability`, fermée depuis le 30/12/2026 |
 | `AIRTABLE_TURNOVER_COST_TABLE` | `server.js` | Défaut : `Turnover_Cost_Assumptions` — hypothèse de coût de remplacement pour Cockpit |
 | `AIRTABLE_COCKPIT_BRIEFING_TABLE` | `server.js` | Défaut : `Cockpit_Briefings` — cache de la synthèse IA quotidienne de Cockpit |
 | `AIRTABLE_MAPPING_TABLE` | `server.js` | Défaut : `Client_Field_Mappings` — mapping de colonnes mémorisé par client |
@@ -48,7 +48,7 @@ L'aperçu LinkedIn et les descriptions pour Google sont dans les fichiers `web/*
 - Tous les chiffres viennent de `GET /api/v2/cockpit`, y compris celui du titre. La page n'affiche que des totaux et reste ouverte à tous.
 - « Télécharger la synthèse » ouvre l'impression du navigateur, mise en page sur une feuille A4.
 - `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` y renvoient.
-- L'ancien dashboard et l'ancien Cockpit (`Stance Dashboard.html`, `Stance Cockpit.html`, `assets/dashboard-*`, `assets/cockpit-*`, `web/src/pages/dashboard`, `web/src/pages/cockpit`) restent dans le dépôt, mais aucune adresse ne les sert. Les routes `/api/cockpit/*` qu'ils utilisaient existent toujours.
+- L'ancien dashboard et l'ancien Cockpit (`Stance Dashboard.html`, `Stance Cockpit.html`, `assets/dashboard-*`, `assets/cockpit-*`, `web/src/pages/dashboard`, `web/src/pages/cockpit`) restent dans le dépôt, mais aucune adresse ne les sert. Les routes qu'ils utilisaient (`/api/employees`, `/api/departments`, `/api/summary`, `/api/cockpit/*`, `/api/stability-history`) sont fermées : elles répondent 410 (`ADRESSES_FERMEES` dans `server.js`).
 
 ## Salariés
 
