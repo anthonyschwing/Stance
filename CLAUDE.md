@@ -10,7 +10,7 @@ Cette refonte est **uniquement visuelle**. Le produit ne doit plus ressembler à
 
 ## Mise à jour du 24 décembre 2026 (prime sur la suite)
 
-- L'accueil (`/`), le Cockpit (`/dashboard`) les salariés (`/salaries`, `/salaries/:numero`) et la discussion Demander à Stance (`web/src/pages/commun/chat/`, présente sur ces pages sauf l'accueil) suivent la nouvelle direction : `web/src/pages/accueil/accueil.css`, Schibsted Grotesk, six couleurs, ni ombre, ni dégradé, ni icône décorative, ni libellé en capitales. Pas de shadcn sur ces pages.
+- L'accueil (`/`), le Cockpit (`/dashboard`) les salariés (`/salaries`, `/salaries/:numero`) et la discussion Ask Stance (`web/src/pages/commun/chat/`, posée par `PiedDePage`, donc présente sur toutes les pages) suivent la nouvelle direction : `web/src/pages/accueil/accueil.css`, Schibsted Grotesk, six couleurs, ni ombre, ni dégradé, ni icône décorative, ni libellé en capitales. Pas de shadcn sur ces pages.
 - `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` renvoient à `/dashboard`. Les anciennes pages restent dans le dépôt sans être servies ; l'étoile de la fiche salarié est dans `web/src/pages/salaries/etoile.tsx`.
 - Mes données (`/charger`, `web/src/pages/charger/`) : le fichier d'un visiteur est lu et calculé dans son navigateur (`lib/import.js`, `web/src/pages/commun/importe.ts`), gardé dans `sessionStorage`, jamais envoyé. Ne jamais brancher cette page sur une route du serveur. L'ancien import (`/api/import`, `/api/upload`) reste coupé.
 - Les calculs vivent dans `lib/calculs.js` (sans accès disque, partagé avec le navigateur), `lib/bareme.js`, `lib/salaries.js` et `lib/ask-stance.js`. Les règles ci-dessous sur les routes et les calculs valent toujours, sauf demande explicite d'Anthony.
