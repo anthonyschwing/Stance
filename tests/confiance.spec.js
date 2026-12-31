@@ -3,6 +3,16 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { controler } = require('./outils');
 
+test('le profilage est nommé, avec les usages exclus', async ({ page }) => {
+  await page.goto('/confiance');
+  await expect(page.getByRole('heading', { name: 'Oui, c’est du profilage' })).toBeVisible();
+  await expect(page.locator('.cf-exclus li')).toHaveCount(4);
+  await page.goto('/charger');
+  await expect(page.getByText('Prenez un fichier fictif, ou dans lequel personne n’est reconnaissable.')).toBeVisible();
+  await page.getByRole('link', { name: 'Voir à quelles conditions' }).click();
+  await expect(page).toHaveURL(/\/confiance$/);
+});
+
 test('barème complet, contrôle d’équité et sources', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Comment le score et les données sont traités' }).click();

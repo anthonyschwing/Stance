@@ -24,6 +24,13 @@ const DONNEES = [
   },
 ]
 
+const USAGES_EXCLUS = [
+  "choisir qui aura une promotion ou une prime",
+  "préparer un licenciement ou une sanction",
+  "évaluer le travail de quelqu’un",
+  "surveiller quelqu’un sans le lui dire",
+]
+
 const ETAPES = [
   {
     titre: "Faire une analyse d’impact",
@@ -100,6 +107,35 @@ export function Confiance() {
               Voici comment Stance calcule, où passent les données, et ce qu’il faudrait faire avant de l’utiliser sur
               de vrais salariés.
             </p>
+          </div>
+        </section>
+
+        <section className="ac-section ac-aplat-clair">
+          <div className="ac-cadre cf-duo">
+            <div>
+              <h2>Oui, c’est du profilage</h2>
+              <p>
+                Le mot vient du RGPD. On parle de profilage quand des données servent à prévoir le comportement d’une
+                personne, par exemple au travail. Un score de risque de départ en fait partie, même sans IA.
+              </p>
+              <p>
+                Ce n’est pas interdit, mais c’est encadré. Il faut un but précis, le moins de données possible, des
+                salariés prévenus, et une personne qui décide. Ici, tous les salariés sont fictifs&nbsp;: personne n’est
+                profilé.
+              </p>
+              <p className="cf-sources">
+                <a href="https://www.cnil.fr/fr/profilage-et-decision-entierement-automatisee">La définition de la CNIL</a>
+              </p>
+            </div>
+            <div>
+              <h3>Ce score ne doit jamais servir à</h3>
+              <ul className="cf-exclus">
+                {USAGES_EXCLUS.map((u) => (
+                  <li key={u}>{u}</li>
+                ))}
+              </ul>
+              <p>Il sert à une seule chose&nbsp;: repérer des conditions de travail à améliorer, et en parler.</p>
+            </div>
           </div>
         </section>
 

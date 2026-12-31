@@ -8,6 +8,10 @@
 .cf-duo p { max-width: 32em; margin-top: 20px; }
 .cf-duo h2 + p { margin-top: 28px; }
 
+.cf-duo h3 { font-size: 22px; line-height: 1.3; }
+.cf-exclus { margin-top: 16px; border-bottom: 1.5px solid var(--encre); }
+.cf-exclus li { padding: 14px 0; border-top: 1.5px solid var(--encre); }
+
 .cf-barres > div { padding: 9px 0; }
 .cf-barres dt { font-size: 17px; line-height: 1.4; }
 .cf-barres dd { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
