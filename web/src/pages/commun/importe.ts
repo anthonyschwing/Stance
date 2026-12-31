@@ -1,11 +1,11 @@
 // Le fichier d'un visiteur, gardé dans son onglet (sessionStorage) : il disparaît quand l'onglet se ferme.
 // Tant qu'il est là, toutes les lectures de l'API sont calculées ici, et rien ne part vers le serveur.
 import { vueCockpit, type Fiche, type Service } from "../../../../lib/calculs"
-import { vueFiche, vueSalaries } from "../../../../lib/salaries"
+import { vueGroupes, vueParcours } from "../../../../lib/groupes"
 
 const CLE = "stance-fichier"
 
-export type Importe = { nom: string; fiches: Fiche[]; services: Service[]; scoreMaximum: number; criteresAbsents: number }
+export type Importe = { nom: string; fiches: Fiche[]; services: Service[]; criteresAbsents: number }
 type Garde = Omit<Importe, "fiches"> & { champs: string[]; valeurs: (string | null)[][] }
 
 let memoire: Importe | null | undefined
@@ -54,13 +54,10 @@ export function oublierImporte() {
   memoire = null
 }
 
-// Même réponse que le serveur, pour les mêmes adresses. null : adresse inconnue ou salarié absent.
+// Même réponse que le serveur, pour les mêmes adresses. null : adresse inconnue.
 export function repondre({ fiches, services }: Importe, chemin: string): unknown {
   if (chemin === "/api/v2/cockpit") return vueCockpit(fiches, services)
-  if (chemin === "/api/v2/salaries") return vueSalaries(fiches, services)
-  const [, numero, textes] = chemin.match(/^\/api\/v2\/salaries\/([^/]+)(\/textes)?$/) ?? []
-  if (!numero) return null
-  // Les textes des agents ne parlent que des salariés de la démo.
-  if (textes) return { sentinelle: null, compass: null }
-  return vueFiche(fiches, decodeURIComponent(numero))
+  if (chemin === "/api/v2/groupes") return vueGroupes(fiches, services)
+  if (chemin === "/api/v2/parcours") return vueParcours(fiches, services)
+  return null
 }

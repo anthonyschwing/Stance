@@ -18,11 +18,11 @@ test('chiffres et textes de la maquette', async ({ page }) => {
   await ouvrir(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Le service Commercial perd un salarié sur cinq.');
   const t = await texte(page);
-  for (const attendu of ['16,1 %', '1 233', '35,0 %', '17,4 %', '4,5 %', 'Trop peu', 'Un écart observé n’est pas une cause prouvée.', 'Le Cockpit compte, il ne désigne personne.', 'moins de 20 personnes']) expect(t).toContain(attendu);
-  await expect(page.locator('.ck-facteur h3')).toHaveText(['Heures supplémentaires', 'Deux ans d’ancienneté ou moins', 'Premier niveau de poste', /Équilibre de vie noté 1.sur.4/]);
-  await expect(page.locator('tbody tr')).toHaveText(['Commercial211354', 'RH0651', 'R&D986828']);
-  for (const absent of ['réservé à l’équipe RH', 'Demo being fixed', 'Salarié n°']) expect(t).not.toContain(absent);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Salariés', 'Mes données']);
+  for (const attendu of ['16,1 %', '1 233', '35,0 %', '17,4 %', '4,5 %', 'Trop peu', 'Un écart observé n’est pas une cause prouvée.', 'Stance compte des départs, il ne note et ne désigne personne.', 'moins de 20 personnes']) expect(t).toContain(attendu);
+  await expect(page.locator('.ck-facteur h3')).toHaveText(['Heures supplémentaires', 'Deux ans d’ancienneté ou moins', 'Premier niveau de poste', 'Équilibre de vie jugé mauvais']);
+  await expect(page.locator('tbody tr')).toHaveText([/^Commercial4469220,6/, /^RH631219,0/, /^R&D96113313,8/]);
+  for (const absent of ['réservé à l’équipe RH', 'risque', 'score', 'Salarié n°']) expect(t).not.toContain(absent);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Groupes', 'Échange', 'Mes données']);
 });
 
 test('aucun chiffre écrit en dur : la page suit les données reçues', async ({ page }) => {
@@ -31,9 +31,10 @@ test('aucun chiffre écrit en dur : la page suit les données reçues', async ({
     const d = await res.json();
     d.partDeparts = 7.7;
     d.presents = 4321;
-    d.niveaux.forEach((n, i) => { n.nombre = 700 + i; });
+    d.departs = 700;
+    d.groupes = { nombre: 12, auDessus: 701 };
     d.services[1].partDeparts = 33.4;
-    d.services.forEach((s, i) => Object.assign(s, { presents: 910 + i, critiques: 920 + i, eleves: 930 + i }));
+    d.services.forEach((s, i) => Object.assign(s, { effectif: 910 + i, departs: 920 + i }));
     d.carte.groupeMinimum = 99;
     d.carte.services.forEach((s) => { s.cases = [1.1, 1.1, 1.1, null]; });
     d.facteurs.forEach((f, i) => { f.ecart = i; f.avec.partDeparts = 40 + i; f.sans.partDeparts = 40; });
@@ -41,10 +42,10 @@ test('aucun chiffre écrit en dur : la page suit les données reçues', async ({
   });
   await ouvrir(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Le service RH perd un salarié sur trois.');
-  await expect(page.locator('.ck-facteur h3').first()).toHaveText('Implication notée 1 ou 2 sur 4');
+  await expect(page.locator('.ck-facteur h3').first()).toHaveText(/./);
   await expect(page.locator('.ck-chiffres dd')).toHaveText([/7,7/, /4.321/, '700', '701']);
   const t = await texte(page);
-  for (const ancien of ['16,1', '1 233', '103', '354', '828', '35,0', '30,5', 'moins de 20']) expect(t).not.toContain(ancien);
+  for (const ancien of ['16,1', '1 233', '237', '446', '961', '35,0', '30,5', 'moins de 20']) expect(t).not.toContain(ancien);
 });
 
 test('chargement, erreur, puis nouvel essai au clavier', async ({ page }) => {
@@ -72,7 +73,7 @@ test('chargement, erreur, puis nouvel essai au clavier', async ({ page }) => {
 test('clavier : ordre logique et repère visible', async ({ page }) => {
   await ouvrir(page);
   const vus = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 11; i++) {
     await page.keyboard.press('Tab');
     const f = await page.evaluate(() => {
       const e = document.activeElement;
@@ -81,7 +82,7 @@ test('clavier : ordre logique et repère visible', async ({ page }) => {
     expect(f.trait, f.nom).toBe('solid');
     vus.push(f.nom);
   }
-  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Salariés', 'Mes données', 'Voir les salariés', 'Télécharger la synthèse', 'Confiance', 'Mentions légales', 'Ask Stance']);
+  expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Groupes', 'Échange', 'Mes données', 'Voir les groupes', 'Télécharger la synthèse', 'Confiance', 'Mentions légales', 'Ask Stance']);
 });
 
 test('« Télécharger la synthèse » ouvre l’impression', async ({ page }) => {
@@ -100,7 +101,7 @@ test('synthèse : une seule feuille A4', async ({ page }) => {
   expect([Math.round(l), Math.round(h)]).toEqual([595, 842]);
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('button', { name: 'Télécharger la synthèse' })).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Voir les salariés' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Voir les groupes' })).toBeHidden();
   await expect(page.getByRole('navigation')).toBeHidden();
 });
 

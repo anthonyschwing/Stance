@@ -1,0 +1,11 @@
+/* L'étoile, partagée par la page Échange et l'accueil. */
+.et-etoile { display: block; width: 100%; max-width: 560px; height: auto; }
+.et-grille { fill: none; stroke: #c9bcec; stroke-width: 1; }
+.et-axe { stroke: #c9bcec; stroke-width: 1; }
+.et-axe-choisi { stroke: var(--violet); stroke-width: 3; }
+.et-aire { fill: var(--violet); fill-opacity: 0.22; stroke: var(--violet); stroke-width: 3; stroke-linejoin: round; }
+.et-sommet { fill: var(--violet); }
+.et-branche { fill: var(--encre); font-size: 19px; }
+.et-branche-choisie { font-weight: 700; }
+.et-onde { fill: none; stroke: var(--violet); stroke-width: 2.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: et-onde 650ms cubic-bezier(0, 0.5, 0.5, 1); }
+@keyframes et-onde { from { transform: scale(1); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }

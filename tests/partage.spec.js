@@ -5,7 +5,7 @@ const lire = (html, cle) => html.match(new RegExp(`(?:property|name)="${cle}" co
 
 test('chaque page a son titre, sa description et son aperçu', async ({ request }) => {
   const vus = new Set();
-  for (const adresse of ['/', '/dashboard', '/salaries', '/confiance', '/v2/mentions-legales']) {
+  for (const adresse of ['/', '/dashboard', '/groupes', '/echange', '/confiance', '/v2/mentions-legales']) {
     const html = await (await request.get(adresse)).text();
     const titre = html.match(/<title>([^<]+)</)[1];
     const description = lire(html, 'description');
@@ -27,6 +27,6 @@ test('image de partage, robots.txt et plan du site', async ({ request }) => {
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://www.stancehr.com/sitemap.xml');
   const plan = await (await request.get('/sitemap.xml')).text();
   const pages = [...plan.matchAll(/<loc>https:\/\/www\.stancehr\.com([^<]*)</g)].map((m) => m[1]);
-  expect(pages).toHaveLength(5);
+  expect(pages).toHaveLength(6);
   for (const p of pages) expect((await request.get(p)).status(), p).toBe(200);
 });

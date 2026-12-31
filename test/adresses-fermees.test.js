@@ -25,12 +25,12 @@ test.before(async () => {
 test.after(() => serveur.close());
 
 // Toute adresse /api déclarée est soit ouverte ici, soit fermée.
-const OUVERTES = ['/api/v2/cockpit', '/api/v2/salaries', '/api/v2/salaries/:numero', '/api/v2/salaries/:numero/textes', '/api/v2/demander', '/api/health'];
+const OUVERTES = ['/api/v2/cockpit', '/api/v2/groupes', '/api/v2/parcours', '/api/v2/demander', '/api/health'];
 const declarees = [...fs.readFileSync(require.resolve('../server.js'), 'utf8').matchAll(/app\.(get|post|put|patch|delete)\('(\/api\/[^']+)'/g)]
   .map(m => [m[1].toUpperCase(), m[2]]);
 
 test('chaque adresse /api est ouverte volontairement, ou fermée', async () => {
-  assert.ok(declarees.length > 10);
+  assert.ok(declarees.length > 5);
   for (const [method, chemin] of declarees.filter(([, c]) => !OUVERTES.includes(c))) {
     for (const variante of [chemin, `${chemin}/`, chemin.toUpperCase()]) {
       const r = await fetch(base + variante, { method });
@@ -38,6 +38,10 @@ test('chaque adresse /api est ouverte volontairement, ou fermée', async () => {
     }
   }
   assert.equal(appels, 0);
+});
+
+test('les adresses qui donnaient un salarié sont fermées', async () => {
+  for (const c of ['/api/v2/salaries', '/api/v2/salaries/1242', '/api/v2/salaries/1242/textes']) assert.equal((await fetch(base + c)).status, 410, c);
 });
 
 test('/api/health ne dit rien de la configuration', async () => {

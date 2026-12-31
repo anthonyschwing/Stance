@@ -12,18 +12,7 @@
 .cf-exclus { margin-top: 16px; border-bottom: 1.5px solid var(--encre); }
 .cf-exclus li { padding: 14px 0; border-top: 1.5px solid var(--encre); }
 
-.cf-barres > div { padding: 9px 0; }
-.cf-barres dt { font-size: 17px; line-height: 1.4; }
-.cf-barres dd { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-.cf-barres i { flex: none; height: 12px; border-radius: 6px; background: var(--violet); }
-.cf-barres b { font-size: 16px; line-height: 1.3; white-space: nowrap; }
 
-.cf-duo figcaption { font-weight: 600; line-height: 1.4; }
-.cf-groupe { margin-top: 28px; }
-.cf-groupe h3 { margin-bottom: 4px; font-size: 22px; line-height: 1.3; }
-.cf-groupe .cf-barres > div { display: grid; grid-template-columns: 9em 1fr; gap: 12px; align-items: center; padding: 5px 0; }
-.cf-groupe .cf-barres dd { margin-top: 0; }
-.cf-groupe:not(:nth-of-type(1)) .cf-barres i { background: var(--encre); }
 
 .cf-lignes { margin-top: 40px; }
 .cf-lignes > div { display: grid; grid-template-columns: 1fr 1.55fr; gap: 8px 64px; padding: 24px 0; border-top: 1.5px solid var(--encre); }
@@ -44,6 +33,5 @@
 @media (max-width: 640px) {
   .cf-ouverture { padding: 32px 0 48px; }
   .cf-ouverture p, .cf-fin { font-size: 19px; }
-  .cf-groupe .cf-barres > div { grid-template-columns: 7.5em 1fr; }
   .cf-etapes { gap: 40px; }
 }

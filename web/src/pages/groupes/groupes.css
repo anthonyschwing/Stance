@@ -1,0 +1,29 @@
+/* Page Groupes. Complète accueil.css et vue-cockpit.css. */
+.gr-titre { margin-top: 20px; }
+.gr-liste { list-style: none; border-bottom: 1.5px solid var(--encre); }
+.gr-liste li { display: grid; grid-template-columns: 260px 1fr 170px 100px; gap: 4px 24px; align-items: center; padding: 12px 0; border-top: 1.5px solid var(--encre); }
+.gr-liste a { padding: 8px 0; font-weight: 600; }
+.gr-liste a:hover { color: var(--violet); }
+.gr-liste b { text-align: right; white-space: nowrap; }
+.gr-effectif { text-align: right; white-space: nowrap; }
+.gr-trait { display: block; height: 14px; border-radius: 7px; background: var(--encre); }
+.gr-trait-haut { background: var(--violet); }
+
+.gr-simulation { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 64px; list-style: none; }
+.gr-simulation li { padding-top: 18px; border-top: 1.5px solid var(--encre); }
+.gr-simulation p + p { margin-top: 10px; font-size: 20px; }
+.gr-simulation b { font-size: 32px; letter-spacing: -0.02em; }
+
+.gr-suite { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px 64px; align-items: start; }
+.gr-pistes { list-style: none; border-bottom: 1.5px solid var(--encre); }
+.gr-pistes li { padding: 14px 0; border-top: 1.5px solid var(--encre); }
+.gr-inviter { padding: 32px 36px; border-radius: 24px; background: var(--lavande); }
+.gr-inviter h2 { margin-bottom: 12px; }
+.gr-inviter .ac-bouton { margin-top: 24px; }
+
+@media (max-width: 900px) {
+  .gr-suite { grid-template-columns: minmax(0, 1fr); }
+  .gr-liste li { grid-template-columns: 1fr auto; }
+  .gr-piste { grid-column: 1 / -1; grid-row: 2; }
+  .gr-liste b { grid-column: 1; grid-row: 3; text-align: left; }
+}

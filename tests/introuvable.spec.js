@@ -24,7 +24,7 @@ test('les deux boutons mènent au Cockpit et à l’accueil', async ({ page }) =
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto('/perdu');
   await page.getByRole('link', { name: 'Retour à l’accueil' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Repérez les départs/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Voyez où vos salariés/);
 });
 
 test('API et fichiers inconnus : réponse courte, sans page', async ({ request }) => {

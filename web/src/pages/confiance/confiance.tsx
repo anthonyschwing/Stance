@@ -1,9 +1,6 @@
-import { BAREME } from "../../../../lib/calculs"
+import { FACTEURS, GROUPE_MINIMUM } from "../../../../lib/calculs"
 import { Logo, PiedDePage } from "../accueil/elements"
-import equite from "./equite.json"
-
-const pc = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 1 })} %`
-const TOTAL = BAREME.reduce((s, c) => s + c.points, 0)
+import { typographier } from "../vue-cockpit/donnees"
 
 const DONNEES = [
   {
@@ -19,8 +16,8 @@ const DONNEES = [
     ou: "La question part chez Anthropic, avec des totaux déjà calculés. Claude rédige la réponse sans recevoir de fiche de salarié.",
   },
   {
-    quoi: "Les pistes écrites par Sentinelle",
-    ou: "Elles sont préparées à l’avance avec N8N, sur un ordinateur. Les fiches fictives passent alors par Airtable et par Claude, deux services en ligne.",
+    quoi: "Les réponses de l’étoile, dans Échange",
+    ou: "Elles restent sur la page. Rien n’est enregistré ni envoyé, et tout disparaît quand vous la quittez.",
   },
 ]
 
@@ -35,7 +32,7 @@ const ETAPES = [
   {
     titre: "Faire une analyse d’impact",
     texte:
-      "La CNIL la demande pour les traitements RH qui établissent des profils. Elle cite en exemple la détection des départs de salariés : c’est exactement ce que fait Stance.",
+      "La CNIL la demande pour les traitements RH qui établissent des profils de personnes. Stance n’en établit pas, mais il lit des données de salariés. Mieux vaut faire cette analyse et la garder.",
     source: "Liste de la CNIL",
     lien: "https://www.cnil.fr/sites/default/files/atoms/files/liste-traitements-avec-aipd-requise-v2.pdf",
   },
@@ -49,9 +46,9 @@ const ETAPES = [
     lien2: "https://code.travail.gouv.fr/code-du-travail/l2312-38",
   },
   {
-    titre: "Laisser la décision à une personne",
+    titre: "Respecter les droits de chacun",
     texte:
-      "Le RGPD protège chacun contre une décision importante prise uniquement par une machine. Chaque salarié peut aussi demander à voir ses données et à les faire corriger.",
+      "Aucune décision importante ne doit venir uniquement d’une machine. Chaque salarié peut aussi demander à voir ses données et à les faire corriger.",
     source: "RGPD, articles 15, 16 et 22",
     lien: "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3",
   },
@@ -66,24 +63,7 @@ const ETAPES = [
   },
 ]
 
-function Barres({ lignes, max }: { lignes: { libelle: string; valeur: number; texte: string }[]; max: number }) {
-  return (
-    <dl className="cf-barres">
-      {lignes.map((l) => (
-        <div key={l.libelle}>
-          <dt>{l.libelle}</dt>
-          <dd>
-            <i style={{ width: `${(100 * l.valeur) / max}%` }} aria-hidden="true" />
-            <b>{l.texte}</b>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 export function Confiance() {
-  const [celibataires, maries] = equite.famille
   return (
     <>
       <a className="ac-evitement" href="#contenu">
@@ -102,7 +82,7 @@ export function Confiance() {
       <main id="contenu">
         <section className="ac-aplat-lavande cf-ouverture">
           <div className="ac-cadre">
-            <h1>Un score sur une personne doit pouvoir s’expliquer.</h1>
+            <h1>Stance regarde des groupes, jamais une personne.</h1>
             <p>
               Voici comment Stance calcule, où passent les données, et ce qu’il faudrait faire avant de l’utiliser sur
               de vrais salariés.
@@ -113,22 +93,22 @@ export function Confiance() {
         <section className="ac-section ac-aplat-clair">
           <div className="ac-cadre cf-duo">
             <div>
-              <h2>Un score, ça s’encadre</h2>
+              <h2>Pourquoi il n’y a plus de score</h2>
               <p>
-                Estimer le risque de départ d’une personne à partir de ses données, même sans IA, c’est ce que le RGPD
-                appelle du profilage.
+                Une première version donnait à chaque salarié un score de risque de départ. Estimer cela à partir des
+                données d’une personne, c’est ce que le RGPD appelle du profilage. Ce n’est pas interdit, mais c’est
+                encadré.
               </p>
               <p>
-                Ce n’est pas interdit, mais c’est encadré. Il faut un but précis, le moins de données possible, des
-                salariés prévenus, et une personne qui décide. Ici, tous les salariés sont fictifs&nbsp;: personne n’est
-                profilé.
+                Ce score était surtout disproportionné. Pour savoir où agir, comparer des groupes suffit. Pour aider
+                quelqu’un, il faut lui parler. Je l’ai donc retiré.
               </p>
               <p className="cf-sources">
                 <a href="https://www.cnil.fr/fr/profilage-et-decision-entierement-automatisee">La définition de la CNIL</a>
               </p>
             </div>
             <div>
-              <h3>Ce score ne doit jamais servir à</h3>
+              <h3>Stance ne doit jamais servir à</h3>
               <ul className="cf-exclus">
                 {USAGES_EXCLUS.map((u) => (
                   <li key={u}>{u}</li>
@@ -142,61 +122,45 @@ export function Confiance() {
         <section className="ac-section">
           <div className="ac-cadre cf-duo">
             <div>
-              <h2>Dix critères, toujours les mêmes</h2>
+              <h2>Ce que Stance calcule</h2>
               <p>
-                Chaque critère rempli ajoute ses points. Le total va de 0 à {TOTAL}. À partir de 40, le risque est dit
-                élevé, et critique à partir de 55.
+                Il compte les départs par service et par ancienneté. Puis il compare, dans un même groupe, les salariés
+                concernés par une condition de travail et les autres.
               </p>
-              <p>L’IA ne donne aucun point. Elle rédige les pistes et les réponses, rien d’autre.</p>
               <p>
-                Un score élevé n’annonce pas un départ. Il dit qu’une situation ressemble à celle de salariés déjà
-                partis, et qu’une conversation peut être utile.
+                Un groupe de moins de {GROUPE_MINIMUM} personnes n’est jamais affiché, pour que personne ne soit
+                reconnaissable.
+              </p>
+              <p>
+                L’âge, le genre et la situation familiale ne sont pas utilisés. Ces calculs se font sans IA&nbsp;: elle ne
+                sert qu’à Ask Stance, pour comprendre la question et rédiger la réponse.
               </p>
             </div>
-            <Barres
-              max={23}
-              lignes={BAREME.map((c) => ({
-                libelle: c.libelle.replace("'", "’"),
-                valeur: c.points,
-                texte: `${c.points} points`,
-              }))}
-            />
+            <div>
+              <h3>Les {FACTEURS.length} comparaisons</h3>
+              <ul className="cf-exclus">
+                {FACTEURS.map((f) => (
+                  <li key={f.cle}>{typographier(f.libelle)}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
         <section className="ac-section ac-aplat-clair">
           <div className="ac-cadre cf-duo">
+            <h2>Et le suivi de chacun&nbsp;?</h2>
             <div>
-              <h2>Enlever une donnée ne suffit pas</h2>
               <p>
-                L’âge, le genre et la situation familiale sont exclus du score. Pourtant, une vérification montre que
-                les célibataires sont signalés environ deux fois plus souvent que les mariés.
+                Il commence par un échange, proposé à tout le groupe et que chacun peut refuser. Le salarié dit lui-même
+                comment il se sent. Le plan se construit avec lui, son manager et le RH.
               </p>
               <p>
-                L’explication est dans le fichier : aucun célibataire n’y possède de stock-options, et ne pas en avoir
-                ajoute 11 points. Ce critère fait donc revenir la situation familiale sans la nommer.
-              </p>
-              <p>
-                Sur de vrais salariés, il faudrait le retirer ou le corriger. Et refaire ce contrôle régulièrement, pour
-                chaque critère.
+                <a className="ac-bouton" href="/echange">
+                  Voir l’échange
+                </a>
               </p>
             </div>
-            <figure>
-              <figcaption>Part des salariés présents signalés, à partir d’un score de 40</figcaption>
-              {[
-                { titre: "Situation familiale", groupes: [celibataires, maries, equite.famille[2]] },
-                { titre: "Genre", groupes: equite.genre },
-                { titre: "Âge", groupes: equite.age },
-              ].map((g) => (
-                <div key={g.titre} className="cf-groupe">
-                  <h3>{g.titre}</h3>
-                  <Barres
-                    max={25}
-                    lignes={g.groupes.map((x) => ({ libelle: x.libelle, valeur: x.part, texte: pc(x.part) }))}
-                  />
-                </div>
-              ))}
-            </figure>
           </div>
         </section>
 
@@ -241,12 +205,13 @@ export function Confiance() {
             <h2>Ce qui manque encore à Stance</h2>
             <div>
               <ul className="ac-limites">
-                <li>Dans la démo, tout le monde voit toutes les fiches. Un RH et un manager devraient avoir des accès différents.</li>
-                <li>Les notes de satisfaction viennent souvent d’enquêtes anonymes. Les relier à un nom demanderait l’accord et la confiance des salariés.</li>
+                <li>Il n’y a pas encore de comptes. Un RH et un manager devraient avoir des accès différents.</li>
+                <li>Les réponses sur la satisfaction viennent souvent d’enquêtes anonymes. Les ranger par groupe doit se décider avec les salariés.</li>
+                <li>Un petit groupe masqué peut parfois se déduire, en soustrayant les autres du total. Il faudrait alors en masquer un deuxième.</li>
                 <li>Stance n’a aucune certification et n’a pas été contrôlé par un organisme extérieur.</li>
               </ul>
               <p className="ac-note cf-date">
-                Textes de loi vérifiés le 29 décembre 2026. Cette page informe, elle ne remplace pas l’avis d’un juriste.
+                Textes de loi vérifiés le 31 décembre 2026. Cette page informe, elle ne remplace pas l’avis d’un juriste.
               </p>
             </div>
           </div>

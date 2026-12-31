@@ -1,28 +1,28 @@
-// Accueil : ordre du récit, liens vers les écrans et graphique dont la hauteur suit le score.
+// Accueil : ordre du récit, liens vers les écrans et graphique dont la hauteur suit la part de départs.
 const { test, expect } = require('@playwright/test');
 const { controler } = require('./outils');
 
 test('accueil : on explique avant de montrer', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('main h1, main h2')).toHaveText([
-    'Repérez les départs avant qu’ils n’arrivent.',
+    'Voyez où vos salariés décrochent, et pourquoi.',
     'Comment ça marche',
     'Trois agents, chacun son rôle.',
-    'Sentinelle repère qui risque de partir.',
-    /^Score de \d+ sur 100$/,
+    'Sentinelle repère les groupes où l’on part le plus.',
+    'Représentants commerciaux',
     'Voyez où l’entreprise perd ses salariés.',
-    'Comprenez pourquoi, salarié par salarié.',
+    'Puis construisez un plan avec chacun.',
     'Posez une question, Ask Stance répond avec les chiffres.',
     'Compass montre la marche suivante.',
     'Pourquoi j’ai créé Stance',
-    'Pourquoi l’IA ne donne plus les notes',
+    'Stance ne note personne',
     'Les limites',
     /^Vous recrutez/,
   ]);
   for (const a of await page.locator('a[href^="#"]').evaluateAll(l => l.map(e => e.getAttribute('href')))) {
     await expect(page.locator(a), a).toHaveCount(1);
   }
-  await expect(page.getByRole('link', { name: 'Voir les salariés' })).toHaveAttribute('href', '/salaries');
+  await expect(page.getByRole('link', { name: 'Préparer un échange' })).toHaveAttribute('href', '/echange');
 });
 
 test('accueil : « Essayer avec vos données » est visible sans défiler et ouvre Mes données', async ({ page }) => {
@@ -66,7 +66,7 @@ test('accueil : Poser une question ouvre Ask Stance', async ({ page }) => {
 test('accueil : les barres signalées atteignent la ligne, les autres non', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const seuil of [25, 40, 55]) {
+  for (const seuil of [10, 20, 35]) {
     await page.locator('#seuil').fill(String(seuil));
     const ecarts = await page.evaluate(() => {
       const ligne = document.querySelector('.ac-ligne').getBoundingClientRect().top;
@@ -75,7 +75,7 @@ test('accueil : les barres signalées atteignent la ligne, les autres non', asyn
         depasse: b.querySelector('.ac-trait').getBoundingClientRect().top <= ligne + 2,
       }));
     });
-    expect(ecarts.length).toBe(60);
+    expect(ecarts.length).toBe(24);
     for (const e of ecarts) expect(e.depasse).toBe(e.signalee);
   }
 });
@@ -105,9 +105,10 @@ for (const width of [360, 768, 1024, 1280]) {
     await page.goto('/');
     const m = await page.evaluate(controler);
     expect(m.vus).toBeGreaterThan(50);
-    // Le score au-dessus de la barre choisie est lu sur le fond lavande, pas sur la barre violette qui le contient.
+    expect(await page.locator('main').innerText()).not.toMatch(/risque critique|niveau de risque|sur 100/i);
+    // Le chiffre au-dessus de la barre choisie est lu sur le fond lavande, pas sur la barre violette qui le contient.
     const repere = await page.locator('.ac-repere').innerText();
-    expect(m.faibles.filter(f => !f.startsWith(`${repere} `))).toEqual([]);
+    expect(m.faibles.filter(f => !repere.includes(f.replace(/ [\d.]+$/, '').trim()))).toEqual([]);
     expect(m.interdits, 'ombre, dégradé ou capitales').toBe(0);
     expect(m.deborde).toBe(0);
   });

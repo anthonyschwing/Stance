@@ -3,14 +3,11 @@
 // La page n'appelle ni Airtable, ni Claude, ni N8N : elle lit le fichier produit ici.
 const fs = require('node:fs');
 const path = require('node:path');
-const { BAREME, lireFiches, noter, taux, calculerCockpit } = require('../lib/bareme');
-const { vueFiche } = require('../lib/salaries');
+const { GROUPE_MINIMUM, TRANCHES, calculerCockpit, dansTranche, estParti, lireFiches, taux } = require('../lib/demo');
+const { vueGroupes, vueParcours } = require('../lib/groupes');
+const { POSTES } = require('../lib/postes');
 
 const SORTIE = path.join(__dirname, '..', 'web', 'src', 'pages', 'accueil', 'donnees.json');
-
-const SEUILS = [25, 30, 35, 40, 45, 50, 55, 60];
-const NB_BARRES = 60;
-const FICHE_EXEMPLE = 1242;
 
 // Chiffres de l'exemple de réponse d'Ask Stance.
 function calculerCommercial(fiches) {
@@ -24,43 +21,28 @@ function calculerCommercial(fiches) {
   };
 }
 
+// Une barre par groupe : un poste et une tranche d'ancienneté, au moins 20 personnes.
+function calculerBarres(fiches) {
+  return Object.entries(POSTES).flatMap(([cle, poste]) => TRANCHES.flatMap(t => {
+    const g = fiches.filter(f => f.JobRole === cle && dansTranche(t)(f));
+    if (g.length < GROUPE_MINIMUM) return [];
+    return [{ poste, tranche: t.libelle, effectif: g.length, departs: g.filter(estParti).length, part: taux(g) }];
+  })).sort((a, b) => a.part - b.part || a.effectif - b.effectif)
+    // Ordre d'affichage mélangé, mais fixe : 7 est premier avec 24.
+    .map((_, i, l) => l[(i * 7) % l.length]);
+}
+
 function calculer(fiches) {
-  const { simulation, ...fiche } = vueFiche(fiches, FICHE_EXEMPLE);
-  const notees = fiches.map(f => ({
-    ...noter(f), annees: +f.YearsAtCompany, parti: f.Attrition === 'Yes', numero: +f.EmployeeNumber,
-  }));
-  const presents = notees.filter(f => !f.parti);
-  const partis = notees.length - presents.length;
-
-  const seuils = SEUILS.map(seuil => {
-    const auDessus = notees.filter(f => f.score >= seuil);
-    const departs = auDessus.filter(f => f.parti).length;
-    return {
-      seuil,
-      signales: auDessus.length - departs,
-      partDeparts: Math.round((1000 * departs) / auDessus.length) / 10,
-      manques: partis - departs,
-    };
-  });
-
-  // Tirage régulier dans la liste triée par score : chaque niveau de risque
-  // garde sa part réelle, et le résultat est toujours le même.
-  const tries = [...presents].sort((a, b) => a.score - b.score || a.annees - b.annees || a.numero - b.numero);
-  const barres = Array.from({ length: NB_BARRES }, (_, i) => {
-    const f = tries[Math.floor(((i + 0.5) * tries.length) / NB_BARRES)];
-    // Une barre sur trois forme l'échantillon mobile, tout aussi régulier.
-    return { score: f.score, annees: f.annees, criteres: f.criteres, mobile: i % 3 === 1 };
-  });
-  // Ordre d'affichage mélangé, mais fixe : 23 est premier avec 60.
-  const melangees = barres.map((_, i) => barres[(i * 23) % NB_BARRES]);
-
+  const partis = fiches.filter(estParti).length;
+  const { groupes } = vueGroupes(fiches);
+  const commercial = vueParcours(fiches).services.find(s => s.libelle === 'Commercial');
   return {
-    total: notees.length, partis, presents: presents.length,
-    bareme: BAREME.map(({ cle, points, libelle }) => ({ cle, points, libelle })),
-    seuils, barres: melangees,
+    total: fiches.length, partis, presents: fiches.length - partis, groupeMinimum: GROUPE_MINIMUM,
+    barres: calculerBarres(fiches),
     cockpit: calculerCockpit(fiches), commercial: calculerCommercial(fiches),
-    // Fiche montrée en exemple, la même que sur /salaries/1242, sans la simulation.
-    fiche,
+    // Le groupe montré en exemple, le même que sur /groupes.
+    groupe: groupes.find(g => g.cle === 'commercial-0-2'), groupes: groupes.length,
+    parcours: commercial.marches.find(m => m.niveau === 2),
   };
 }
 
@@ -74,4 +56,4 @@ if (require.main === module) {
   console.log(`Écrit : ${SORTIE}`);
 }
 
-module.exports = { generer, noter, BAREME, SORTIE };
+module.exports = { generer, SORTIE };

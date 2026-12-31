@@ -2,660 +2,179 @@
   "total": 1470,
   "partis": 237,
   "presents": 1233,
-  "bareme": [
-    {
-      "cle": "heures",
-      "points": 17,
-      "libelle": "Heures supplémentaires"
-    },
-    {
-      "cle": "niveau",
-      "points": 12,
-      "libelle": "Premier niveau de poste"
-    },
-    {
-      "cle": "equilibre",
-      "points": 11,
-      "libelle": "Équilibre de vie noté 1 sur 4"
-    },
-    {
-      "cle": "anciennete",
-      "points": 11,
-      "libelle": "Deux ans d'ancienneté ou moins"
-    },
-    {
-      "cle": "actions",
-      "points": 11,
-      "libelle": "Aucune stock-option"
-    },
-    {
-      "cle": "environnement",
-      "points": 10,
-      "libelle": "Environnement noté 1 sur 4"
-    },
-    {
-      "cle": "deplacements",
-      "points": 8,
-      "libelle": "Déplacements fréquents"
-    },
-    {
-      "cle": "satisfaction",
-      "points": 7,
-      "libelle": "Satisfaction au travail notée 1 sur 4"
-    },
-    {
-      "cle": "promotion",
-      "points": 7,
-      "libelle": "Pas de promotion depuis cinq ans ou plus"
-    },
-    {
-      "cle": "implication",
-      "points": 6,
-      "libelle": "Implication notée 1 ou 2 sur 4"
-    }
-  ],
-  "seuils": [
-    {
-      "seuil": 25,
-      "signales": 479,
-      "partDeparts": 29.6,
-      "manques": 36
-    },
-    {
-      "seuil": 30,
-      "signales": 327,
-      "partDeparts": 36.5,
-      "manques": 49
-    },
-    {
-      "seuil": 35,
-      "signales": 193,
-      "partDeparts": 45.5,
-      "manques": 76
-    },
-    {
-      "seuil": 40,
-      "signales": 114,
-      "partDeparts": 53.1,
-      "manques": 108
-    },
-    {
-      "seuil": 45,
-      "signales": 63,
-      "partDeparts": 60.4,
-      "manques": 141
-    },
-    {
-      "seuil": 50,
-      "signales": 26,
-      "partDeparts": 71.7,
-      "manques": 171
-    },
-    {
-      "seuil": 55,
-      "signales": 11,
-      "partDeparts": 79.6,
-      "manques": 194
-    },
-    {
-      "seuil": 60,
-      "signales": 2,
-      "partDeparts": 90,
-      "manques": 219
-    }
-  ],
+  "groupeMinimum": 20,
   "barres": [
     {
-      "score": 0,
-      "annees": 4,
-      "criteres": [],
-      "mobile": false
+      "poste": "Délégués médicaux",
+      "tranche": "3 à 5 ans",
+      "effectif": 32,
+      "departs": 0,
+      "part": 0
     },
     {
-      "score": 18,
-      "annees": 5,
-      "criteres": [
-        "niveau",
-        "implication"
-      ],
-      "mobile": false
+      "poste": "Directeurs de production",
+      "tranche": "6 à 10 ans",
+      "effectif": 58,
+      "departs": 4,
+      "part": 6.9
     },
     {
-      "score": 31,
-      "annees": 11,
-      "criteres": [
-        "actions",
-        "satisfaction",
-        "promotion",
-        "implication"
-      ],
-      "mobile": true
+      "poste": "Techniciens de laboratoire",
+      "tranche": "6 à 10 ans",
+      "effectif": 66,
+      "departs": 10,
+      "part": 15.2
     },
     {
-      "score": 10,
-      "annees": 4,
-      "criteres": [
-        "environnement"
-      ],
-      "mobile": false
+      "poste": "Techniciens de laboratoire",
+      "tranche": "0 à 2 ans",
+      "effectif": 88,
+      "departs": 35,
+      "part": 39.8
     },
     {
-      "score": 23,
-      "annees": 5,
-      "criteres": [
-        "heures",
-        "implication"
-      ],
-      "mobile": false
+      "poste": "Techniciens de laboratoire",
+      "tranche": "11 ans et plus",
+      "effectif": 20,
+      "departs": 1,
+      "part": 5
     },
     {
-      "score": 40,
-      "annees": 4,
-      "criteres": [
-        "heures",
-        "niveau",
-        "actions"
-      ],
-      "mobile": true
+      "poste": "Chercheurs",
+      "tranche": "3 à 5 ans",
+      "effectif": 107,
+      "departs": 12,
+      "part": 11.2
     },
     {
-      "score": 15,
-      "annees": 11,
-      "criteres": [
-        "deplacements",
-        "promotion"
-      ],
-      "mobile": false
+      "poste": "Chargés de ressources humaines",
+      "tranche": "3 à 5 ans",
+      "effectif": 20,
+      "departs": 4,
+      "part": 20
     },
     {
-      "score": 28,
-      "annees": 10,
-      "criteres": [
-        "actions",
-        "environnement",
-        "promotion"
-      ],
-      "mobile": false
+      "poste": "Managers",
+      "tranche": "11 ans et plus",
+      "effectif": 54,
+      "departs": 2,
+      "part": 3.7
     },
     {
-      "score": 6,
-      "annees": 5,
-      "criteres": [
-        "implication"
-      ],
-      "mobile": true
+      "poste": "Directeurs de production",
+      "tranche": "3 à 5 ans",
+      "effectif": 43,
+      "departs": 3,
+      "part": 7
     },
     {
-      "score": 21,
-      "annees": 1,
-      "criteres": [
-        "anciennete",
-        "environnement"
-      ],
-      "mobile": false
+      "poste": "Chargés d’affaires",
+      "tranche": "11 ans et plus",
+      "effectif": 58,
+      "departs": 10,
+      "part": 17.2
     },
     {
-      "score": 34,
-      "annees": 9,
-      "criteres": [
-        "heures",
-        "environnement",
-        "promotion"
-      ],
-      "mobile": false
+      "poste": "Représentants commerciaux",
+      "tranche": "0 à 2 ans",
+      "effectif": 48,
+      "departs": 21,
+      "part": 43.8
     },
     {
-      "score": 11,
-      "annees": 22,
-      "criteres": [
-        "actions"
-      ],
-      "mobile": true
+      "poste": "Directeurs de recherche",
+      "tranche": "11 ans et plus",
+      "effectif": 33,
+      "departs": 2,
+      "part": 6.1
     },
     {
-      "score": 24,
-      "annees": 22,
-      "criteres": [
-        "heures",
-        "promotion"
-      ],
-      "mobile": false
+      "poste": "Chargés d’affaires",
+      "tranche": "3 à 5 ans",
+      "effectif": 91,
+      "departs": 13,
+      "part": 14.3
     },
     {
-      "score": 55,
-      "annees": 1,
-      "criteres": [
-        "niveau",
-        "equilibre",
-        "anciennete",
-        "actions",
-        "environnement"
-      ],
-      "mobile": false
+      "poste": "Chercheurs",
+      "tranche": "0 à 2 ans",
+      "effectif": 85,
+      "departs": 20,
+      "part": 23.5
     },
     {
-      "score": 18,
-      "annees": 0,
-      "criteres": [
-        "anciennete",
-        "satisfaction"
-      ],
-      "mobile": true
+      "poste": "Directeurs de production",
+      "tranche": "11 ans et plus",
+      "effectif": 26,
+      "departs": 1,
+      "part": 3.8
     },
     {
-      "score": 31,
-      "annees": 1,
-      "criteres": [
-        "niveau",
-        "anciennete",
-        "deplacements"
-      ],
-      "mobile": false
+      "poste": "Délégués médicaux",
+      "tranche": "6 à 10 ans",
+      "effectif": 51,
+      "departs": 4,
+      "part": 7.8
     },
     {
-      "score": 8,
-      "annees": 4,
-      "criteres": [
-        "deplacements"
-      ],
-      "mobile": false
+      "poste": "Chercheurs",
+      "tranche": "6 à 10 ans",
+      "effectif": 80,
+      "departs": 14,
+      "part": 17.5
     },
     {
-      "score": 23,
-      "annees": 3,
-      "criteres": [
-        "niveau",
-        "actions"
-      ],
-      "mobile": true
+      "poste": "Représentants commerciaux",
+      "tranche": "3 à 5 ans",
+      "effectif": 24,
+      "departs": 11,
+      "part": 45.8
     },
     {
-      "score": 40,
-      "annees": 0,
-      "criteres": [
-        "niveau",
-        "anciennete",
-        "actions",
-        "implication"
-      ],
-      "mobile": false
+      "poste": "Délégués médicaux",
+      "tranche": "11 ans et plus",
+      "effectif": 30,
+      "departs": 2,
+      "part": 6.7
     },
     {
-      "score": 14,
-      "annees": 10,
-      "criteres": [
-        "satisfaction",
-        "promotion"
-      ],
-      "mobile": false
+      "poste": "Chargés d’affaires",
+      "tranche": "6 à 10 ans",
+      "effectif": 129,
+      "departs": 19,
+      "part": 14.7
     },
     {
-      "score": 28,
-      "annees": 4,
-      "criteres": [
-        "heures",
-        "actions"
-      ],
-      "mobile": true
+      "poste": "Chargés d’affaires",
+      "tranche": "0 à 2 ans",
+      "effectif": 48,
+      "departs": 15,
+      "part": 31.3
     },
     {
-      "score": 0,
-      "annees": 11,
-      "criteres": [],
-      "mobile": false
+      "poste": "Chercheurs",
+      "tranche": "11 ans et plus",
+      "effectif": 20,
+      "departs": 1,
+      "part": 5
     },
     {
-      "score": 19,
-      "annees": 8,
-      "criteres": [
-        "niveau",
-        "promotion"
-      ],
-      "mobile": false
+      "poste": "Managers",
+      "tranche": "6 à 10 ans",
+      "effectif": 20,
+      "departs": 2,
+      "part": 10
     },
     {
-      "score": 34,
-      "annees": 2,
-      "criteres": [
-        "niveau",
-        "anciennete",
-        "actions"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 11,
-      "annees": 8,
-      "criteres": [
-        "actions"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 24,
-      "annees": 10,
-      "criteres": [
-        "actions",
-        "satisfaction",
-        "implication"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 48,
-      "annees": 12,
-      "criteres": [
-        "niveau",
-        "actions",
-        "environnement",
-        "deplacements",
-        "promotion"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 17,
-      "annees": 10,
-      "criteres": [
-        "environnement",
-        "promotion"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 30,
-      "annees": 3,
-      "criteres": [
-        "niveau",
-        "actions",
-        "satisfaction"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 7,
-      "annees": 10,
-      "criteres": [
-        "satisfaction"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 23,
-      "annees": 1,
-      "criteres": [
-        "niveau",
-        "anciennete"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 39,
-      "annees": 1,
-      "criteres": [
-        "heures",
-        "anciennete",
-        "actions"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 13,
-      "annees": 14,
-      "criteres": [
-        "promotion",
-        "implication"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 27,
-      "annees": 10,
-      "criteres": [
-        "actions",
-        "environnement",
-        "implication"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 0,
-      "annees": 9,
-      "criteres": [],
-      "mobile": false
-    },
-    {
-      "score": 19,
-      "annees": 4,
-      "criteres": [
-        "actions",
-        "deplacements"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 34,
-      "annees": 0,
-      "criteres": [
-        "niveau",
-        "anciennete",
-        "actions"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 11,
-      "annees": 5,
-      "criteres": [
-        "actions"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 24,
-      "annees": 4,
-      "criteres": [
-        "heures",
-        "satisfaction"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 46,
-      "annees": 4,
-      "criteres": [
-        "heures",
-        "niveau",
-        "actions",
-        "implication"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 17,
-      "annees": 5,
-      "criteres": [
-        "heures"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 29,
-      "annees": 5,
-      "criteres": [
-        "niveau",
-        "actions",
-        "implication"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 7,
-      "annees": 6,
-      "criteres": [
-        "satisfaction"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 22,
-      "annees": 3,
-      "criteres": [
-        "niveau",
-        "environnement"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 37,
-      "annees": 2,
-      "criteres": [
-        "niveau",
-        "anciennete",
-        "deplacements",
-        "implication"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 12,
-      "annees": 10,
-      "criteres": [
-        "niveau"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 26,
-      "annees": 5,
-      "criteres": [
-        "actions",
-        "deplacements",
-        "satisfaction"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 0,
-      "annees": 7,
-      "criteres": [],
-      "mobile": true
-    },
-    {
-      "score": 18,
-      "annees": 10,
-      "criteres": [
-        "actions",
-        "promotion"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 33,
-      "annees": 2,
-      "criteres": [
-        "niveau",
-        "anciennete",
-        "environnement"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 11,
-      "annees": 2,
-      "criteres": [
-        "anciennete"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 23,
-      "annees": 10,
-      "criteres": [
-        "niveau",
-        "actions"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 43,
-      "annees": 20,
-      "criteres": [
-        "heures",
-        "equilibre",
-        "deplacements",
-        "promotion"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 17,
-      "annees": 4,
-      "criteres": [
-        "heures"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 29,
-      "annees": 2,
-      "criteres": [
-        "niveau",
-        "anciennete",
-        "implication"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 6,
-      "annees": 13,
-      "criteres": [
-        "implication"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 21,
-      "annees": 10,
-      "criteres": [
-        "actions",
-        "environnement"
-      ],
-      "mobile": true
-    },
-    {
-      "score": 35,
-      "annees": 36,
-      "criteres": [
-        "heures",
-        "actions",
-        "satisfaction"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 12,
-      "annees": 5,
-      "criteres": [
-        "niveau"
-      ],
-      "mobile": false
-    },
-    {
-      "score": 25,
-      "annees": 7,
-      "criteres": [
-        "environnement",
-        "deplacements",
-        "promotion"
-      ],
-      "mobile": true
+      "poste": "Techniciens de laboratoire",
+      "tranche": "3 à 5 ans",
+      "effectif": 85,
+      "departs": 16,
+      "part": 18.8
     }
   ],
   "cockpit": {
     "taux": 16.1,
-    "critique": 11,
-    "eleve": 103,
     "tranches": [
       "0 à 2 ans",
       "3 à 5 ans",
@@ -699,104 +218,99 @@
     "jusquaDeuxAns": 35,
     "aPartirDeSixAns": 14.2
   },
-  "fiche": {
-    "numero": 1242,
-    "poste": "Directeur de recherche",
-    "service": "R&D",
-    "anciennete": 1,
-    "score": 64,
-    "niveau": "critique",
-    "points": [
+  "groupe": {
+    "cle": "commercial-0-2",
+    "service": "Commercial",
+    "tranche": "0 à 2 ans",
+    "trancheCle": "0-2",
+    "effectif": 103,
+    "departs": 36,
+    "presents": 67,
+    "partDeparts": 35,
+    "facteurs": [
       {
         "cle": "heures",
         "libelle": "Heures supplémentaires",
-        "points": 17
-      },
-      {
-        "cle": "anciennete",
-        "libelle": "Deux ans d'ancienneté ou moins",
-        "points": 11
-      },
-      {
-        "cle": "actions",
-        "libelle": "Aucune stock-option",
-        "points": 11
-      },
-      {
-        "cle": "environnement",
-        "libelle": "Environnement noté 1 sur 4",
-        "points": 10
+        "avec": {
+          "effectif": 29,
+          "partDeparts": 62.1
+        },
+        "sans": {
+          "effectif": 74,
+          "partDeparts": 24.3
+        },
+        "ecart": 37.8
       },
       {
         "cle": "deplacements",
         "libelle": "Déplacements fréquents",
-        "points": 8
+        "avec": {
+          "effectif": 23,
+          "partDeparts": 56.5
+        },
+        "sans": {
+          "effectif": 80,
+          "partDeparts": 28.8
+        },
+        "ecart": 27.7
       },
       {
-        "cle": "satisfaction",
-        "libelle": "Satisfaction au travail notée 1 sur 4",
-        "points": 7
+        "cle": "niveau",
+        "libelle": "Premier niveau de poste",
+        "avec": {
+          "effectif": 46,
+          "partDeparts": 43.5
+        },
+        "sans": {
+          "effectif": 57,
+          "partDeparts": 28.1
+        },
+        "ecart": 15.4
       }
     ],
-    "pointsMaximum": 17,
-    "notes": [
+    "simulation": [
       {
-        "cle": "satisfaction",
-        "valeur": 1,
-        "moyenne": 2.7693236714975846
+        "cle": "heures",
+        "libelle": "Heures supplémentaires",
+        "departs": 36,
+        "departsSimules": 25,
+        "effectif": 29
       },
       {
-        "cle": "relations",
-        "valeur": 3,
-        "moyenne": 2.739130434782609
-      },
-      {
-        "cle": "equilibre",
-        "valeur": 3,
-        "moyenne": 2.748792270531401
-      },
-      {
-        "cle": "implication",
-        "valeur": 3,
-        "moyenne": 2.7717391304347827
-      },
-      {
-        "cle": "environnement",
-        "valeur": 1,
-        "moyenne": 2.78743961352657
+        "cle": "deplacements",
+        "libelle": "Déplacements fréquents",
+        "departs": 36,
+        "departsSimules": 30,
+        "effectif": 23
       }
-    ],
-    "compass": {
-      "score": 74,
-      "effectif": 67,
-      "perimetre": "service",
-      "criteres": [
-        {
-          "cle": "experience",
-          "valeur": 20,
-          "mediane": 25
-        },
-        {
-          "cle": "anciennete",
-          "valeur": 1,
-          "mediane": 9
-        },
-        {
-          "cle": "etudes",
-          "valeur": 5,
-          "mediane": 3
-        },
-        {
-          "cle": "implication",
-          "valeur": 3,
-          "mediane": 3
-        },
-        {
-          "cle": "formations",
-          "valeur": 6,
-          "mediane": 3
-        }
-      ]
-    }
+    ]
+  },
+  "groupes": 9,
+  "parcours": {
+    "niveau": 2,
+    "effectif": 203,
+    "effectifSuivant": 66,
+    "criteres": [
+      {
+        "cle": "experience",
+        "niveau": 9,
+        "suivant": 12
+      },
+      {
+        "cle": "anciennete",
+        "niveau": 6,
+        "suivant": 9
+      },
+      {
+        "cle": "etudes",
+        "niveau": 3,
+        "suivant": 3
+      },
+      {
+        "cle": "formations",
+        "niveau": 3,
+        "suivant": 3
+      }
+    ]
   }
 }

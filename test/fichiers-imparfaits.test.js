@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const XLSX = require('xlsx');
-const { vueCockpit } = require('../lib/bareme');
-const { vueSalaries } = require('../lib/salaries');
+const { vueCockpit } = require('../lib/demo');
+const { vueGroupes } = require('../lib/groupes');
 const { lireCsv, versTableau, proposer, verifier, convertir } = require('../lib/import');
 const { lireClasseur } = require('../lib/excel');
 const { generer } = require('../scripts/exemple-salaries');
@@ -16,11 +16,11 @@ const analyser = lignes => {
   const t = versTableau(lignes), choix = proposer(t), v = verifier(t, choix);
   if (!v.pret) return { t, choix, v };
   const r = convertir(t, choix);
-  return { t, choix, v, r, cockpit: vueCockpit(r.fiches, r.services), liste: vueSalaries(r.fiches, r.services) };
+  return { t, choix, v, r, cockpit: vueCockpit(r.fiches, r.services), liste: vueGroupes(r.fiches, r.services) };
 };
 const PROPRE = analyser([ENTETE, ...LIGNES]);
 const pareil = a => { assert.deepEqual(a.cockpit, PROPRE.cockpit); assert.deepEqual(a.liste, PROPRE.liste); };
-const NOTES = ['Satisfaction au travail', 'Équilibre de vie', 'Environnement de travail', 'Implication', 'Relations de travail'];
+const NOTES = ['Satisfaction au travail', 'Équilibre de vie', 'Environnement de travail'];
 const iso = j => new Date(j * 86400000).toISOString().slice(0, 10);
 const fr = j => iso(j).split('-').reverse().join('/');
 const us = j => { const [a, m, d] = iso(j).split('-'); return `${m}/${d}/${a}`; };
@@ -36,22 +36,22 @@ test('titre, ligne vide et date d’export au-dessus des colonnes', () => {
   assert.match(a.v.remarques.join(), /2 lignes sautées/);
 });
 
-test('notes sur 5, 10, 20 ou 100, ou en mots : mêmes scores que sur 4', () => {
+test('notes sur 5, 10, 20 ou 100, ou en mots : mêmes chiffres que sur 4', () => {
   const vers = { 5: { 1: 1, 2: 2, 3: 3, 4: 5 }, 10: { 1: 1, 2: 4, 3: 7, 4: 10 }, 20: { 1: 2, 2: 7, 3: 13, 4: 20 }, 100: { 1: 10, 2: 35, 3: 65, 4: 100 } };
   for (const [e, table] of Object.entries(vers)) {
     const a = analyser(modifier(l => { for (const n of NOTES) l[col(n)] = String(table[l[col(n)]]); return l; }));
     pareil(a);
-    assert.match(a.v.remarques.join(), new RegExp(`5 colonnes de notes sont sur ${e} `));
+    assert.match(a.v.remarques.join(), new RegExp(`3 colonnes de notes sont sur ${e} `));
   }
   const mots = { 1: 'Très insatisfait', 2: 'Plutôt insatisfait', 3: 'Satisfait', 4: 'Très satisfait' };
   pareil(analyser(modifier(l => { for (const n of NOTES) l[col(n)] = mots[l[col(n)]]; return l; })));
 });
 
 test('notes : une question où personne n’a mis 5, l’échelle écrite dans le nom, une faute de frappe', () => {
-  const t = versTableau([['Satisfaction au travail', 'Équilibre de vie', 'Implication (de 1 à 5)', 'Environnement de travail'],
-    ...Array.from({ length: 100 }, (_, i) => [1 + (i % 5), 1 + (i % 4), 1 + (i % 4), i === 7 ? 44 : 1 + (i % 4)])]);
+  const t = versTableau([['Satisfaction au travail', 'Équilibre de vie', 'Environnement de travail'],
+    ...Array.from({ length: 100 }, (_, i) => [1 + (i % 5), 1 + (i % 4), i === 7 ? 44 : 1 + (i % 4)])]);
   const e = verifier(t, proposer(t)).examens;
-  assert.deepEqual([e.JobSatisfaction.echelle, e.WorkLifeBalance.echelle, e.JobInvolvement.echelle], [5, 5, 5]);
+  assert.deepEqual([e.JobSatisfaction.echelle, e.WorkLifeBalance.echelle], [5, 5]);
   assert.equal(e.EnvironmentSatisfaction.illisible, '44');
   assert.notEqual(e.EnvironmentSatisfaction.echelle, 100);
 });
@@ -113,8 +113,8 @@ test('heures supplémentaires en nombre, ancienneté en mois', () => {
 });
 
 test('valeurs manquantes écrites « N/C », « - » ou « #N/A » : vides, pas illisibles', () => {
-  const a = analyser(modifier((l, i) => (i % 10 === 0 ? l.with(col('Implication'), ['N/C', '-', '#N/A'][i % 3]) : l)));
-  const e = a.v.examens.JobInvolvement;
+  const a = analyser(modifier((l, i) => (i % 10 === 0 ? l.with(col('Environnement de travail'), ['N/C', '-', '#N/A'][i % 3]) : l)));
+  const e = a.v.examens.EnvironmentSatisfaction;
   assert.deepEqual([e.vides, e.illisibles, e.douteux], [42, 0, false]);
 });
 

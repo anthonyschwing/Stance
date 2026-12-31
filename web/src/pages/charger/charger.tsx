@@ -7,9 +7,9 @@ import { garderImporte } from "@/pages/commun/importe"
 import { EXEMPLE, ouvrir, ouvrirExemple } from "./fichier"
 
 const GROUPES: { cle: Champ["groupe"]; titre: string; texte: string }[] = [
-  { cle: "indispensable", titre: "Indispensables", texte: "Sans ces trois colonnes, Stance ne peut rien calculer." },
-  { cle: "score", titre: "Pour le score", texte: "Une colonne absente retire des points possibles, et le risque est sous-estimé." },
-  { cle: "fiche", titre: "Pour les fiches", texte: "Facultatif : l’étoile et la comparaison de Compass en ont besoin." },
+  { cle: "indispensable", titre: "Indispensables", texte: "Sans ces trois colonnes, Stance ne peut pas compter les départs." },
+  { cle: "causes", titre: "Pour comparer", texte: "Chaque colonne permet une comparaison\u00a0: les départs avec, et sans." },
+  { cle: "parcours", titre: "Pour Compass", texte: "Facultatif\u00a0: elles servent à montrer les parcours d’un niveau de poste au suivant." },
 ]
 
 function etat(champ: Champ, examen: Examen | null) {
@@ -73,8 +73,8 @@ function Verification({ lu, changer, recommencer }: { lu: Lu; changer: (cle: str
 
   const lancer = () => {
     try {
-      const { fiches, services, scoreMaximum, criteresAbsents } = convertir(tableau, choix)
-      const garde = garderImporte({ nom: lu.nom, fiches, services, scoreMaximum, criteresAbsents: criteresAbsents.length })
+      const { fiches, services, criteresAbsents } = convertir(tableau, choix)
+      const garde = garderImporte({ nom: lu.nom, fiches, services, criteresAbsents: criteresAbsents.length })
       if (garde) location.assign("/dashboard")
       else setErreur("Votre navigateur refuse de garder ces données dans l’onglet. Essayez un fichier plus petit, ou une fenêtre normale si vous êtes en navigation privée.")
     } catch (err) {
@@ -89,9 +89,9 @@ function Verification({ lu, changer, recommencer }: { lu: Lu; changer: (cle: str
     v.manquants.length > 0
       ? `Il manque ${v.manquants.length > 1 ? "des colonnes indispensables" : "une colonne indispensable"} : ${v.manquants.join(", ")}.`
       : !v.pret
-        ? `Le score a besoin d’au moins 5 critères. Votre fichier en contient ${v.criteres}.`
+        ? "Il manque de quoi comparer : ajoutez au moins une colonne de la partie « Pour comparer »."
         : v.douteux.length > 0
-          ? `Trop de valeurs non comprises, le score peut être faux : ${v.douteux.join(", ")}.`
+          ? `Trop de valeurs non comprises, les chiffres peuvent être faux : ${v.douteux.join(", ")}.`
           : ""
 
   return (
@@ -116,7 +116,7 @@ function Verification({ lu, changer, recommencer }: { lu: Lu; changer: (cle: str
             </button>
           </div>
           <p id="ch-bilan" role="status">
-            {erreur || probleme || (v.scoreMaximum < 100 ? `Score calculé sur ${v.criteres} critères sur 10 : il s’arrête à ${v.scoreMaximum}, certains risques seront sous-estimés.` : "Les dix critères du score sont là.")}
+            {erreur || probleme || (v.criteresAbsents.length ? `Stance fera ${v.criteres} comparaisons sur ${v.criteres + v.criteresAbsents.length}, avec les colonnes trouvées.` : "Tout est là pour comparer les groupes.")}
           </p>
         </div>
       </section>
@@ -153,10 +153,10 @@ function Depot({ deposer, exemple, erreur, occupe }: { deposer: (f: File) => voi
         <div className="ac-cadre ch-depot">
           <div>
             <h1>Voyez Stance avec vos données.</h1>
-            <p>Choisissez un fichier de salariés. Vous vérifiez les colonnes, puis le Cockpit et les fiches affichent vos chiffres.</p>
+            <p>Choisissez un fichier de salariés. Vous vérifiez les colonnes, puis le Cockpit et les groupes affichent vos chiffres.</p>
             <p className="ch-prudence">
-              <b>Prenez un fichier fictif, ou dans lequel personne n’est reconnaissable.</b> Calculer un score sur de vrais
-              salariés, c’est possible, mais la loi l’encadre. <a href="/confiance">Voir à quelles conditions</a>
+              <b>Prenez un fichier fictif, ou dans lequel personne n’est reconnaissable.</b> Stance ne montre que
+              des groupes, mais de vrais salariés doivent être prévenus avant. <a href="/confiance">Voir pourquoi</a>
             </p>
           </div>
           <div
@@ -215,7 +215,7 @@ function Depot({ deposer, exemple, erreur, occupe }: { deposer: (f: File) => voi
             <h2>Votre fichier ne quitte pas votre appareil</h2>
             <ul>
               <li>Votre navigateur le lit et fait les calculs. Rien n’est envoyé à Stance.</li>
-              <li>Seules les colonnes choisies sont gardées. Les autres, comme les noms, ne sont pas reprises.</li>
+              <li>Seules les colonnes choisies sont gardées. Les noms et les numéros de salariés ne le sont jamais.</li>
               <li>Tout disparaît quand vous fermez l’onglet, ou quand vous revenez à la démo.</li>
             </ul>
           </div>

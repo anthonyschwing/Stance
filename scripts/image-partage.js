@@ -30,7 +30,7 @@ h1 { margin-top: 34px; font-size: 90px; line-height: 1; letter-spacing: -0.035em
 p { margin-top: 24px; font-size: 31px; font-weight: 500; }
 svg { width: 1056px; margin-top: auto; flex: none; overflow: visible; }
 </style><header><img src="data:image/svg+xml;base64,${logo}" alt="">Stance</header>
-<h1>Repérez les départs avant qu’ils n’arrivent.</h1>
+<h1>Voyez où vos salariés décrochent, et pourquoi.</h1>
 <p>RH, data et IA. Un projet d’Anthony Schwing.</p><svg viewBox="22 48 1076 182">${foule}</svg>`;
 
 (async () => {

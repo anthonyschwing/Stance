@@ -1,12 +1,14 @@
-import { useMemo, useRef, useState } from "react"
-import { Etoile } from "@/pages/salaries/etoile"
-import { anciennete, CRITERES, NIVEAUX } from "@/pages/salaries/textes"
+import { useRef } from "react"
+import { PARCOURS } from "@/pages/commun/textes"
+import { aAborder, EXEMPLE } from "@/pages/echange/dimensions"
+import { Etoile } from "@/pages/echange/etoile"
+import "@/pages/echange/etoile.css"
 import donnees from "./donnees.json"
 import { Agent, Foule, type NomAgent, Scene, useRegards } from "./agents"
 import { Interaction } from "./barres"
 import { Carte } from "./carte"
 import { LINKEDIN, Logo, PiedDePage } from "./elements"
-import { pourcent } from "./format"
+import { entier, pourcent } from "./format"
 
 // Adresse de la vidéo de démo. Tant qu'elle vaut null, l'emplacement reste masqué.
 const VIDEO_DEMO: string | null = null
@@ -14,106 +16,64 @@ const VIDEO_DEMO: string | null = null
 // À false, les deux boutons vers le Cockpit (/dashboard) sont masqués.
 const DEMO_OUVERTE: boolean = true
 
-function Rangee({ hauteurs }: { hauteurs: number[] }) {
-  return (
-    <div className="ac-rangee" aria-hidden="true">
-      {hauteurs.map((h, i) => (
-        <span key={i} style={{ height: `${h}%` }} />
-      ))}
-    </div>
-  )
-}
-
-const points = (cle: string) => donnees.bareme.find((c) => c.cle === cle)!
-
-// Même salarié fictif d'une étape à l'autre : trois critères du barème s'appliquent.
-const EXEMPLE = [
-  { ...points("heures"), donnee: "Heures supplémentaires", valeur: "Oui" },
-  { ...points("niveau"), donnee: "Niveau de poste", valeur: "1 sur 5" },
-  { ...points("actions"), donnee: "Stock-options", valeur: "Aucune" },
-]
-const SCORE_EXEMPLE = EXEMPLE.reduce((s, c) => s + c.points, 0)
-
-// Vrais scores de l'échantillon, ramenés à la hauteur de la rangée.
-const NOTES_BAREME = donnees.barres.slice(0, 12).map((b) => Math.max(6, (b.score / 60) * 100))
+const { groupe } = donnees
+const heures = groupe.facteurs.find((f) => f.cle === "heures")!
 
 const EQUIPE: { nom: NomAgent; lien: string; titre: string; role: string }[] = [
-  { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "repère les risques de départ." },
+  { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "repère les groupes où l’on part le plus." },
   { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions." },
   { nom: "compass", lien: "#compass", titre: "Compass", role: "montre les évolutions possibles." },
 ]
 
-function ExempleFiche() {
-  const { fiche } = donnees
-  const [choix, setChoix] = useState({ k: -1, tour: 0 })
-  const valeurs = useMemo(() => fiche.notes.map((n) => n.valeur), [fiche])
+// Le même exemple inventé que sur la page Échange.
+function ExempleEchange() {
   return (
     <div className="ac-panneau ac-fiche">
       <div>
-        <p className="ac-fiche-qui">
-          <b>{fiche.poste}</b>
-          <span>
-            {fiche.service}, {anciennete(fiche.anciennete).toLowerCase()} d’ancienneté
-          </span>
-        </p>
-        <p className="ac-fiche-score">
-          {fiche.score} <span>sur 100, risque {NIVEAUX[fiche.niveau].toLowerCase()}</span>
-        </p>
-        <ul>
-          {fiche.points.map((p) => (
-            <li key={p.cle}>
-              <span>{p.libelle.replace(/'/g, "’")}</span>
-              <i aria-hidden="true" style={{ width: `${(100 * p.points) / fiche.pointsMaximum}%` }} />
-              <b>{p.points}&nbsp;points</b>
-            </li>
-          ))}
-        </ul>
+        <Etoile valeurs={EXEMPLE} choisie={-1} tour={0} />
+        <p className="ac-fiche-legende">Remplie par le salarié, s’il le veut bien.</p>
       </div>
       <div>
-        <Etoile
-          notes={fiche.notes}
-          valeurs={valeurs}
-          choisie={choix.k}
-          tour={choix.tour}
-          choisir={(k) => setChoix((c) => ({ k: k === c.k ? -1 : k, tour: c.tour + 1 }))}
-        />
-        <p className="sl-legende">
-          <span>
-            <i className="sl-trait-salarie" />
-            Ce salarié
-          </span>
-          <span>
-            <i className="sl-trait-service" />
-            Moyenne du service
-          </span>
-        </p>
+        <h3>Son plan</h3>
+        <ul>
+          {aAborder(EXEMPLE).map((d) => (
+            <li key={d.cle}>
+              <span>{d.action}</span>
+              <b>{d.qui}</b>
+            </li>
+          ))}
+          <li>
+            <span>Faire le point à trois, et refaire l’étoile</span>
+            <b>Tous</b>
+          </li>
+        </ul>
       </div>
     </div>
   )
 }
 
-// Le parcours du même salarié, face à la moitié des collègues du niveau supérieur.
+// D'un niveau de poste au suivant, au Commercial : la valeur du milieu de chaque groupe.
 function ExempleParcours() {
-  const criteres = donnees.fiche.compass.criteres.filter((c) => c.cle !== "implication")
+  const { parcours } = donnees
   return (
     <div className="ac-panneau ac-parcours">
       <dl>
-        {criteres.map((c) => {
-          const { libelle, unite } = CRITERES[c.cle]
-          const plein = Math.max(c.valeur, c.mediane)
+        {parcours.criteres.map((c) => {
+          const { libelle, unite } = PARCOURS[c.cle]
+          const plein = Math.max(c.niveau, c.suivant)
           return (
             <div key={c.cle}>
               <dt>{libelle}</dt>
               <dd>
-                <i style={{ width: `${(100 * c.valeur) / plein}%` }} aria-hidden="true" />
+                <i style={{ width: `${(100 * c.niveau) / plein}%` }} aria-hidden="true" />
                 <span>
-                  Ce salarié&nbsp;: <b>{unite(c.valeur)}</b>
+                  Niveau {parcours.niveau}&nbsp;: <b>{unite(c.niveau)}</b>
                 </span>
               </dd>
               <dd className="ac-superieur">
-                <i style={{ width: `${(100 * c.mediane) / plein}%` }} aria-hidden="true" />
+                <i style={{ width: `${(100 * c.suivant) / plein}%` }} aria-hidden="true" />
                 <span>
-                  Niveau supérieur&nbsp;: <b>{unite(c.mediane)}</b>
+                  Niveau {parcours.niveau + 1}&nbsp;: <b>{unite(c.suivant)}</b>
                 </span>
               </dd>
             </div>
@@ -142,7 +102,7 @@ export function Accueil() {
             <a href="#fonctionnement">Comment ça marche</a>
             <a href="#agents">Les agents</a>
             <a href="#cockpit">Cockpit</a>
-            <a href="#fiches">Fiches salariés</a>
+            <a href="#echange">L’échange</a>
           </nav>
           <a className="ac-bouton" href={LINKEDIN}>
             Me contacter
@@ -153,11 +113,11 @@ export function Accueil() {
       <main id="contenu" ref={page}>
         <section className="ac-aplat-lavande ac-ouverture">
           <div className="ac-cadre">
-            <h1>Repérez les départs avant qu’ils n’arrivent.</h1>
+            <h1>Voyez où vos salariés décrochent, et pourquoi.</h1>
             <div>
               <p>
-                Stance aide les équipes RH à voir quels salariés risquent de partir, et à comprendre pourquoi. C’est un
-                projet personnel d’Anthony Schwing, présenté ici avec des données fictives.
+                Stance montre aux RH et aux managers les groupes où l’on part le plus, puis les aide à construire un
+                plan avec chacun. Un projet personnel d’Anthony Schwing, présenté ici avec des données fictives.
               </p>
               <div className="ac-actions">
                 {DEMO_OUVERTE && (
@@ -186,50 +146,53 @@ export function Accueil() {
             <h2>Comment ça marche</h2>
             <ol className="ac-etapes">
               <li>
-                <h3>Stance lit les données RH</h3>
-                <p>
-                  Ancienneté, heures supplémentaires, déplacements, satisfaction&nbsp;: des informations que
-                  l’entreprise a souvent déjà.
-                </p>
+                <h3>Stance compte les départs</h3>
+                <p>Il lit un fichier RH et regroupe les salariés par service et par ancienneté.</p>
                 <dl className="ac-extrait">
-                  {EXEMPLE.map((c) => (
-                    <div key={c.cle}>
-                      <dt>{c.donnee}</dt>
-                      <dd>{c.valeur}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </li>
-              <li>
-                <h3>Il calcule un score de risque sur 100</h3>
-                <p>Dix critères, chacun avec ses points. Tout le monde peut les lire.</p>
-                <dl className="ac-extrait">
-                  {EXEMPLE.map((c) => (
-                    <div key={c.cle}>
-                      <dt>{c.libelle}</dt>
-                      <dd>{c.points}&nbsp;points</dd>
-                    </div>
-                  ))}
-                  <div className="ac-total">
-                    <dt>Score</dt>
-                    <dd>{SCORE_EXEMPLE} sur 100</dd>
+                  <div>
+                    <dt>Groupe</dt>
+                    <dd>
+                      {groupe.service}, {groupe.tranche}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Salariés</dt>
+                    <dd>{entier(groupe.effectif)}</dd>
+                  </div>
+                  <div>
+                    <dt>Partis</dt>
+                    <dd>{pourcent(groupe.partDeparts)}</dd>
                   </div>
                 </dl>
               </li>
               <li>
-                <h3>Il explique, le RH décide</h3>
-                <p>Stance donne les raisons du score et des pistes pour préparer l’échange.</p>
+                <h3>Il cherche ce qui fait la différence</h3>
+                <p>Dans chaque groupe, il compare les départs avec et sans une même condition de travail.</p>
+                <dl className="ac-extrait">
+                  <div>
+                    <dt>Avec heures supplémentaires</dt>
+                    <dd>{pourcent(heures.avec.partDeparts)}</dd>
+                  </div>
+                  <div>
+                    <dt>Sans heures supplémentaires</dt>
+                    <dd>{pourcent(heures.sans.partDeparts)}</dd>
+                  </div>
+                </dl>
+              </li>
+              <li>
+                <h3>Le RH et le manager agissent</h3>
+                <p>Un échange est proposé à tout le groupe, puis un plan se construit avec chacun.</p>
                 <div className="ac-extrait">
                   <p>
-                    <b>Risque élevé.</b> Les heures supplémentaires pèsent le plus dans ce score.
+                    <b>Pour l’équipe&nbsp;:</b> comprendre d’où viennent les heures supplémentaires.
                   </p>
                   <p>
-                    <b>Piste&nbsp;:</b> parler de la charge de travail et de l’évolution possible.
+                    <b>Pour chacun&nbsp;:</b> un échange, s’il le souhaite, et un plan suivi.
                   </p>
                 </div>
               </li>
             </ol>
-            <p className="ac-note">Un même salarié fictif, suivi d’une étape à l’autre.</p>
+            <p className="ac-note">Un même groupe fictif, suivi d’une étape à l’autre.</p>
           </div>
         </section>
 
@@ -281,12 +244,12 @@ export function Accueil() {
                   <dd>{donnees.presents.toLocaleString("fr-FR")}</dd>
                 </div>
                 <div>
-                  <dt>en risque critique</dt>
-                  <dd>{cockpit.critique}</dd>
+                  <dt>salariés partis</dt>
+                  <dd>{donnees.partis}</dd>
                 </div>
                 <div>
-                  <dt>en risque élevé</dt>
-                  <dd>{cockpit.eleve}</dd>
+                  <dt>groupes comparés</dt>
+                  <dd>{donnees.groupes}</dd>
                 </div>
               </dl>
               <p className="ac-carte-titre" id="carte-titre">
@@ -301,20 +264,20 @@ export function Accueil() {
           </div>
         </section>
 
-        <section id="fiches" className="ac-section">
+        <section id="echange" className="ac-section">
           <div className="ac-cadre">
             <div className="ac-annonce">
               <div>
-                <h2>Comprenez pourquoi, salarié par salarié.</h2>
-                <p>Chaque fiche montre le score, ses raisons et les points à aborder.</p>
+                <h2>Puis construisez un plan avec chacun.</h2>
+                <p>Le salarié dit comment il se sent. Le RH et le manager s’engagent sur des actions.</p>
               </div>
               {DEMO_OUVERTE && (
-                <a className="ac-bouton" href="/salaries">
-                  Voir les salariés
+                <a className="ac-bouton" href="/echange">
+                  Préparer un échange
                 </a>
               )}
             </div>
-            <ExempleFiche />
+            <ExempleEchange />
           </div>
         </section>
 
@@ -351,7 +314,8 @@ export function Accueil() {
               <div>
                 <h2>Compass montre la marche suivante.</h2>
                 <p>
-                  Il compare un parcours à celui des collègues du niveau supérieur, pour trouver des pistes d’évolution.
+                  Il montre le parcours habituel d’un niveau de poste au suivant, pour parler d’avenir pendant l’échange.
+                  Ici, au Commercial.
                 </p>
               </div>
               <Scene nom="compass" />
@@ -376,8 +340,8 @@ export function Accueil() {
                 Avec Stance, je veux alléger leur charge de travail, pour leur rendre une partie de ce temps.
               </p>
               <p className="ac-local">
-                J’ai conçu Stance avec N8N pour les agents, Airtable pour les données, l’API Claude pour la rédaction et
-                Claude Code pour le développement. Sentinelle tourne sur N8N, et Ask Stance répond en direct sur le site.
+                J’ai conçu Stance avec Claude Code pour le développement et l’API Claude pour les réponses d’Ask Stance. Les
+                premières versions des agents tournaient sur N8N et Airtable. Sentinelle et Compass font des calculs, sans IA.
               </p>
               {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
             </div>
@@ -387,31 +351,21 @@ export function Accueil() {
         <section className="ac-section ac-aplat-clair">
           <div className="ac-cadre ac-reperes">
             <div>
-              <h2>Pourquoi l’IA ne donne plus les notes</h2>
+              <h2>Stance ne note personne</h2>
               <p>
-                Au premier essai, l’IA a donné 82 à 45 salariés sur 46. Aujourd’hui, le score vient d’un barème que
-                l’on peut vérifier. L’IA rédige, elle ne note plus.
+                Aucun score, aucun classement, aucune liste de salariés à surveiller. Stance regarde les conditions de travail
+                d’un groupe. Le cas par cas vient ensuite, avec la personne, à partir de ce qu’elle dit.
               </p>
-              <div className="ac-rangees">
-                <figure>
-                  <Rangee hauteurs={NOTES_BAREME.map(() => 82)} />
-                  <figcaption>Premier essai, la même note</figcaption>
-                </figure>
-                <figure>
-                  <Rangee hauteurs={NOTES_BAREME} />
-                  <figcaption>Avec le barème, des notes différentes</figcaption>
-                </figure>
-              </div>
             </div>
             <div id="limites">
               <h2>Les limites</h2>
               <ul className="ac-limites">
                 <li>Les données sont fictives.</li>
-                <li>Un score ne décide jamais à la place d’une personne.</li>
-                <li>L’âge, le genre et la situation familiale sont exclus du score.</li>
+                <li>Un écart entre deux groupes n’est pas une preuve.</li>
+                <li>L’âge, le genre et la situation familiale ne sont pas utilisés.</li>
               </ul>
               <p className="ac-suite">
-                <a href="/confiance">Comment le score et les données sont traités</a>
+                <a href="/confiance">Ce que Stance calcule, et ce qu’il ne fait pas</a>
               </p>
             </div>
           </div>

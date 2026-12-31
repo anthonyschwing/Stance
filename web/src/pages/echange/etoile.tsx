@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import type { Fiche } from "./donnees"
-import { NOTES } from "./textes"
+import { DIMENSIONS } from "./dimensions"
 import "./etoile.css"
 
 const DUREE = 820
@@ -61,43 +60,31 @@ function useTransformation(cible: number[]) {
   return visibles
 }
 
-type Props = { notes: Fiche["notes"]; valeurs: number[]; choisie: number; tour: number; choisir: (k: number) => void }
-
-export function Etoile({ notes, valeurs, choisie, tour, choisir }: Props) {
+// L'étoile que le salarié remplit lui-même. `choisie` : la dernière branche changée.
+export function Etoile({ valeurs, choisie, tour }: { valeurs: number[]; choisie: number; tour: number }) {
   const visibles = useTransformation(valeurs)
   const sommet = choisie >= 0 ? point(visibles[choisie], choisie) : null
   return (
-    <svg
-      className="sl-etoile"
-      role="img"
-      aria-label="Étoile des cinq notes du salarié, comparées à la moyenne de son service. Les valeurs sont dans le tableau."
-      viewBox="-10 20 520 290"
-    >
+    <svg className="et-etoile" role="img" aria-label="Étoile à cinq branches, dessinée à partir des réponses." viewBox="-10 20 520 290">
       {[1, 2, 3, 4].map((g) => (
-        <polygon key={g} className="sl-grille" points={contour(Array(BRANCHES).fill(g))} />
+        <polygon key={g} className="et-grille" points={contour(Array(BRANCHES).fill(g))} />
       ))}
-      {notes.map((n, k) => {
+      {DIMENSIONS.map((d, k) => {
         const [x, y] = point(4, k)
-        return <line key={n.cle} className={k === choisie ? "sl-axe sl-axe-choisi" : "sl-axe"} x1={CENTRE.x} y1={CENTRE.y} x2={x} y2={y} />
+        return <line key={d.cle} className={k === choisie ? "et-axe et-axe-choisi" : "et-axe"} x1={CENTRE.x} y1={CENTRE.y} x2={x} y2={y} />
       })}
-      <polygon className="sl-moyenne" points={contour(notes.map((n) => n.moyenne))} />
-      <polygon className="sl-aire" points={contour(visibles)} />
-      {sommet && <circle key={tour} className="sl-onde" cx={sommet[0]} cy={sommet[1]} r="9" />}
-      {notes.map((n, k) => {
+      <polygon className="et-aire" points={contour(visibles)} />
+      {sommet && <circle key={tour} className="et-onde" cx={sommet[0]} cy={sommet[1]} r="9" />}
+      {DIMENSIONS.map((d, k) => {
         const [x, y] = point(visibles[k], k)
-        return <circle key={n.cle} className="sl-sommet" cx={x} cy={y} r={k === choisie ? 9 : 5} />
+        return <circle key={d.cle} className="et-sommet" cx={x} cy={y} r={k === choisie ? 9 : 5} />
       })}
-      {notes.map((n, k) => {
+      {DIMENSIONS.map((d, k) => {
         const [x, y] = point(4.45, k)
-        const haut = k === 0 ? y - 4 : y
-        const [l1, l2] = NOTES[n.cle].lignes
+        const [l1, l2] = d.lignes
         return (
-          <text
-            key={n.cle}
-            className={k === choisie ? "sl-branche sl-branche-choisie" : "sl-branche"}
-            textAnchor={k === 0 ? "middle" : k < 3 ? "start" : "end"}
-          >
-            <tspan x={x} y={haut}>
+          <text key={d.cle} className={k === choisie ? "et-branche et-branche-choisie" : "et-branche"} textAnchor={k === 0 ? "middle" : k < 3 ? "start" : "end"}>
+            <tspan x={x} y={k === 0 ? y - 4 : y}>
               {l1}
             </tspan>
             {l2 && (
@@ -107,11 +94,6 @@ export function Etoile({ notes, valeurs, choisie, tour, choisir }: Props) {
             )}
           </text>
         )
-      })}
-      {/* À la souris ; au clavier, les boutons du tableau font la même chose. */}
-      {notes.map((n, k) => {
-        const [x, y] = point(visibles[k], k)
-        return <circle key={n.cle} className="sl-cible" cx={x} cy={y} r="22" onClick={() => choisir(k)} />
       })}
     </svg>
   )

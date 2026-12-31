@@ -3,50 +3,17 @@ import { Carte } from "@/pages/accueil/carte"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
 import { Entete } from "@/pages/commun/entete"
-import { type Cockpit, type Facteur, lireCockpit, plusGrandsEcarts, titre, typographier } from "./donnees"
+import { type Cockpit, lireCockpit, plusGrandsEcarts, titre } from "./donnees"
+import { Facteurs } from "./facteurs"
 
 type Etat = { etape: "chargement" } | { etape: "erreur" } | { etape: "pret"; donnees: Cockpit }
 
-function Barre({ libelle, taux, max }: { libelle: "Avec" | "Sans"; taux: number; max: number }) {
-  return (
-    <div className="ck-barre">
-      <dt>{libelle}</dt>
-      <dd>
-        <span
-          className={libelle === "Avec" ? "ck-trait ck-trait-avec" : "ck-trait"}
-          style={{ "--part": max > 0 ? taux / max : 0 } as React.CSSProperties}
-        />
-        <b>{pourcent(taux)}</b>
-      </dd>
-    </div>
-  )
-}
-
-function Facteurs({ facteurs }: { facteurs: Facteur[] }) {
-  // Même échelle pour toutes les barres.
-  const max = Math.max(...facteurs.flatMap((f) => [f.avec, f.sans]))
-  return (
-    <div className="ck-facteurs">
-      {facteurs.map((f) => (
-        <div key={f.cle} className="ck-facteur">
-          <h3>{typographier(f.libelle)}</h3>
-          <dl>
-            <Barre libelle="Avec" taux={f.avec} max={max} />
-            <Barre libelle="Sans" taux={f.sans} max={max} />
-          </dl>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function Chiffres({ donnees }: { donnees: Cockpit }) {
-  const nombre = (cle: string) => entier(donnees.niveaux.find((n) => n.cle === cle)!.nombre)
   const chiffres = [
     ["de départs", pourcent(donnees.partDeparts)],
     ["salariés présents", entier(donnees.presents)],
-    ["en risque critique", nombre("critique")],
-    ["en risque élevé", nombre("eleve")],
+    ["salariés partis", entier(donnees.departs)],
+    [`groupes sur ${donnees.groupes.nombre} au-dessus de la moyenne`, entier(donnees.groupes.auDessus)],
   ]
   return (
     <dl className="ck-chiffres">
@@ -92,11 +59,11 @@ function Sections({ donnees }: { donnees: Cockpit }) {
       <section className="ck-section">
         <div className="ac-cadre ck-suivi">
           <div>
-            <h2 id="suivi-titre">Salariés présents à suivre</h2>
-            <p>Le Cockpit compte, il ne désigne personne.</p>
+            <h2 id="suivi-titre">Service par service</h2>
+            <p>Stance compte des départs, il ne note et ne désigne personne.</p>
             <div className="ck-actions">
-              <a className="ac-bouton" href="/salaries">
-                Voir les salariés
+              <a className="ac-bouton" href="/groupes">
+                Voir les groupes
               </a>
               <button type="button" className="ac-bouton ac-bouton-contour" onClick={() => window.print()}>
                 Télécharger la synthèse
@@ -107,18 +74,24 @@ function Sections({ donnees }: { donnees: Cockpit }) {
             <thead>
               <tr>
                 <th scope="col">Service</th>
-                <th scope="col">Critique</th>
-                <th scope="col">Élevé</th>
-                <th scope="col">Présents</th>
+                <th scope="col">Salariés</th>
+                <th scope="col">Départs</th>
+                <th scope="col">Part</th>
               </tr>
             </thead>
             <tbody>
               {donnees.services.map((s) => (
                 <tr key={s.libelle}>
                   <th scope="row">{s.libelle}</th>
-                  <td>{entier(s.critiques)}</td>
-                  <td>{entier(s.eleves)}</td>
-                  <td>{entier(s.presents)}</td>
+                  {s.effectif === null || s.departs === null || s.partDeparts === null ? (
+                    <td colSpan={3}>Trop peu de salariés</td>
+                  ) : (
+                    <>
+                      <td>{entier(s.effectif)}</td>
+                      <td>{entier(s.departs)}</td>
+                      <td>{pourcent(s.partDeparts)}</td>
+                    </>
+                  )}
                 </tr>
               ))}
             </tbody>

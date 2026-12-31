@@ -2,8 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { lireFiches, SOURCE, vueCockpit } = require('../lib/bareme');
-const { vueSalaries, vueFiche } = require('../lib/salaries');
+const { lireFiches, SOURCE, vueCockpit } = require('../lib/demo');
+const { vueGroupes, vueParcours } = require('../lib/groupes');
 const { CHAMPS, decoder, lireCsv, versTableau, proposer, verifier, convertir } = require('../lib/import');
 const exemple = require('../scripts/exemple-salaries');
 
@@ -13,11 +13,12 @@ const lire = cle => CHAMPS.find(c => c.cle === cle).lire;
 test('le fichier IBM rechargé donne exactement la démo', () => {
   const { t, choix } = charger(decoder(fs.readFileSync(SOURCE)));
   for (const c of CHAMPS) assert.equal(choix[c.cle], c.cle);
-  const { fiches, ignorees, renumerotes, scoreMaximum } = convertir(t, choix);
-  assert.deepEqual([fiches.length, ignorees, renumerotes, scoreMaximum], [1470, 0, false, 100]);
+  const { fiches, ignorees } = convertir(t, choix);
+  assert.deepEqual([fiches.length, ignorees], [1470, 0]);
   assert.deepEqual(vueCockpit(fiches), vueCockpit(lireFiches()));
-  assert.deepEqual(vueSalaries(fiches), vueSalaries(lireFiches()));
-  assert.deepEqual(vueFiche(fiches, 1242), vueFiche(lireFiches(), 1242));
+  assert.deepEqual(vueGroupes(fiches), vueGroupes(lireFiches()));
+  assert.deepEqual(vueParcours(fiches), vueParcours(lireFiches()));
+  assert.ok(fiches.every(f => f.EmployeeNumber === undefined));
 });
 
 test('fichier d’exemple : à jour, tout est reconnu, la colonne Site n’est pas gardée', () => {
@@ -31,9 +32,8 @@ test('fichier d’exemple : à jour, tout est reconnu, la colonne Site n’est p
   assert.ok(!JSON.stringify(r.fiches).includes('Nantes'));
   const v = vueCockpit(r.fiches, r.services);
   assert.equal(v.services.length, 6);
-  assert.equal(v.services.reduce((s, x) => s + x.presents, 0), v.presents);
-  const l = vueSalaries(r.fiches, r.services);
-  for (const s of l.salaries) assert.ok(vueFiche(r.fiches, s.numero));
+  assert.equal(v.services.reduce((s, x) => s + (x.departs ?? 0), 0) <= v.departs, true);
+  assert.ok(vueGroupes(r.fiches, r.services).groupes.every(g => g.effectif >= 20));
 });
 
 test('formats : séparateurs, guillemets, accents Windows', () => {
@@ -50,24 +50,21 @@ test('valeurs : ce qui est compris, et ce qui ne l’est pas', () => {
     YearsAtCompany: { '2,5': '2', '7 ans': '7', '12': '12', '-3': undefined, inconnu: undefined },
     WorkLifeBalance: { 1: '1', 4: '4', 5: undefined, '3,5': undefined, 0: undefined },
     BusinessTravel: { Fréquents: 'Travel_Frequently', Rarement: 'Travel_Rarely', Aucun: 'Non-Travel', 'Travel_Rarely': 'Travel_Rarely', Lyon: undefined },
-    StockOptionLevel: { 0: '0', 2: '2', Non: '0', Oui: '1' },
   };
   for (const [cle, attendus] of Object.entries(cas)) for (const [v, r] of Object.entries(attendus)) assert.equal(lire(cle)(v), r, `${cle} : ${v}`);
 });
 
 const petit = (entete, ligne, n = 40) => [entete, ...Array.from({ length: n }, (_, i) => ligne(i))].join('\n');
 
-test('donnée absente : aucun point donné à tort, et le score maximum le dit', () => {
+test('donnée absente : la comparaison n’est pas faite, et elle est annoncée', () => {
   const { t, choix } = charger(petit('Service;Parti;Ancienneté;Heures supplémentaires;Niveau de poste;Déplacements;Années depuis la dernière promotion',
     i => `Vente;${i < 5 ? 'oui' : 'non'};8;non;3;aucun;1`));
   const v = verifier(t, choix);
-  assert.deepEqual([v.criteres, v.scoreMaximum, v.pret], [5, 55, true]);
-  const { fiches, services, renumerotes } = convertir(t, choix);
-  assert.equal(renumerotes, true);
-  const liste = vueSalaries(fiches, services);
-  assert.ok(liste.salaries.every(s => s.score === 0));
-  const fiche = vueFiche(fiches, liste.salaries[0].numero);
-  assert.deepEqual([fiche.notes, fiche.compass], [[], null]);
+  assert.deepEqual([v.criteres, v.criteresAbsents.length, v.pret], [5, 3, true]);
+  const { fiches, services } = convertir(t, choix);
+  const absents = vueCockpit(fiches, services).facteurs.filter(f => ['satisfaction', 'equilibre', 'environnement'].includes(f.cle));
+  assert.ok(absents.every(f => f.ecart === null || f.avec.effectif === 0));
+  assert.deepEqual(vueParcours(fiches, services).services.flatMap(s => s.marches.flatMap(m => m.criteres.map(c => c.cle))).filter(c => c !== 'anciennete'), []);
 });
 
 test('date de départ : une case vide veut dire présent', () => {

@@ -24,7 +24,8 @@ export default defineConfig(({ mode }) => ({
         introuvable: path.resolve(__dirname, 'introuvable.html'),
         confiance: path.resolve(__dirname, 'confiance.html'),
         charger: path.resolve(__dirname, 'charger.html'),
-        salaries: path.resolve(__dirname, 'salaries.html'),
+        groupes: path.resolve(__dirname, 'groupes.html'),
+        echange: path.resolve(__dirname, 'echange.html'),
         'vue-cockpit': path.resolve(__dirname, 'vue-cockpit.html'),
         ...(mode === 'public' ? {} : {
           'sign-in': path.resolve(__dirname, 'sign-in.html'),

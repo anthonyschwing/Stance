@@ -1,37 +1,16 @@
-// Chiffres du dashboard et lecture d'Airtable. Fausse clé et faux réseau :
-// aucun appel réel, et toute écriture fait échouer le test.
-process.env.AIRTABLE_API_KEY = 'cle-de-test';
-process.env.AIRTABLE_BASE_ID = 'base-de-test';
-process.env.AGENTS_N8N_DEPUIS = '2027-01-05';
-
+// Chiffres du Cockpit, des groupes et des parcours. Aucun appel extérieur.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const bareme = require('../lib/bareme');
+const demo = require('../lib/demo');
 const { generer, SORTIE } = require('../scripts/accueil-donnees.js');
-const { lireDateDepart, lireTexteSentinelle, lireTexteCompass } = require('../lib/textes-ia');
 const app = require('../server.js');
 
 const fetchReel = globalThis.fetch;
-let airtable; // (url) => { records, offset } ; peut lever une erreur
-let appels = [];
-globalThis.fetch = async (url, options = {}) => {
-  if (String(url).startsWith('http://127.0.0.1')) return fetchReel(url, options);
-  assert.ok(String(url).startsWith('https://api.airtable.com/'), `appel inattendu : ${url}`);
-  assert.equal(options.method || 'GET', 'GET', 'écriture Airtable interdite');
-  appels.push(new URL(url));
-  return new Response(JSON.stringify(await airtable(new URL(url))), { status: 200 });
+globalThis.fetch = (url, options) => {
+  assert.ok(String(url).startsWith('http://127.0.0.1'), `appel inattendu : ${url}`);
+  return fetchReel(url, options);
 };
-
-// Faux Airtable paginé, 100 fiches par page, qui respecte maxRecords comme le vrai.
-const paginer = fiches => url => {
-  const max = +(url.searchParams.get('maxRecords') || Infinity);
-  const debut = +(url.searchParams.get('offset') || 0);
-  const dispo = fiches.slice(0, max);
-  const fin = debut + 100;
-  return { records: dispo.slice(debut, fin), ...(fin < dispo.length && { offset: String(fin) }) };
-};
-const fiches = n => Array.from({ length: n }, (_, i) => ({ id: `rec${i}`, fields: { N: i } }));
 
 let base;
 let serveur;
@@ -41,32 +20,27 @@ test.before(async () => {
   base = `http://127.0.0.1:${serveur.address().port}`;
 });
 test.after(() => serveur.close());
-test.beforeEach(() => { appels = []; airtable = () => { throw new Error('Airtable en panne'); }; });
 const lire = async chemin => {
   const res = await fetch(base + chemin);
   assert.equal(res.status, 200);
   return res.json();
 };
 
-test('/api/v2/cockpit : valeurs de référence, sans Airtable', async () => {
+test('/api/v2/cockpit : valeurs de référence', async () => {
   const c = await lire('/api/v2/cockpit');
   assert.deepEqual([c.total, c.departs, c.presents, c.partDeparts], [1470, 237, 1233, 16.1]);
   assert.deepEqual(c.services.map(s => [s.libelle, s.partDeparts]), [['Commercial', 20.6], ['RH', 19], ['R&D', 13.8]]);
-  assert.deepEqual(c.niveaux.map(n => [n.cle, n.nombre]), [['critique', 11], ['eleve', 103], ['modere', 365], ['faible', 754]]);
-  assert.equal(appels.length, 0);
+  assert.deepEqual(c.groupes, { nombre: 9, auDessus: 4 });
 });
 
-test('/api/v2/cockpit : présents et risques par service', async () => {
+test('/api/v2/cockpit : départs par service', async () => {
   const c = await lire('/api/v2/cockpit');
-  assert.deepEqual(c.services.map(s => [s.libelle, s.presents, s.critiques, s.eleves]),
-    [['Commercial', 354, 2, 11], ['RH', 51, 0, 6], ['R&D', 828, 9, 86]]);
-  const somme = cle => c.services.reduce((t, s) => t + s[cle], 0);
-  assert.deepEqual([somme('presents'), somme('critiques'), somme('eleves')], [c.presents, c.niveaux[0].nombre, c.niveaux[1].nombre]);
+  assert.deepEqual(c.services.map(s => [s.effectif, s.departs]), [[446, 92], [63, 12], [961, 133]]);
 });
 
 test('/api/v2/cockpit : pas de chiffre sous 20 personnes', async () => {
   const { carte } = await lire('/api/v2/cockpit');
-  const f = bareme.lireFiches();
+  const f = demo.lireFiches();
   const bornes = [[0, 2], [3, 5], [6, 10], [11, Infinity]];
   ['Sales', 'Human Resources', 'Research & Development'].forEach((service, i) => bornes.forEach(([min, max], j) => {
     const n = f.filter(x => x.Department === service && +x.YearsAtCompany >= min && +x.YearsAtCompany <= max).length;
@@ -77,17 +51,38 @@ test('/api/v2/cockpit : pas de chiffre sous 20 personnes', async () => {
 
 test('/api/v2/cockpit : écart avec et sans chaque facteur', async () => {
   const { facteurs } = await lire('/api/v2/cockpit');
-  assert.equal(facteurs.length, 10);
+  assert.equal(facteurs.length, 8);
   const heures = facteurs.find(x => x.cle === 'heures');
   assert.deepEqual([heures.avec, heures.sans, heures.ecart],
     [{ effectif: 416, partDeparts: 30.5 }, { effectif: 1054, partDeparts: 10.4 }, 20.1]);
   for (const x of facteurs) assert.equal(x.avec.effectif + x.sans.effectif, 1470);
 });
 
-test('/api/v2/cockpit : aucun salarié désigné', async () => {
-  const cles = new Set();
-  JSON.stringify(await lire('/api/v2/cockpit'), (k, v) => { cles.add(k); return v; });
-  for (const k of cles) assert.doesNotMatch(k, /numero|employee|^nom$|prenom|name|poste|^id$/i);
+test('aucune réponse ne note ni ne désigne un salarié', async () => {
+  for (const chemin of ['/api/v2/cockpit', '/api/v2/groupes', '/api/v2/parcours']) {
+    const cles = new Set();
+    JSON.stringify(await lire(chemin), (k, v) => { cles.add(k); return v; });
+    for (const k of cles) assert.doesNotMatch(k, /numero|employee|^nom$|prenom|name|poste|^id$|score|risque|points/i, chemin);
+  }
+});
+
+test('/api/v2/groupes : 20 personnes au moins, partout', async () => {
+  const g = await lire('/api/v2/groupes');
+  assert.deepEqual([g.groupes.length, g.masques, g.groupeMinimum], [9, 3, 20]);
+  for (const x of g.groupes) {
+    assert.ok(x.effectif >= 20 && x.departs + x.presents === x.effectif);
+    for (const f of x.facteurs) assert.ok(f.avec.effectif >= 20 && f.sans.effectif >= 20 && f.ecart > 0, `${x.cle} ${f.cle}`);
+  }
+  const c = g.groupes[0];
+  assert.deepEqual([c.cle, c.effectif, c.departs, c.presents, c.partDeparts], ['commercial-0-2', 103, 36, 67, 35]);
+  assert.deepEqual([c.facteurs[0].cle, c.facteurs[0].avec.partDeparts, c.facteurs[0].sans.partDeparts], ['heures', 62.1, 24.3]);
+  assert.deepEqual(c.simulation.map(s => [s.cle, s.departs, s.departsSimules]), [['heures', 36, 25], ['deplacements', 36, 30]]);
+});
+
+test('/api/v2/parcours : jamais moins de 20 personnes par niveau', async () => {
+  const p = await lire('/api/v2/parcours');
+  assert.ok(p.services.length > 0);
+  for (const s of p.services) for (const m of s.marches) assert.ok(m.effectif >= 20 && m.effectifSuivant >= 20 && m.criteres.length);
 });
 
 test("l'accueil et le cockpit donnent les mêmes chiffres", async () => {
@@ -95,104 +90,11 @@ test("l'accueil et le cockpit donnent les mêmes chiffres", async () => {
   assert.deepEqual(publie, generer(), 'relancer node scripts/accueil-donnees.js');
   const c = await lire('/api/v2/cockpit');
   assert.deepEqual([publie.total, publie.partis, publie.presents, publie.cockpit.taux], [c.total, c.departs, c.presents, c.partDeparts]);
-  assert.deepEqual([publie.cockpit.critique, publie.cockpit.eleve], [c.niveaux[0].nombre, c.niveaux[1].nombre]);
   assert.deepEqual(publie.cockpit.services, c.carte.services);
-});
-
-test('airtableFetch : toutes les pages, jusqu’à maxRecords', async () => {
-  airtable = paginer(fiches(1472));
-  assert.equal((await app.airtableFetch('T', { maxRecords: 1500 })).length, 1472);
-  assert.equal(appels.length, 15);
-  assert.equal((await app.airtableFetch('T')).length, 1472);
-  assert.equal((await app.airtableFetch('T', { maxRecords: 250 })).length, 250);
-  appels = [];
-  assert.equal((await app.airtableFetch('T', { maxRecords: 1 })).length, 1);
-  assert.equal(appels.length, 1);
-});
-
-test('mémoire : lectures simultanées partagées, erreurs non gardées, airtableFetch direct', async () => {
-  await assert.rejects(app.airtableLireEnMemoire('M'));
-  airtable = paginer(fiches(3));
-  const [a, b] = await Promise.all([app.airtableLireEnMemoire('M'), app.airtableLireEnMemoire('M')]);
-  assert.equal(a.length, 3);
-  assert.equal(a, b);
-  assert.equal(appels.length, 2); // l'échec, puis une seule lecture
-  await app.airtableFetch('M');
-  assert.equal(appels.length, 3);
-});
-
-test('cases à cocher : cochée vaut Yes, vide vaut No', () => {
-  const lues = app.normaliserCases([{ Attrition: true, OverTime: true }, {}, { Attrition: 'Yes', OverTime: 'No' }]);
-  assert.deepEqual(lues.map(e => [e.Attrition, e.OverTime]), [['Yes', 'Yes'], ['No', 'No'], ['Yes', 'No']]);
-});
-
-test('ancien Stance : mêmes totaux et même barème que le cockpit', async () => {
-  for (const source of [undefined, 'IBM Demo']) {
-    const e = await app.getEmployees(source);
-    const agregats = app.computeStabilityAggregates(e);
-    assert.deepEqual([agregats.total, agregats.attritionRate, agregats.criticalCount, agregats.highCount], [1470, 16.1, 11, 103]);
-    assert.ok(e.filter(x => x.Attrition === 'Yes').every(x => x['Risk Score'] === undefined));
-    assert.equal(`${e[0]['First Name']} ${e[0]['Last Name']}`, 'Salarié n° 1');
-  }
-  const s = app.computeCockpitSummary(app.presents(await app.getEmployees()));
-  assert.deepEqual([s.headcount, s.critical, s.high, s.moderate, s.low], [1233, 11, 103, 365, 754]);
-  assert.equal(appels.length, 0);
-});
-
-const DEPUIS = lireDateDepart('2027-01-05');
-
-const PISTES = 'Pistes possibles :\n- Prévoir un point.\n- Regrouper des trajets.\n\nQuestions possibles :\n- Comment se passe la semaine ?';
-
-test('Sentinelle : analyse sans les raisons du score, pistes et questions en listes', () => {
-  const s = (AI_Insights, HR_Recommendation = PISTES) =>
-    lireTexteSentinelle({ AI_Insights, HR_Recommendation, Last_AI_Analysis: '2027-01-06T09:00:00.000Z' }, DEPUIS);
-  assert.deepEqual(s('Première phrase.\nDeuxième phrase.\n\nRaisons du score : heures supplémentaires (+20)'), {
-    analyse: 'Première phrase. Deuxième phrase.',
-    pistes: ['Prévoir un point.', 'Regrouper des trajets.'],
-    questions: ['Comment se passe la semaine ?'],
-    date: '2027-01-06T09:00:00.000Z',
-  });
-  assert.equal(s('Situation stable.\r\n\r\nAucun facteur de risque du barème.').analyse, 'Situation stable.');
-  assert.equal(s('**Analyse.**\n\n**Raisons du score\u00a0:** trajet').analyse, 'Analyse.');
-  assert.equal(s('Le score vient surtout du trajet.').analyse, 'Le score vient surtout du trajet.');
-  // Analyse absente : les pistes restent.
-  for (const seul of ['Raisons du score : trajet', 'Aucun facteur de risque du barème.', undefined]) {
-    assert.deepEqual([s(seul).analyse, s(seul).pistes.length], [null, 2]);
-  }
-  // Retours à la ligne de Windows, une seule des deux listes, tiret dans une phrase.
-  assert.deepEqual(s('A.', PISTES.replace(/\n/g, '\r\n')).questions, ['Comment se passe la semaine ?']);
-  assert.deepEqual([s('A.', 'Questions possibles :\n- Et - sinon ?').pistes, s('A.', 'Questions possibles :\n- Et - sinon ?').questions], [[], ['Et - sinon ?']]);
-  // Risques modérés et faibles, ou réponse manquante de Claude : rien à afficher.
-  for (const rien of ['Pas d’action particulière.', 'À analyser par l’équipe RH.', 'Pistes possibles :', '']) assert.equal(s('Analyse.', rien), null, rien);
-});
-
-test('Compass : analyse et piste séparées', () => {
-  const c = Trajectoire_Analysis => lireTexteCompass({ Trajectoire_Analysis, Last_Trajectoire_Analysis: '2027-01-06' }, DEPUIS);
-  assert.deepEqual(c('Parcours régulier.\n\nPiste : poste de manager.'), { texte: 'Parcours régulier.', piste: 'poste de manager.', date: '2027-01-06' });
-  assert.deepEqual(c('Parcours régulier.'), { texte: 'Parcours régulier.', piste: null, date: '2027-01-06' });
-  assert.equal(c('Plusieurs voies. Piste : la vente.').texte, 'Plusieurs voies. Piste : la vente.');
-  assert.equal(c(undefined), null);
-});
-
-test('AGENTS_N8N_DEPUIS : date de départ incluse, sans date aucun texte', () => {
-  const s = (Last_AI_Analysis, depuis) => lireTexteSentinelle({ HR_Recommendation: PISTES, Last_AI_Analysis }, depuis) !== null;
-  const c = (Last_Trajectoire_Analysis, depuis) => lireTexteCompass({ Trajectoire_Analysis: 'Analyse.', Last_Trajectoire_Analysis }, depuis) !== null;
-  assert.deepEqual(['2027-01-04T23:59:59.999Z', '2027-01-05T00:00:00.000Z', '2027-02-01T00:00:00.000Z', undefined, 'hier'].map(d => s(d, DEPUIS)), [false, true, true, false, false]);
-  assert.deepEqual(['2027-01-04', '2027-01-05', '2027-02-01', undefined].map(d => c(d, DEPUIS)), [false, true, true, false]);
-  assert.deepEqual([s('2027-01-05T00:00:00.000Z', null), c('2027-01-05', null)], [false, false]);
-  // Avec une heure : à la minute pour Sentinelle, au jour pour Compass.
-  const midi = lireDateDepart('2027-01-05T13:00:00+01:00');
-  assert.deepEqual([s('2027-01-05T11:59:00.000Z', midi), s('2027-01-05T12:00:00.000Z', midi), c('2027-01-04', midi), c('2027-01-05', midi)], [false, true, false, true]);
-  for (const refusee of [undefined, '', '05/01/2027', '2027-13-45', '2027-01-05T14:00', 'demain']) assert.equal(lireDateDepart(refusee), null, refusee);
-});
-
-test('déploiement : aucune tâche planifiée, la route snapshot-stability est gardée', () => {
-  assert.equal(JSON.parse(fs.readFileSync(require.resolve('../vercel.json'), 'utf8')).crons, undefined);
-  assert.match(fs.readFileSync(require.resolve('../server.js'), 'utf8'), /app\.get\('\/api\/snapshot-stability'/);
 });
 
 test('déploiement : le fichier IBM est inclus', () => {
   const inclus = JSON.parse(fs.readFileSync(require.resolve('../vercel.json'), 'utf8')).builds[0].config.includeFiles;
   assert.ok(inclus.includes('data/ibm-hr.csv'));
-  assert.ok(fs.existsSync(bareme.SOURCE));
+  assert.ok(fs.existsSync(demo.SOURCE));
 });

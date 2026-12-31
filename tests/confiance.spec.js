@@ -1,26 +1,24 @@
-// Page Confiance : barème, équité, trajet des données et sources officielles.
+// Page Confiance : calculs, usages exclus, trajet des données et sources officielles.
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { controler } = require('./outils');
 
-test('le profilage est nommé, avec les usages exclus', async ({ page }) => {
+test('le score abandonné est expliqué, avec les usages exclus', async ({ page }) => {
   await page.goto('/confiance');
-  await expect(page.getByRole('heading', { name: 'Un score, ça s’encadre' })).toBeVisible();
-  await expect(page.locator('.cf-exclus li')).toHaveCount(4);
+  await expect(page.getByRole('heading', { name: 'Pourquoi il n’y a plus de score' })).toBeVisible();
+  await expect(page.locator('.cf-exclus').first().locator('li')).toHaveCount(4);
   await page.goto('/charger');
   await expect(page.getByText('Prenez un fichier fictif, ou dans lequel personne n’est reconnaissable.')).toBeVisible();
-  await page.getByRole('link', { name: 'Voir à quelles conditions' }).click();
+  await page.getByRole('link', { name: 'Voir pourquoi' }).click();
   await expect(page).toHaveURL(/\/confiance$/);
 });
 
-test('barème complet, contrôle d’équité et sources', async ({ page }) => {
+test('les huit comparaisons et les sources', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Comment le score et les données sont traités' }).click();
+  await page.getByRole('link', { name: 'Ce que Stance calcule, et ce qu’il ne fait pas' }).click();
   await expect(page).toHaveURL(/\/confiance$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Un score sur une personne doit pouvoir s’expliquer.');
-  await expect(page.locator('.cf-barres').first().locator('dt')).toHaveCount(10);
-  await expect(page.getByText('15,7 %')).toBeVisible();
-  await expect(page.getByText('7,6 %')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stance regarde des groupes, jamais une personne.');
+  await expect(page.locator('.cf-exclus').nth(1).locator('li')).toHaveCount(8);
   for (const l of await page.locator('.cf-sources a').all()) {
     expect(await l.getAttribute('href')).toMatch(/^https:\/\/(www\.cnil\.fr|code\.travail\.gouv\.fr|artificialintelligenceact\.eu|eur-lex\.europa\.eu)\//);
   }

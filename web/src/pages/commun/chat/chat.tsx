@@ -10,7 +10,7 @@ const ANCRE = "#demander"
 const SUGGESTIONS = [
   "Quelle équipe perd le plus de monde, et pourquoi ?",
   "Les heures supplémentaires jouent-elles un rôle chez les commerciaux ?",
-  "Combien de salariés sont en risque critique ?",
+  "À quelle ancienneté part-on le plus ?",
 ]
 
 type Echange = { id: number; question: string; reponse?: Reponse; erreur?: string }
@@ -141,7 +141,7 @@ export function Chat() {
             {echanges.length === 0 && (
               <div className="ch-accueil">
                 <p>
-                  Posez une question sur les départs ou les niveaux de risque. Stance fait le calcul sur les 1&nbsp;470 fiches
+                  Posez une question sur les départs. Stance fait le calcul sur les 1&nbsp;470 fiches
                   fictives de la démo, puis Claude rédige la réponse.
                 </p>
                 <Suggestions liste={SUGGESTIONS} poser={poser} />
@@ -245,7 +245,6 @@ function Texte({ reponse: r }: { reponse: Reponse }) {
 }
 
 function Chiffres({ calcul }: { calcul: Calcul }) {
-  const departs = calcul.mesure === "départs"
   const compte = calcul.lignes.some((l) => l.nombre !== null)
   return (
     <details>
@@ -256,8 +255,8 @@ function Chiffres({ calcul }: { calcul: Calcul }) {
           <tr>
             <th scope="col">{calcul.champ ?? "Groupe"}</th>
             <th scope="col">Salariés</th>
-            {compte && <th scope="col">{departs ? "Départs" : "Concernés"}</th>}
-            <th scope="col">{departs ? "Taux" : "Part"}</th>
+            {compte && <th scope="col">Départs</th>}
+            <th scope="col">Taux</th>
           </tr>
         </thead>
         <tbody>
@@ -273,7 +272,7 @@ function Chiffres({ calcul }: { calcul: Calcul }) {
           ))}
         </tbody>
       </table>
-      <p>{departs ? "" : "Salariés présents seulement. "}Source&nbsp;: IBM HR Analytics, données fictives.</p>
+      <p>Source&nbsp;: IBM HR Analytics, données fictives.</p>
     </details>
   )
 }

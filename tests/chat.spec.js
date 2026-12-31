@@ -55,13 +55,13 @@ test('discussion : ouverture, attente, réponse, question de suite', async ({ pa
   expect(recues).toEqual([{ question: 'Qui part le plus ?', precedentes: [] }, { question: 'Et en R&D ?', precedentes: ['Qui part le plus ?'] }]);
 });
 
-test('la discussion suit le visiteur : Cockpit, liste, fiche', async ({ page }) => {
+test('la discussion suit le visiteur : Cockpit, groupes, un groupe', async ({ page }) => {
   await page.route(API, (r) => r.fulfill({ json: REPONSE }));
   await page.goto('/demander');
   await expect(page).toHaveURL(/\/dashboard#demander$/);
   await page.getByRole('button', { name: /Quelle équipe/ }).click();
   await expect(page.locator('.ch-principale')).toBeVisible();
-  for (const adresse of ['/salaries', '/salaries/1242']) {
+  for (const adresse of ['/groupes', '/groupes/commercial-0-2']) {
     await page.goto(adresse);
     await expect(fenetre(page).locator('.ch-principale')).toBeVisible();
   }
@@ -76,7 +76,7 @@ test('la discussion suit le visiteur : Cockpit, liste, fiche', async ({ page }) 
   await expect(page.locator('.ch-question')).toHaveCount(0);
 });
 
-for (const adresse of ['/', '/dashboard', '/salaries', '/salaries/1242', '/charger', '/confiance', '/v2/mentions-legales', '/une-page-absente']) {
+for (const adresse of ['/', '/dashboard', '/groupes', '/groupes/commercial-0-2', '/echange', '/charger', '/confiance', '/v2/mentions-legales', '/une-page-absente']) {
   test(`le personnage ouvre la discussion : ${adresse}`, async ({ page }) => {
     await page.goto(adresse);
     await expect(page.locator('.ch-ouvrir .ag-yeux')).toHaveCount(1);

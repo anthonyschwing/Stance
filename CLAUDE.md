@@ -15,6 +15,13 @@ Cette refonte est **uniquement visuelle**. Le produit ne doit plus ressembler à
 - Mes données (`/charger`, `web/src/pages/charger/`) : le fichier d'un visiteur est lu et calculé dans son navigateur (`lib/import.js`, `web/src/pages/commun/importe.ts`), gardé dans `sessionStorage`, jamais envoyé. Ne jamais brancher cette page sur une route du serveur. L'ancien import (`/api/import`, `/api/upload`) reste coupé.
 - Les calculs vivent dans `lib/calculs.js` (sans accès disque, partagé avec le navigateur), `lib/bareme.js`, `lib/salaries.js` et `lib/ask-stance.js`. Les règles ci-dessous sur les routes et les calculs valent toujours, sauf demande explicite d'Anthony.
 
+## Mise à jour du 31 décembre 2026 (prime sur tout le reste)
+
+- **Aucune note, aucun score, aucun niveau de risque par salarié**, nulle part : ni écran, ni API, ni Ask Stance. Aucun chiffre sous 20 personnes. Ne pas réintroduire de barème ni de liste de salariés.
+- Pages : `/groupes` et `/echange` remplacent `/salaries`. L'étoile (`web/src/pages/echange/etoile.tsx`) est remplie par le salarié, sans total et sans envoi.
+- Calculs : `lib/calculs.js`, `lib/groupes.js`, `lib/demo.js`. `lib/bareme.js` et `lib/salaries.js` n'existent plus.
+- Les anciennes pages non servies parlent encore de score : ne pas s'en inspirer.
+
 ## Règles absolues
 
 1. **Ne jamais modifier** la logique métier, les routes Express existantes, les appels Airtable/Make/Claude, les noms de champs Airtable, les fonctions serverless. La logique front existante (appels API, états, calculs) est **portée à l'identique** dans `web/`, sans aucun changement de comportement (mêmes endpoints, mêmes payloads, mêmes clés localStorage, mêmes règles de calcul). Si une modification d'UI semble exiger un changement de comportement, s'arrêter et demander.

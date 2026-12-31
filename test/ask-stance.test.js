@@ -50,8 +50,6 @@ test('calculs : les questions de référence validées dans N8N', () => {
   assert.deepEqual([part(deplacements, 'Déplacements fréquents'), part(deplacements, 'Aucun déplacement')], [24.9, 8]);
   const satisfaction = calcul({ grouper_par: 'JobSatisfaction' });
   assert.deepEqual([part(satisfaction, '1'), part(satisfaction, '4')], [22.8, 11.3]);
-  assert.deepEqual(calcul({ filtres: [filtre('Department', 'Human Resources'), filtre('Anciennete', '0 à 2 ans')] }).selection,
-    { effectif: 13, departs: 6, taux_depart_pct: 46.2, prudence: 'petit effectif', par_rapport_a_l_entreprise: 'plus haut' });
 });
 
 test('sens des écarts : calculé par le serveur', () => {
@@ -60,13 +58,16 @@ test('sens des écarts : calculé par le serveur', () => {
   assert.deepEqual(calcul({ grouper_par: 'Department' }).groupes.lignes.map(l => l.par_rapport_a_l_entreprise), ['plus haut', 'plus haut', 'plus bas']);
 });
 
-test('risque : salariés présents seulement, jamais de départs', () => {
-  const critique = calcul({ filtres: [filtre('NiveauRisque', 'Critical')] });
-  assert.deepEqual(critique.entreprise, { effectif: 1233, concernes: 11, part_pct: 0.9 });
-  assert.ok(!JSON.stringify(critique).includes('depart'));
-  assert.deepEqual(resumerCalcul(calcul({ grouper_par: 'NiveauRisque' })).lignes.map(l => l.effectif), [754, 365, 103, 11]);
-  const services = calcul({ filtres: [filtre('NiveauRisque', 'High', 'Critical')], grouper_par: 'Department' });
-  assert.deepEqual([services.groupes.premier_en_nombre.valeur, services.groupes.premier_en_nombre.concernes], ['R&D', 95]);
+test('aucun score ni niveau de risque', () => {
+  assert.throws(() => calcul({ grouper_par: 'NiveauRisque' }), /pas compris/);
+  assert.throws(() => calcul({ filtres: [filtre('NiveauRisque', 'Critical')] }), /pas compris/);
+});
+
+test('moins de 20 personnes : jamais de chiffre', () => {
+  assert.throws(() => calcul({ filtres: [filtre('Department', 'Human Resources'), filtre('Anciennete', '0 à 2 ans')] }), /ne désigner personne/);
+  const rh = calcul({ filtres: [filtre('Department', 'Human Resources')], grouper_par: 'Anciennete' });
+  assert.ok(rh.groupes.lignes.every(l => l.effectif >= 20));
+  assert.ok(resumerCalcul(rh).lignes.every(l => l.effectif >= 20));
 });
 
 test('plan refusé : hors sujet, champ ou valeur inconnus', () => {

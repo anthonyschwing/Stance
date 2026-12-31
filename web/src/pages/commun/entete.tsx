@@ -4,7 +4,8 @@ import { lireImporte, oublierImporte } from "./importe"
 
 const PAGES = [
   { cle: "cockpit", libelle: "Cockpit", adresse: "/dashboard" },
-  { cle: "salaries", libelle: "Salariés", adresse: "/salaries" },
+  { cle: "groupes", libelle: "Groupes", adresse: "/groupes" },
+  { cle: "echange", libelle: "Échange", adresse: "/echange" },
   { cle: "charger", libelle: "Mes données", adresse: "/charger" },
 ]
 
@@ -17,8 +18,8 @@ function Bandeau() {
       <div className="ac-cadre">
         <p>
           Vos données&nbsp;: <b>{importe.nom}</b>, {entier(importe.fiches.length)} salariés.
-          {importe.scoreMaximum < 100 &&
-            ` Il manque ${importe.criteresAbsents} critère${importe.criteresAbsents > 1 ? "s" : ""} : le score s’arrête à ${importe.scoreMaximum}, certains risques sont sous-estimés.`}
+          {importe.criteresAbsents > 0 &&
+            ` ${importe.criteresAbsents} comparaison${importe.criteresAbsents > 1 ? "s" : ""} impossible${importe.criteresAbsents > 1 ? "s" : ""}, faute de colonne.`}
         </p>
         <button
           type="button"
@@ -34,7 +35,7 @@ function Bandeau() {
   )
 }
 
-export function Entete({ page }: { page: "cockpit" | "salaries" | "charger" }) {
+export function Entete({ page }: { page: "cockpit" | "groupes" | "echange" | "charger" }) {
   return (
     <>
       <a className="ac-evitement" href="#contenu">
