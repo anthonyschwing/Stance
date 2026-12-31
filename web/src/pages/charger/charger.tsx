@@ -156,7 +156,7 @@ function Depot({ deposer, exemple, erreur, occupe }: { deposer: (f: File) => voi
             <p>Choisissez un fichier de salariés. Vous vérifiez les colonnes, puis le Cockpit et les fiches affichent vos chiffres.</p>
             <p className="ch-prudence">
               <b>Prenez un fichier fictif, ou dans lequel personne n’est reconnaissable.</b> Calculer un score sur de vrais
-              salariés, c’est du profilage, et la loi l’encadre. <a href="/confiance">Voir à quelles conditions</a>
+              salariés, c’est possible, mais la loi l’encadre. <a href="/confiance">Voir à quelles conditions</a>
             </p>
           </div>
           <div

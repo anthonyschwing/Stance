@@ -5,7 +5,7 @@ const { controler } = require('./outils');
 
 test('le profilage est nommé, avec les usages exclus', async ({ page }) => {
   await page.goto('/confiance');
-  await expect(page.getByRole('heading', { name: 'Oui, c’est du profilage' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Un score, ça s’encadre' })).toBeVisible();
   await expect(page.locator('.cf-exclus li')).toHaveCount(4);
   await page.goto('/charger');
   await expect(page.getByText('Prenez un fichier fictif, ou dans lequel personne n’est reconnaissable.')).toBeVisible();

@@ -113,10 +113,10 @@ export function Confiance() {
         <section className="ac-section ac-aplat-clair">
           <div className="ac-cadre cf-duo">
             <div>
-              <h2>Oui, c’est du profilage</h2>
+              <h2>Un score, ça s’encadre</h2>
               <p>
-                Le mot vient du RGPD. On parle de profilage quand des données servent à prévoir le comportement d’une
-                personne, par exemple au travail. Un score de risque de départ en fait partie, même sans IA.
+                Estimer le risque de départ d’une personne à partir de ses données, même sans IA, c’est ce que le RGPD
+                appelle du profilage.
               </p>
               <p>
                 Ce n’est pas interdit, mais c’est encadré. Il faut un but précis, le moins de données possible, des
