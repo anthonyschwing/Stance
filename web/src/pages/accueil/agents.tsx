@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode, type RefObject } from "react"
+import { useEffect, useRef, type ReactNode, type RefObject } from "react"
 import "./agents.css"
 
 export type NomAgent = "sentinelle" | "ask" | "compass"
@@ -48,6 +48,32 @@ export function Agent({ nom, className = "" }: { nom: NomAgent; className?: stri
     <svg className={`ag-agent ${className}`} viewBox="0 0 160 160" aria-hidden="true">
       {CORPS[nom]}
     </svg>
+  )
+}
+
+// L'agent qui intervient dans une page : il monte à sa place quand sa partie arrive à l'écran.
+// Sans animation (réglage du visiteur, impression), il est déjà là.
+export function Arrivee({ nom }: { nom: NomAgent }) {
+  const place = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const el = place.current
+    if (!el || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return
+    el.dataset.etat = "attend"
+    const guetteur = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        el.dataset.etat = "arrive"
+        guetteur.disconnect()
+      },
+      { threshold: 1, rootMargin: "0px 0px -12% 0px" },
+    )
+    guetteur.observe(el)
+    return () => guetteur.disconnect()
+  }, [])
+  return (
+    <span ref={place} className="ag-arrivee">
+      <Agent nom={nom} />
+    </span>
   )
 }
 

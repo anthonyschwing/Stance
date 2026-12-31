@@ -254,6 +254,24 @@ test.describe('fiche', () => {
     await expect(page.locator('.sl-notes [aria-pressed="true"]')).toHaveCount(0);
   });
 
+  test('agents : chacun arrive quand sa partie passe à l’écran', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.route('**/api/v2/salaries/1242/textes', (r) => r.fulfill({ json: { textesDisponibles: true, sentinelle: { analyse: 'Analyse simulée.', pistes: ['Piste une.'], questions: ['Une question ?'], date: 'x' }, compass: null } }));
+    await page.goto('/salaries/1242');
+    const arrivees = page.locator('.ag-arrivee');
+    await expect(arrivees).toHaveCount(2);
+    for (const k of [0, 1]) await expect(arrivees.nth(k)).toHaveAttribute('data-etat', 'attend');
+    await page.getByRole('heading', { name: 'Pour préparer l’échange' }).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(arrivees.nth(0)).toHaveAttribute('data-etat', 'arrive');
+    await expect(arrivees.nth(1)).toHaveAttribute('data-etat', 'attend');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(CAPTURES, 'agent-sentinelle.png') });
+    await page.getByRole('heading', { name: 'Et pour évoluer' }).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(arrivees.nth(1)).toHaveAttribute('data-etat', 'arrive');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(CAPTURES, 'agent-compass.png') });
+  });
+
   test('simulation : le score simulé suit les actions cochées', async ({ page }) => {
     await page.goto('/salaries/1242');
     const zone = page.locator('.sl-simulation');

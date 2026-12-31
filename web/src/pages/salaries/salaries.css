@@ -96,6 +96,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .sl-jauge > span { transition: none; } }
 
+/* L'agent qui intervient, à côté du titre de sa partie. */
+.sl-intervient { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; }
+.sl-intervient > .ag-arrivee { flex: none; width: 92px; }
+.sl-intervient h2 { margin-bottom: 0; }
+.sl-intervient h2 + p { margin-top: 8px; }
+
 /* Pour préparer l'échange */
 .sl-lecture { max-width: 42em; }
 .sl-listes { display: flex; flex-wrap: wrap; gap: 32px 64px; margin-top: 32px; }

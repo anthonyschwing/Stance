@@ -8,6 +8,13 @@
 .ag-agent, .ag-scene { display: block; }
 .ag-yeux { transition: transform 120ms ease-out; }
 
+/* L'agent monte à sa place quand il intervient. */
+.ag-arrivee { display: block; overflow: hidden; }
+.ag-arrivee .ag-agent { width: 100%; }
+.ag-arrivee[data-etat="attend"] .ag-agent { transform: translateY(102%); }
+.ag-arrivee[data-etat="arrive"] .ag-agent { transition: transform 560ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+@media print { .ag-arrivee .ag-agent { transform: none !important; } }
+
 /* La rangée de salariés, au pied de l'ouverture */
 .ag-foule { display: block; width: calc(100% - 64px); max-width: 1120px; height: 230px; margin: 48px auto 0; }
 

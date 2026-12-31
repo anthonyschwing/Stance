@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { Arrivee } from "@/pages/accueil/agents"
 import { lireImporte } from "@/pages/commun/importe"
 import { typographier } from "@/pages/vue-cockpit/donnees"
 import { aller } from "./adresse"
@@ -184,7 +185,13 @@ function Preparation({ texte }: { texte: NonNullable<Textes["sentinelle"]> }) {
   return (
     <section className="ck-section sl-preparation">
       <div className="ac-cadre sl-agent">
-        <h2>Pour préparer l’échange</h2>
+        <div className="sl-intervient">
+          <Arrivee nom="sentinelle" />
+          <div>
+            <h2>Pour préparer l’échange</h2>
+            <p>Sentinelle a lu les raisons du score. Voici ce qu’elle propose.</p>
+          </div>
+        </div>
         {texte.analyse && <p className="sl-lecture">{composer(texte.analyse)}</p>}
         <div className="sl-listes">
           <Liste titre="Pistes possibles" lignes={texte.pistes} />
@@ -204,7 +211,10 @@ function Evolution({ compass, textes }: { compass: Compass; textes?: Textes }) {
     <section className="ck-section ac-aplat-clair">
       <div className="ac-cadre sl-evolution">
         <div>
-          <h2>Et pour évoluer&nbsp;?</h2>
+          <div className="sl-intervient">
+            <Arrivee nom="compass" />
+            <h2>Et pour évoluer&nbsp;?</h2>
+          </div>
           <p>
             Compass compare son parcours à celui des {compass.effectif} collègues du niveau supérieur,{" "}
             {compass.perimetre === "service"

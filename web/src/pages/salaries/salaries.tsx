@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
+import { useRegards } from "@/pages/accueil/agents"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { Entete } from "@/pages/commun/entete"
 import { useAdresse } from "./adresse"
@@ -16,6 +17,8 @@ export function Salaries() {
   const numero = decodeURIComponent(pathname.match(/^\/salaries\/([^/]+)/)?.[1] ?? "")
   const filtres = lireFiltres(search)
   const liste = useLecture<Liste>(LISTE)
+  const contenu = useRef<HTMLElement>(null)
+  useRegards(contenu)
   const vue = numero ? "fiche" : "liste"
 
   // De la liste à une fiche : haut de page, et le clavier part du titre. Au retour, la
@@ -44,7 +47,7 @@ export function Salaries() {
   return (
     <>
       <Entete page="salaries" />
-      <main id="contenu" tabIndex={-1}>
+      <main ref={contenu} id="contenu" tabIndex={-1}>
         {numero ? (
           <VueFiche numero={numero} liste={liste.donnees} filtres={filtres} />
         ) : liste.donnees ? (
