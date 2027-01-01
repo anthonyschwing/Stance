@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { Arrivee, useRegards } from "@/pages/accueil/agents"
+import { useRegards } from "@/pages/accueil/agents"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
 import { Entete } from "@/pages/commun/entete"
@@ -7,6 +7,7 @@ import { useLecture } from "@/pages/commun/lecture"
 import { Message, Panne } from "@/pages/commun/message"
 import { unSur } from "@/pages/commun/textes"
 import { Titre } from "@/pages/commun/titre"
+import { Enquete } from "./enquete"
 import { Facteurs } from "@/pages/vue-cockpit/facteurs"
 
 type Compte = { effectif: number; partDeparts: number }
@@ -83,6 +84,11 @@ function VueListe({ d }: { d: Groupes }) {
           </p>
         </div>
       </section>
+      <Enquete
+        groupes={d.groupes}
+        titre="Sentinelle peut enquêter pour vous"
+        texte="C’est un agent IA. Elle part de toute l’entreprise, choisit elle-même ce qu’elle compare, puis vous dit où agir en premier."
+      />
     </>
   )
 }
@@ -107,13 +113,7 @@ function VueGroupe({ g, d }: { g: Groupe; d: Groupes }) {
 
       <section className="ck-section">
         <div className="ac-cadre">
-          <div className="ck-intervient">
-            <Arrivee nom="sentinelle" />
-            <div>
-              <h2>Ce qui pèse le plus</h2>
-              <p>Sentinelle compare les départs dans ce groupe. Elle ne regarde jamais une personne.</p>
-            </div>
-          </div>
+          <h2>Ce qui pèse le plus</h2>
           {g.facteurs.length > 0 ? (
             <>
               <Facteurs facteurs={g.facteurs.map((f) => ({ ...f, avec: f.avec.partDeparts, sans: f.sans.partDeparts }))} />
@@ -125,8 +125,14 @@ function VueGroupe({ g, d }: { g: Groupe; d: Groupes }) {
         </div>
       </section>
 
+      <Enquete
+        groupe={g.cle}
+        titre="Sentinelle peut creuser ce groupe"
+        texte="C’est un agent IA. Elle choisit ses comparaisons, vérifie son idée dans d’autres groupes, puis vous donne une piste."
+      />
+
       {g.simulation.length > 0 && (
-        <section className="ck-section ac-aplat-clair">
+        <section className="ck-section">
           <div className="ac-cadre">
             <h2>Et si on agissait&nbsp;?</h2>
             <ul className="gr-simulation">

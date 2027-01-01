@@ -7,6 +7,7 @@ const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('.
 const demo = require('./lib/demo');
 const { vueGroupes, vueParcours } = require('./lib/groupes');
 const askStance = require('./lib/ask-stance');
+const sentinelle = require('./lib/sentinelle');
 
 const app = express();
 // ─── Import kill switch ─────────────────────────────────────────────────────
@@ -314,6 +315,9 @@ for (const [chemin, vue] of Object.entries(VUES)) {
 const reponsesAskStance = new Map();
 const limiterAskStance = askStance.creerLimite();
 
+// Vercel écrit lui-même cet en-tête : un visiteur ne peut pas le falsifier.
+const lireVisiteur = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+
 app.post('/api/v2/demander', async (req, res) => {
   const nettoyer = t => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim() : '');
   const question = nettoyer(req.body?.question);
@@ -327,9 +331,7 @@ app.post('/api/v2/demander', async (req, res) => {
   // Une question déjà posée ne coûte rien et ne compte pas dans la limite.
   if (reponsesAskStance.has(cle)) return res.json(reponsesAskStance.get(cle));
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Ask Stance n’est pas disponible pour le moment.' });
-  // Vercel écrit lui-même cet en-tête : un visiteur ne peut pas le falsifier.
-  const visiteur = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
-  const limite = (app.locals.limiterAskStance || limiterAskStance)(visiteur);
+  const limite = (app.locals.limiterAskStance || limiterAskStance)(lireVisiteur(req));
   if (limite) {
     return res.status(429).json({ error: limite === 'visiteur'
       ? 'Vous avez posé beaucoup de questions. Réessayez dans une heure.'
@@ -344,6 +346,39 @@ app.post('/api/v2/demander', async (req, res) => {
     console.error('[/api/v2/demander]', err.message);
     res.status(502).json({ error: 'Stance n’a pas réussi à répondre. Reposez la question dans un instant.' });
   }
+});
+
+// Sentinelle : l'enquête est envoyée au fil de l'eau, une ligne JSON par étape, puis la conclusion.
+const limiterSentinelle = askStance.creerLimite({ parVisiteur: 10, parJour: 200 });
+
+app.post('/api/v2/enqueter', async (req, res) => {
+  const groupe = req.body?.groupe;
+  if (groupe !== undefined && !(typeof groupe === 'string' && sentinelle.existe(groupe))) {
+    return res.status(400).json({ error: 'Ce groupe n’existe pas.' });
+  }
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Sentinelle n’est pas disponible pour le moment.' });
+  const limite = (app.locals.limiterSentinelle || limiterSentinelle)(lireVisiteur(req));
+  if (limite) {
+    return res.status(429).json({ error: limite === 'visiteur'
+      ? 'Vous avez lancé beaucoup d’enquêtes. Réessayez dans une heure.'
+      : 'Sentinelle a mené beaucoup d’enquêtes aujourd’hui. Réessayez demain.' });
+  }
+  // Le visiteur s'en va : l'enquête s'arrête, et ne coûte plus rien.
+  const arret = new AbortController();
+  res.on('close', () => arret.abort());
+  res.set({ 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' });
+  res.flushHeaders();
+  const envoyer = ligne => { if (!res.writableEnded && !res.destroyed) res.write(`${JSON.stringify(ligne)}\n`); };
+  try {
+    const conclusion = await sentinelle.enqueter({ groupe, arret: arret.signal, surEtape: e => envoyer({ type: 'etape', ...e }) });
+    envoyer({ type: 'conclusion', ...conclusion });
+  } catch (err) {
+    if (!arret.signal.aborted) {
+      console.error('[/api/v2/enqueter]', err.message);
+      envoyer({ type: 'erreur', error: 'Sentinelle n’a pas pu finir son enquête. Relancez-la dans un instant.' });
+    }
+  }
+  res.end();
 });
 
 // ─── CSV Upload → Make Ingestion ────────────────────────────────────────────
