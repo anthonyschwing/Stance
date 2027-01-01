@@ -7,9 +7,8 @@ test('accueil : on explique avant de montrer', async ({ page }) => {
   await expect(page.locator('main h1, main h2')).toHaveText([
     'Voyez où vos salariés décrochent, et pourquoi.',
     'Comment ça marche',
-    'Trois agents, chacun son rôle.',
+    'Qui fait quoi',
     'Sentinelle repère les groupes où les départs sont les plus fréquents.',
-    'Représentants commerciaux',
     'Voyez où l’entreprise perd ses salariés.',
     'Puis construisez un plan avec chacun.',
     'Posez une question, Ask Stance répond avec les chiffres.',
@@ -63,26 +62,28 @@ test('accueil : Poser une question ouvre Ask Stance', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
-test('accueil : en violet, les groupes au-dessus de la moyenne, et le détail au clic', async ({ page }) => {
+test('accueil : les mêmes groupes que sur /groupes, en violet au-dessus du taux de l’entreprise', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/groupes');
+  await expect(page.locator('.gr-liste a')).toHaveCount(9);
+  const attendus = await page.locator('.gr-liste a').evaluateAll(l => l.map(a => a.getAttribute('href')));
   await page.goto('/');
+  expect(await page.locator('.ac-barre').evaluateAll(l => l.map(a => a.getAttribute('href')))).toEqual(attendus);
   const barres = await page.evaluate(() => {
     const ligne = document.querySelector('.ac-ligne').getBoundingClientRect().top;
     return [...document.querySelectorAll('.ac-barre')].map(b => [b.classList.contains('ac-barre-penchee'), b.querySelector('.ac-trait').getBoundingClientRect().top <= ligne + 1]);
   });
-  expect(barres).toHaveLength(24);
   for (const [violette, depasse] of barres) expect(depasse).toBe(violette);
-  expect(barres.filter(([v]) => v)).toHaveLength(9);
-  await expect(page.locator('input[type="range"]')).toHaveCount(0);
-  await page.getByRole('radio', { name: /Chercheurs, 0 à 2 ans/ }).click();
-  await expect(page.locator('.ac-detail h2')).toHaveText('Chercheurs');
+  expect(barres.filter(([v]) => v)).toHaveLength(4);
+  await page.getByRole('link', { name: /Commercial.*0 à 2 ans/ }).click();
+  await expect(page).toHaveURL(/\/groupes\/commercial-0-2$/);
 });
 
 test('accueil : les agents suivent la souris du regard, sauf animations réduites', async ({ page }) => {
   const regard = () => page.locator('.ag-scene .ag-yeux').first().evaluate(e => e.style.transform);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.locator('#agents').scrollIntoViewIfNeeded();
+  await page.locator('#roles').scrollIntoViewIfNeeded();
   await expect(page.locator('.ag-scene').first()).toBeVisible();
   await expect.poll(async () => {
     await page.mouse.move(100, 300);
@@ -104,9 +105,7 @@ for (const width of [360, 768, 1024, 1280]) {
     const m = await page.evaluate(controler);
     expect(m.vus).toBeGreaterThan(50);
     expect(await page.locator('main').innerText()).not.toMatch(/risque critique|niveau de risque|sur 100/i);
-    // Le chiffre au-dessus de la barre choisie est lu sur le fond lavande, pas sur la barre violette qui le contient.
-    const repere = await page.locator('.ac-repere').innerText();
-    expect(m.faibles.filter(f => !repere.includes(f.replace(/ [\d.]+$/, '').trim()))).toEqual([]);
+    expect(m.faibles).toEqual([]);
     expect(m.interdits, 'ombre, dégradé ou capitales').toBe(0);
     expect(m.deborde).toBe(0);
   });
@@ -114,12 +113,12 @@ for (const width of [360, 768, 1024, 1280]) {
 
 test('accueil : le menu et le contact restent visibles, sans cacher les titres', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Les agents' }).click();
+  await page.getByRole('link', { name: 'Qui fait quoi' }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
   await expect(page.getByRole('link', { name: 'Me contacter', exact: true })).toBeInViewport();
   const [menu, titre] = await page.evaluate(() => [
     document.querySelector('header').getBoundingClientRect().bottom,
-    document.querySelector('#agents h2').getBoundingClientRect().top,
+    document.querySelector('#roles h2').getBoundingClientRect().top,
   ]);
   expect(titre).toBeGreaterThan(menu);
 });

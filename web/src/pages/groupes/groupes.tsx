@@ -22,7 +22,7 @@ export type Groupe = {
   facteurs: { cle: string; libelle: string; avec: Compte; sans: Compte; ecart: number }[]
   simulation: { cle: string; libelle: string; departs: number; departsSimules: number; effectif: number }[]
 }
-type Groupes = { partDeparts: number; groupeMinimum: number; masques: number; groupes: Groupe[] }
+export type Groupes = { partDeparts: number; groupeMinimum: number; masques: number; groupes: Groupe[] }
 
 // Pistes écrites à l'avance, une par constat. Elles portent sur le travail, jamais sur une personne.
 const PISTES: Record<string, string> = {
@@ -161,7 +161,7 @@ function VueGroupe({ g, d }: { g: Groupe; d: Groupes }) {
               Aux {entier(g.presents)} salariés présents de ce groupe, sans exception. Personne n’est choisi par un calcul,
               et chacun peut refuser.
             </p>
-            <a className="ac-bouton" href="/echange">
+            <a className="ac-bouton" href={`/echange?groupe=${g.cle}`}>
               Préparer l’échange
             </a>
           </div>

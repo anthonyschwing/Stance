@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { lireFiches } = require('../lib/demo');
+const { vueGroupes } = require('../lib/groupes');
 const { generer, SORTIE } = require('../scripts/accueil-donnees.js');
 
 const d = generer();
@@ -9,13 +11,9 @@ test('totaux du fichier IBM', () => {
   assert.deepEqual([d.total, d.partis, d.presents], [1470, 237, 1233]);
 });
 
-test('les barres : des groupes de 20 personnes au moins', () => {
-  assert.equal(d.barres.length, 24);
-  for (const b of d.barres) {
-    assert.deepEqual(Object.keys(b).sort(), ['departs', 'effectif', 'part', 'poste', 'tranche']);
-    assert.ok(b.effectif >= 20);
-    assert.equal(b.part, Math.round((1000 * b.departs) / b.effectif) / 10);
-  }
+test('les barres : les mêmes groupes que /api/v2/groupes', () => {
+  const { groupes } = vueGroupes(lireFiches());
+  assert.deepEqual(d.barres.map(b => [b.cle, b.effectif, b.departs, b.part]), groupes.map(g => [g.cle, g.effectif, g.departs, g.partDeparts]));
 });
 
 test('chiffres du Cockpit et de l\'exemple commercial, identiques à la maquette', () => {

@@ -11,7 +11,8 @@
 .ec-reponses label { position: relative; cursor: pointer; }
 .ec-reponses input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .ec-reponses span { display: flex; align-items: center; justify-content: center; min-height: 48px; height: 100%; padding: 6px; border: 1.5px solid var(--encre); border-radius: 12px; font-size: 15px; line-height: 1.25; text-align: center; }
-.ec-reponses label:hover span { background: var(--clair); }
+.ec-reponses span { background: var(--blanc); }
+.ec-reponses label:hover span { background: var(--lavande); }
 .ec-reponses input:checked + span { border-color: var(--violet); background: var(--violet); color: var(--blanc); font-weight: 600; }
 .ec-reponses input:focus-visible + span { outline: 3px solid var(--encre); outline-offset: 3px; }
 
@@ -29,6 +30,14 @@
 .ec-choix label { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; }
 .ec-choix select { height: 50px; padding: 0 14px; border: 1.5px solid var(--encre); border-radius: 12px; background: var(--blanc); color: var(--encre); font: inherit; font-weight: 400; }
 
+.ec-duo h3 { margin: 32px 0 14px; font-size: 22px; line-height: 1.3; }
+.ec-invites { margin-top: 20px; }
+.ec-retour { margin-top: 20px; }
+.ec-retour a { display: inline-block; padding: 4px 0; font-weight: 600; }
+.ec-etiquette { display: block; margin-bottom: 10px; font-weight: 600; }
+#invitation { display: block; width: 100%; padding: 18px 20px; border: 1.5px solid var(--encre); border-radius: 16px; background: var(--blanc); color: var(--encre); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; field-sizing: content; }
+.ec-copier { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 18px; }
+
 .ec-vues { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 48px; }
 .ec-vues dt { margin-bottom: 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
 .ec-regle { margin-top: 28px; font-size: 16px; }
@@ -42,5 +51,5 @@
 }
 @media print {
   .ec-duo { grid-template-columns: 1fr 1fr; gap: 6mm 10mm; }
-  .ec-imprimer { display: none; }
+  .ec-imprimer, .ec-copier { display: none; }
 }

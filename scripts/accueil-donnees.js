@@ -3,9 +3,8 @@
 // La page n'appelle ni Airtable, ni Claude, ni N8N : elle lit le fichier produit ici.
 const fs = require('node:fs');
 const path = require('node:path');
-const { GROUPE_MINIMUM, TRANCHES, calculerCockpit, dansTranche, estParti, lireFiches, taux } = require('../lib/demo');
+const { GROUPE_MINIMUM, calculerCockpit, estParti, lireFiches, taux } = require('../lib/demo');
 const { vueGroupes, vueParcours } = require('../lib/groupes');
-const { POSTES } = require('../lib/postes');
 
 const SORTIE = path.join(__dirname, '..', 'web', 'src', 'pages', 'accueil', 'donnees.json');
 
@@ -21,24 +20,14 @@ function calculerCommercial(fiches) {
   };
 }
 
-// Une barre par groupe : un poste et une tranche d'ancienneté, au moins 20 personnes.
-function calculerBarres(fiches) {
-  return Object.entries(POSTES).flatMap(([cle, poste]) => TRANCHES.flatMap(t => {
-    const g = fiches.filter(f => f.JobRole === cle && dansTranche(t)(f));
-    if (g.length < GROUPE_MINIMUM) return [];
-    return [{ poste, tranche: t.libelle, effectif: g.length, departs: g.filter(estParti).length, part: taux(g) }];
-  })).sort((a, b) => a.part - b.part || a.effectif - b.effectif)
-    // Ordre d'affichage mélangé, mais fixe : 7 est premier avec 24.
-    .map((_, i, l) => l[(i * 7) % l.length]);
-}
-
 function calculer(fiches) {
   const partis = fiches.filter(estParti).length;
   const { groupes } = vueGroupes(fiches);
   const commercial = vueParcours(fiches).services.find(s => s.libelle === 'Commercial');
   return {
     total: fiches.length, partis, presents: fiches.length - partis, groupeMinimum: GROUPE_MINIMUM,
-    barres: calculerBarres(fiches),
+    // Une barre par groupe, les mêmes que sur /groupes, du plus au moins touché.
+    barres: groupes.map(({ cle, service, tranche, effectif, departs, partDeparts }) => ({ cle, service, tranche, effectif, departs, part: partDeparts })),
     cockpit: calculerCockpit(fiches), commercial: calculerCommercial(fiches),
     // Le groupe montré en exemple, le même que sur /groupes.
     groupe: groupes.find(g => g.cle === 'commercial-0-2'), groupes: groupes.length,

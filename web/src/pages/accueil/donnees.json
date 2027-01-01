@@ -5,172 +5,76 @@
   "groupeMinimum": 20,
   "barres": [
     {
-      "poste": "Délégués médicaux",
-      "tranche": "3 à 5 ans",
-      "effectif": 32,
-      "departs": 0,
-      "part": 0
-    },
-    {
-      "poste": "Directeurs de production",
-      "tranche": "6 à 10 ans",
-      "effectif": 58,
-      "departs": 4,
-      "part": 6.9
-    },
-    {
-      "poste": "Techniciens de laboratoire",
-      "tranche": "6 à 10 ans",
-      "effectif": 66,
-      "departs": 10,
-      "part": 15.2
-    },
-    {
-      "poste": "Techniciens de laboratoire",
+      "cle": "commercial-0-2",
+      "service": "Commercial",
       "tranche": "0 à 2 ans",
-      "effectif": 88,
-      "departs": 35,
-      "part": 39.8
+      "effectif": 103,
+      "departs": 36,
+      "part": 35
     },
     {
-      "poste": "Techniciens de laboratoire",
-      "tranche": "11 ans et plus",
-      "effectif": 20,
-      "departs": 1,
-      "part": 5
+      "cle": "r-d-0-2",
+      "service": "R&D",
+      "tranche": "0 à 2 ans",
+      "effectif": 226,
+      "departs": 60,
+      "part": 26.5
     },
     {
-      "poste": "Chercheurs",
+      "cle": "commercial-3-5",
+      "service": "Commercial",
       "tranche": "3 à 5 ans",
-      "effectif": 107,
+      "effectif": 117,
+      "departs": 24,
+      "part": 20.5
+    },
+    {
+      "cle": "rh-3-5",
+      "service": "RH",
+      "tranche": "3 à 5 ans",
+      "effectif": 23,
+      "departs": 4,
+      "part": 17.4
+    },
+    {
+      "cle": "commercial-11-plus",
+      "service": "Commercial",
+      "tranche": "11 ans et plus",
+      "effectif": 82,
       "departs": 12,
-      "part": 11.2
+      "part": 14.6
     },
     {
-      "poste": "Chargés de ressources humaines",
-      "tranche": "3 à 5 ans",
-      "effectif": 20,
-      "departs": 4,
-      "part": 20
-    },
-    {
-      "poste": "Managers",
-      "tranche": "11 ans et plus",
-      "effectif": 54,
-      "departs": 2,
-      "part": 3.7
-    },
-    {
-      "poste": "Directeurs de production",
-      "tranche": "3 à 5 ans",
-      "effectif": 43,
-      "departs": 3,
-      "part": 7
-    },
-    {
-      "poste": "Chargés d’affaires",
-      "tranche": "11 ans et plus",
-      "effectif": 58,
-      "departs": 10,
-      "part": 17.2
-    },
-    {
-      "poste": "Représentants commerciaux",
-      "tranche": "0 à 2 ans",
-      "effectif": 48,
-      "departs": 21,
-      "part": 43.8
-    },
-    {
-      "poste": "Directeurs de recherche",
-      "tranche": "11 ans et plus",
-      "effectif": 33,
-      "departs": 2,
-      "part": 6.1
-    },
-    {
-      "poste": "Chargés d’affaires",
-      "tranche": "3 à 5 ans",
-      "effectif": 91,
-      "departs": 13,
-      "part": 14.3
-    },
-    {
-      "poste": "Chercheurs",
-      "tranche": "0 à 2 ans",
-      "effectif": 85,
+      "cle": "commercial-6-10",
+      "service": "Commercial",
+      "tranche": "6 à 10 ans",
+      "effectif": 144,
       "departs": 20,
-      "part": 23.5
+      "part": 13.9
     },
     {
-      "poste": "Directeurs de production",
-      "tranche": "11 ans et plus",
-      "effectif": 26,
-      "departs": 1,
-      "part": 3.8
-    },
-    {
-      "poste": "Délégués médicaux",
+      "cle": "r-d-6-10",
+      "service": "R&D",
       "tranche": "6 à 10 ans",
-      "effectif": 51,
-      "departs": 4,
-      "part": 7.8
+      "effectif": 286,
+      "departs": 34,
+      "part": 11.9
     },
     {
-      "poste": "Chercheurs",
-      "tranche": "6 à 10 ans",
-      "effectif": 80,
-      "departs": 14,
-      "part": 17.5
-    },
-    {
-      "poste": "Représentants commerciaux",
+      "cle": "r-d-3-5",
+      "service": "R&D",
       "tranche": "3 à 5 ans",
-      "effectif": 24,
-      "departs": 11,
-      "part": 45.8
+      "effectif": 294,
+      "departs": 32,
+      "part": 10.9
     },
     {
-      "poste": "Délégués médicaux",
+      "cle": "r-d-11-plus",
+      "service": "R&D",
       "tranche": "11 ans et plus",
-      "effectif": 30,
-      "departs": 2,
-      "part": 6.7
-    },
-    {
-      "poste": "Chargés d’affaires",
-      "tranche": "6 à 10 ans",
-      "effectif": 129,
-      "departs": 19,
-      "part": 14.7
-    },
-    {
-      "poste": "Chargés d’affaires",
-      "tranche": "0 à 2 ans",
-      "effectif": 48,
-      "departs": 15,
-      "part": 31.3
-    },
-    {
-      "poste": "Chercheurs",
-      "tranche": "11 ans et plus",
-      "effectif": 20,
-      "departs": 1,
-      "part": 5
-    },
-    {
-      "poste": "Managers",
-      "tranche": "6 à 10 ans",
-      "effectif": 20,
-      "departs": 2,
-      "part": 10
-    },
-    {
-      "poste": "Techniciens de laboratoire",
-      "tranche": "3 à 5 ans",
-      "effectif": 85,
-      "departs": 16,
-      "part": 18.8
+      "effectif": 155,
+      "departs": 7,
+      "part": 4.5
     }
   ],
   "cockpit": {

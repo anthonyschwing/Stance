@@ -6,13 +6,14 @@ import { useLecture } from "@/pages/commun/lecture"
 import { enumerer, type Marche, PARCOURS } from "@/pages/commun/textes"
 import { aAborder, DIMENSIONS, EXEMPLE } from "./dimensions"
 import { Etoile } from "./etoile"
+import { Invitation } from "./invitation"
 
 const REPONSES = ["Ça ne va pas", "Moyen", "Plutôt bien", "Ça va bien"]
 
 function Ressenti({ valeurs, changer, derniere }: { valeurs: number[]; changer: (k: number, v: number) => void; derniere: { k: number; tour: number } }) {
   const appuis = DIMENSIONS.filter((_, k) => valeurs[k] >= 3).map((d) => d.phrase)
   return (
-    <section className="ck-section">
+    <section className="ck-section ac-aplat-clair">
       <div className="ac-cadre ec-duo">
         <div>
           <Etoile valeurs={valeurs} choisie={derniere.k} tour={derniere.tour} />
@@ -26,8 +27,8 @@ function Ressenti({ valeurs, changer, derniere }: { valeurs: number[]; changer: 
           </div>
         </div>
         <div>
-          <h2>Comment je me sens au travail</h2>
-          <p>Le salarié remplit lui-même son étoile, avant l’échange. S’il préfère ne pas répondre, on parle sans elle.</p>
+          <h2>2. Le salarié dit comment il se sent</h2>
+          <p>Il remplit lui-même son étoile, avant l’échange. S’il préfère ne pas répondre, on parle sans elle. Les réponses affichées sont un exemple inventé&nbsp;: changez-les.</p>
           <div className="ec-reponses">
             {DIMENSIONS.map((d, k) => (
               <fieldset key={d.cle}>
@@ -53,10 +54,10 @@ function Ressenti({ valeurs, changer, derniere }: { valeurs: number[]; changer: 
 function Plan({ valeurs }: { valeurs: number[] }) {
   const points = aAborder(valeurs)
   return (
-    <section className="ck-section ac-aplat-clair" aria-live="polite">
+    <section className="ck-section" aria-live="polite">
       <div className="ac-cadre ec-duo">
         <div>
-          <h2>Questions pour ouvrir l’échange</h2>
+          <h2>3. Ouvrez la discussion</h2>
           <ul className="ec-liste">
             {(points.length ? points : [DIMENSIONS[0], DIMENSIONS[3]]).slice(0, 3).map((d) => (
               <li key={d.cle}>{d.question}</li>
@@ -64,7 +65,7 @@ function Plan({ valeurs }: { valeurs: number[] }) {
           </ul>
         </div>
         <div>
-          <h2>Une base pour son plan</h2>
+          <h2>4. Construisez son plan</h2>
           <table className="ec-table">
             <thead>
               <tr>
@@ -109,12 +110,12 @@ function Evolution() {
   const service = donnees.services.find((s) => s.libelle === choix.service) ?? donnees.services[0]
   const marche = service.marches.find((m) => m.niveau === choix.niveau) ?? service.marches[0]
   return (
-    <section className="ck-section">
+    <section className="ck-section ac-aplat-clair">
       <div className="ac-cadre ec-duo">
         <div>
           <div className="ck-intervient">
             <Arrivee nom="compass" />
-            <h2>Et pour évoluer&nbsp;?</h2>
+            <h2>5. Parlez d’évolution</h2>
           </div>
           <p>
             Compass montre le parcours habituel des collègues, d’un niveau de poste au suivant. C’est un repère pour
@@ -193,11 +194,12 @@ export function Echange() {
           <div className="ac-cadre">
             <h1>Construisez un plan avec chaque salarié.</h1>
             <p className="ck-chapeau">
-              L’échange est proposé à tout un groupe, et chacun peut refuser. Le plan part de ce que la personne dit, pas
-              d’un calcul. Les réponses ci-dessous sont un exemple inventé&nbsp;: changez-les.
+              Du message d’invitation jusqu’aux actions. Chacun peut refuser, et le plan part de ce que la personne dit,
+              pas d’un calcul.
             </p>
           </div>
         </section>
+        <Invitation />
         <Ressenti valeurs={valeurs} changer={changer} derniere={derniere} />
         <Plan valeurs={valeurs} />
         <Evolution />

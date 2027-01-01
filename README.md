@@ -50,7 +50,7 @@ L'aperçu LinkedIn et les descriptions pour Google sont dans les fichiers `web/*
 Depuis le 31 décembre 2026, aucun salarié n'a de score ni de fiche. `/salaries` renvoie à `/groupes`, et `/api/v2/salaries` répond 410.
 
 - `/groupes` et `/groupes/:cle` (`web/src/pages/groupes/`) : un groupe est un service et une tranche d'ancienneté, 20 personnes au moins. Part de départs, facteurs avec et sans, « Et si on agissait ? », pistes écrites à l'avance.
-- `/echange` (`web/src/pages/echange/`) : l'étoile que le salarié remplit lui-même, les questions, une base de plan et les parcours de Compass. Rien n'est enregistré ni envoyé, aucun total n'est calculé.
+- `/echange` et `/echange?groupe=:cle` (`web/src/pages/echange/`) : l'invitation à copier, la même pour tout le groupe, l'étoile que le salarié remplit lui-même, les questions, une base de plan et les parcours de Compass. Rien n'est enregistré ni envoyé, aucun total n'est calculé.
 
 ## Chiffres : une seule source
 

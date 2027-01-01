@@ -13,7 +13,24 @@ test('groupes : la liste, un groupe, puis l’échange', async ({ page }) => {
   await expect(page.locator('.gr-simulation li').first()).toContainText('25 départs au lieu de 36');
   expect(await page.locator('main').innerText()).not.toMatch(/score|risque|salarié n°/i);
   await page.getByRole('link', { name: 'Préparer l’échange' }).click();
-  await expect(page).toHaveURL(/\/echange$/);
+  await expect(page).toHaveURL(/\/echange\?groupe=commercial-0-2$/);
+  await expect(page.getByRole('combobox', { name: 'Groupe' })).toHaveValue('commercial-0-2');
+  await expect(page.getByText('67 salariés présents à inviter')).toBeVisible();
+});
+
+test('invitation : le même message pour tout le groupe, sans chiffre de départ, et copiable', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/echange?groupe=inconnu');
+  const message = page.getByLabel('Le message, le même pour tous');
+  await page.getByRole('combobox', { name: 'Groupe' }).selectOption('r-d-11-plus');
+  await expect(page).toHaveURL(/groupe=r-d-11-plus$/);
+  await expect(message).toHaveValue(/service R&D qui ont 11 ans d’ancienneté ou plus/);
+  const texte = await message.inputValue();
+  expect(texte).toContain('Vous pouvez refuser');
+  expect(texte).not.toMatch(/%|départ|risque|score/);
+  await page.getByRole('button', { name: 'Copier le message' }).click();
+  await expect(page.getByText('Message copié.')).toBeVisible();
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, '')).toBe(texte);
 });
 
 test('groupe inconnu ou trop petit : un message clair', async ({ page }) => {
@@ -45,7 +62,7 @@ for (const width of [360, 768, 1280]) for (const [nom, adresse] of [['groupes', 
   test(`${nom}, ${width} px : contrastes et débordement`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(adresse);
-    await expect(page.locator(nom === 'echange' ? '.ec-choix' : 'main h1')).toBeVisible();
+    await expect(page.locator(nom === 'echange' ? '.ec-choix >> nth=1' : 'main h1')).toBeVisible();
     await page.waitForLoadState('networkidle');
     const m = await page.evaluate(controler);
     expect([m.faibles, m.interdits, m.deborde]).toEqual([[], 0, 0]);
