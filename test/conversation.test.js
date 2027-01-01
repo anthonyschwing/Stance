@@ -3,7 +3,7 @@ process.env.ANTHROPIC_API_KEY = 'cle-de-test';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { accepter, repondre } = require('../lib/conversation');
-const { ARTICLES, chercher } = require('../lib/documents');
+const { ARTICLES, chercher, lire } = require('../lib/documents');
 const { vueTableau } = require('../lib/tableau');
 const { CRITERES } = require('../lib/outils');
 const app = require('../server.js');
@@ -41,6 +41,9 @@ test('documents : la recherche trouve le bon article, ou rien', () => {
   assert.equal(premier('heures supplémentaires des nouveaux arrivés'), 'heures-4');
   assert.deepEqual(chercher('stagiaires'), []);
   assert.deepEqual(chercher(''), []);
+  // Le document trouvé est lu en entier : l'article sur les 4 semaines est toujours sous les yeux de l'agent.
+  assert.ok(lire('heures supplémentaires').some(a => a.cle === 'heures-3'));
+  assert.deepEqual(lire('stagiaires'), []);
   assert.equal(new Set(ARTICLES.map(a => a.cle)).size, ARTICLES.length);
 });
 
@@ -121,6 +124,12 @@ test('conversation : trop petit groupe, l’agent le sait et change de piste ; u
   assert.equal(dernier().is_error, true);
   suite = [dire('Avec plaisir.')];
   assert.equal((await repondre({ question: 'Merci !' })).calculs, 0);
+});
+
+test('une durée donnée par le visiteur peut être reprise, pas une autre', async () => {
+  suite = [fouiller('heures supplémentaires'), dire('Depuis cinq mois, son manager fait le point.', { sources: ['heures-3'] }), dire('Après un mois, son manager fait le point avec lui.', { sources: ['heures-3'] })];
+  await repondre({ question: 'Il fait des heures supplémentaires depuis un mois, que faire ?' });
+  assert.match(dernier().content, /« 5 mois » ne figure pas/);
 });
 
 test('un vrai chiffre dans une phrase fausse est refusé, pour tous les agents', async () => {
