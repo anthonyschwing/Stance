@@ -63,21 +63,19 @@ test('accueil : Poser une question ouvre Ask Stance', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
-test('accueil : les barres signalées atteignent la ligne, les autres non', async ({ page }) => {
+test('accueil : en violet, les groupes au-dessus de la moyenne, et le détail au clic', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const seuil of [10, 20, 35]) {
-    await page.locator('#seuil').fill(String(seuil));
-    const ecarts = await page.evaluate(() => {
-      const ligne = document.querySelector('.ac-ligne').getBoundingClientRect().top;
-      return [...document.querySelectorAll('.ac-barre')].map(b => ({
-        signalee: b.classList.contains('ac-barre-penchee'),
-        depasse: b.querySelector('.ac-trait').getBoundingClientRect().top <= ligne + 2,
-      }));
-    });
-    expect(ecarts.length).toBe(24);
-    for (const e of ecarts) expect(e.depasse).toBe(e.signalee);
-  }
+  const barres = await page.evaluate(() => {
+    const ligne = document.querySelector('.ac-ligne').getBoundingClientRect().top;
+    return [...document.querySelectorAll('.ac-barre')].map(b => [b.classList.contains('ac-barre-penchee'), b.querySelector('.ac-trait').getBoundingClientRect().top <= ligne + 1]);
+  });
+  expect(barres).toHaveLength(24);
+  for (const [violette, depasse] of barres) expect(depasse).toBe(violette);
+  expect(barres.filter(([v]) => v)).toHaveLength(9);
+  await expect(page.locator('input[type="range"]')).toHaveCount(0);
+  await page.getByRole('radio', { name: /Chercheurs, 0 à 2 ans/ }).click();
+  await expect(page.locator('.ac-detail h2')).toHaveText('Chercheurs');
 });
 
 test('accueil : les agents suivent la souris du regard, sauf animations réduites', async ({ page }) => {
