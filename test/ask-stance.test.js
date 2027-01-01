@@ -82,6 +82,8 @@ test('nombres écrits : ils viennent tous du calcul', () => {
   const r = calcul({ grouper_par: 'Department' });
   const ecrire = texte => nombresInconnus(texte, r);
   assert.deepEqual(ecrire('L’équipe commerciale : 20,6 % de départs, contre 16,1\u00a0% sur 1 470 salariés.'), []);
+  assert.deepEqual(ecrire('Le Commercial est à 20,6 contre 13,8 % en R&D.'), []);
+  assert.deepEqual(ecrire('Le Commercial est à 20,7 contre 13,8 % en R&D.'), ['20,7']);
   assert.deepEqual(ecrire('De 0 à 2 ans d’ancienneté, 35 % de départs.'), []);
   assert.deepEqual(ecrire('Environ 21 % de départs, 237 %, et 999 salariés.'), ['21 %', '237 %', '999']);
 });

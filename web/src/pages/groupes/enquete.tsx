@@ -69,7 +69,7 @@ export function Enquete({ groupe, groupes, titre, texte }: { groupe?: string; gr
               {conclusion && <CompteRendu c={conclusion} groupes={groupes} />}
             </Travail>
             {!etapes.length && !enCours && !erreur && (
-              <p className="ck-note">Environ 20 secondes. Elle ne reçoit que des totaux de groupes d’au moins 20 personnes.</p>
+              <p className="ck-note">Une dizaine de secondes. Elle ne reçoit que des totaux de groupes d’au moins 20 personnes.</p>
             )}
           </>
         )}
