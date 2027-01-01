@@ -41,6 +41,16 @@ test('il explore, compare, puis propose des postes comparés', async () => {
   for (const m of envoye.matchAll(/personnes_en_poste\\*":(\d+)/g)) assert.ok(+m[1] >= 20);
 });
 
+test('un niveau plus bas n’est pas une prise de responsabilités', async () => {
+  const DE = cle('Chargé d’affaires', 2), BAS = cle('Chargé de ressources humaines', 1), HAUT = cle('Chargé d’affaires', 3);
+  const de = arrivee => ['comparer_postes', { intention, depart: DE, arrivee }];
+  suite = [de(BAS), de(HAUT), de(B), proposer([piste(HAUT), piste(BAS)]), proposer([piste(HAUT), piste(B)])];
+  await orienter({ poste: DE, souhait: 'responsabilites' });
+  assert.match(appels.at(-1).messages.at(-1).content[0].content, /niveau plus bas/);
+  suite = [de(BAS), de(HAUT), de(B), proposer([piste(HAUT), piste(BAS)])];
+  assert.equal((await orienter({ poste: DE, souhait: 'metier' })).pistes.length, 2);
+});
+
 test('conditions : le taux de l’entreprise et le sens de l’écart sont donnés', async () => {
   suite = [['regarder_conditions', { intention, poste: cle('Chargé d’affaires', 3) }], comparer(A), comparer(B), proposer([piste(A), piste(B)])];
   await lancer();
