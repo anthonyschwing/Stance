@@ -19,17 +19,17 @@ globalThis.fetch = async (url, options = {}) => {
   const [name, input] = force && suivant[0] !== force ? [force, CONCLUSION[1]] : suivant;
   return new Response(JSON.stringify({ content: [{ type: 'tool_use', id: `t${appels.length}`, name, input }], stop_reason: 'tool_use' }), { status: 200 });
 };
-const S = { champ: 'Department', valeurs: ['Sales'] };
-const A = { champ: 'Anciennete', valeurs: ['0 à 2 ans'] };
-const comparer = (filtres, decouper_par, intention = 'Je regarde où les départs se concentrent.') => ['comparer_groupes', { intention, filtres, decouper_par }];
-const tester = filtres => ['tester_conditions', { intention: 'Je cherche ce qui change dans ce groupe.', filtres }];
+const S = { service: ['Commercial'] };
+const SA = { ...S, anciennete: ['0 à 2 ans'] };
+const comparer = (groupe, decouper_par, intention = 'Je regarde où les départs se concentrent.') => ['comparer_groupes', { intention, groupe, decouper_par }];
+const tester = groupe => ['tester_conditions', { intention: 'Je cherche ce qui change dans ce groupe.', groupe }];
 const CONCLUSION = ['conclure', {
   constat: 'Au Commercial, 35 % des salariés de 0 à 2 ans sont partis, contre 16,1 % dans toute l’entreprise.',
   hypothese: 'Les heures supplémentaires pourraient jouer : 62,1 % de départs avec, 24,3 % sans.',
   verification: 'J’ai comparé les services avant de regarder ce groupe.',
   piste: 'Revoir la charge des premiers mois.', question: 'Qu’est-ce qui déborde dans vos semaines ?', limite: 'Un écart n’est pas une cause prouvée.', groupe: 'commercial-0-2',
 }];
-const ENQUETE = [comparer([], 'Department'), comparer([S], 'Anciennete'), tester([S, A]), CONCLUSION];
+const ENQUETE = [comparer({}, 'service'), comparer(S, 'anciennete'), tester(SA), CONCLUSION];
 
 let base;
 let serveur;
@@ -53,7 +53,7 @@ test('elle choisit ses étapes, reçoit chaque résultat, puis conclut', async (
 });
 
 test('Claude ne reçoit que des groupes de 20 personnes au moins', async () => {
-  suite = [comparer([S], 'JobRole'), comparer([{ champ: 'Department', valeurs: ['Human Resources'] }], 'Anciennete'), tester([S, A]), CONCLUSION];
+  suite = [comparer(S, 'poste'), comparer({ service: ['RH'] }, 'anciennete'), tester(SA), CONCLUSION];
   await enqueter();
   for (const m of appels.at(-1).messages.filter(x => Array.isArray(x.content) && x.content[0].type === 'tool_result')) {
     JSON.parse(m.content[0].content, (k, v) => { if (k === 'effectif') assert.ok(v >= 20, String(v)); return v; });
@@ -62,12 +62,13 @@ test('Claude ne reçoit que des groupes de 20 personnes au moins', async () => {
 });
 
 test('groupe trop petit ou valeur inconnue : elle est prévenue, et l’enquête continue', async () => {
-  suite = [tester([{ champ: 'Department', valeurs: ['Human Resources'] }, A]), comparer([{ champ: 'Department', valeurs: ['Marketing'] }], 'JobRole'), ...ENQUETE];
+  suite = [tester({ service: ['RH'], anciennete: ['0 à 2 ans'] }), comparer({ service: ['Marketing'] }, 'poste'), ...ENQUETE];
   const etapes = [];
   await enqueter({ surEtape: e => etapes.push(e) });
   assert.equal(etapes.length, 3);
   assert.equal(appels[1].messages.at(-1).content[0].is_error, true);
   assert.match(appels[1].messages.at(-1).content[0].content, /ne désigner personne/);
+  assert.match(appels[2].messages.at(-1).content[0].content, /Valeurs possibles : Commercial, RH, R&D|Valeurs possibles : .*Commercial/);
 });
 
 test('conclusion trop rapide, chiffre inventé ou personne visée : refusée', async () => {
@@ -82,7 +83,7 @@ test('conclusion trop rapide, chiffre inventé ou personne visée : refusée', a
 });
 
 test('elle ne tourne jamais en rond : la fin est imposée', async () => {
-  suite = [comparer([], 'Department')];
+  suite = [comparer({}, 'service')];
   const c = await enqueter().catch(e => e);
   assert.ok(appels.length <= ETAPES_MAX + 3);
   assert.equal(appels[ETAPES_MAX].tool_choice.name, 'conclure');
@@ -90,7 +91,7 @@ test('elle ne tourne jamais en rond : la fin est imposée', async () => {
 });
 
 test('une phrase d’étape avec un chiffre inventé n’est pas montrée', async () => {
-  suite = [comparer([], 'Department', 'Je vois 77 % de départs.'), ...ENQUETE.slice(1)];
+  suite = [comparer({}, 'service', 'Je vois 77 % de départs.'), ...ENQUETE.slice(1)];
   const etapes = [];
   await enqueter({ surEtape: e => etapes.push(e) });
   assert.deepEqual([etapes[0].intention, typeof etapes[1].intention], [null, 'string']);
