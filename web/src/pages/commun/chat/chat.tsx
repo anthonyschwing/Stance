@@ -279,7 +279,7 @@ export function Chat() {
             autoComplete="off"
             maxLength={MAX}
             value={question}
-            placeholder={enGrand && tableau ? "Ajoute la satisfaction" : echanges.some((e) => e.reponse) ? "Et en R&D ?" : "Votre question"}
+            placeholder={enGrand && tableau ? "Ajoute les déplacements" : echanges.some((e) => e.reponse) ? "Et en R&D ?" : "Votre question"}
             onChange={(e) => setQuestion(e.target.value)}
           />
           <button type="submit" className="ac-bouton" aria-disabled={occupe}>

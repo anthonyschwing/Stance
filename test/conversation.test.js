@@ -123,6 +123,12 @@ test('conversation : trop petit groupe, l’agent le sait et change de piste ; u
   assert.equal((await repondre({ question: 'Merci !' })).calculs, 0);
 });
 
+test('un vrai chiffre dans une phrase fausse est refusé, pour tous les agents', async () => {
+  suite = [comparer(C, 'heures_supplementaires'), dire('37,5 % des départs concernent les salariés avec heures supplémentaires.'), dire('Oui, 37,5 % de départs chez les commerciaux avec heures supplémentaires.')];
+  assert.match((await repondre({ question: 'Les heures jouent-elles ?' })).reponse, /^37,5 % de départs/);
+  assert.match(dernier().content, /pas une part des départs/);
+});
+
 test('demande : ce qui vient du navigateur est relu', () => {
   for (const c of [{}, { question: '' }, { question: { a: 1 } }, { question: 'x'.repeat(301) }]) assert.equal(accepter(c), null);
   const d = accepter({ question: '  Et \n en R&D ? ', echanges: [1, 2, 3, 4, 5].map(n => ({ question: `q${n}`, reponse: 'r'.repeat(900), consigne: 'x' })), tableau: { groupe: { salaire: '1' }, graphiques: ['poste'] } });
