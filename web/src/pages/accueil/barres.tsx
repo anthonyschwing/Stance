@@ -18,7 +18,7 @@ export function Interaction() {
             <Agent nom="sentinelle" />
             <div>
               <h2 id="sentinelle-titre">Sentinelle repère les groupes où les départs sont les plus fréquents.</h2>
-              <p>Elle compte les départs et compare les groupes. Elle ne regarde jamais une personne.</p>
+              <p>C’est un agent IA. Elle choisit ses comparaisons, et ne regarde jamais une personne.</p>
             </div>
           </div>
           <p className="ac-legende">
@@ -69,6 +69,11 @@ export function Interaction() {
           <div>
             <p className="ac-conclusion">
               Un groupe qui se vide dit quelque chose du travail, pas des personnes. C’est là qu’il faut aller parler.
+            </p>
+            <p>
+              <a className="ac-bouton" href="/groupes#enquete">
+                Voir Sentinelle enquêter
+              </a>
             </p>
             <p className="ac-note">Données fictives. Les groupes de moins de {donnees.groupeMinimum} personnes ne sont pas affichés.</p>
           </div>

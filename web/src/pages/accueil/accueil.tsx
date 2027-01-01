@@ -20,9 +20,9 @@ const { groupe } = donnees
 const heures = groupe.facteurs.find((f) => f.cle === "heures")!
 
 const EQUIPE: { nom: NomAgent; lien: string; titre: string; role: string }[] = [
-  { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "compare les groupes. C’est un calcul, sans IA." },
-  { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions, avec l’IA." },
-  { nom: "compass", lien: "#compass", titre: "Compass", role: "montre les évolutions possibles. C’est un calcul, sans IA." },
+  { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "enquête sur les départs, groupe par groupe." },
+  { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions." },
+  { nom: "compass", lien: "#compass", titre: "Compass", role: "montre les évolutions possibles." },
 ]
 
 // Le même exemple inventé que sur la page Échange.
@@ -340,8 +340,9 @@ export function Accueil() {
                 Avec Stance, je veux alléger leur charge de travail, pour leur rendre une partie de ce temps.
               </p>
               <p className="ac-local">
-                J’ai conçu Stance avec Claude Code pour le développement et l’API Claude pour les réponses d’Ask Stance. Sentinelle
-                et Compass ont d’abord tourné sur N8N et Airtable. Aujourd’hui, ce sont des calculs, sans IA.
+                J’ai conçu Stance avec Claude Code pour le développement et l’API Claude pour l’IA. Ask Stance répond aux
+                questions. Sentinelle est un agent&nbsp;: elle choisit elle-même ses calculs. Compass compare des parcours,
+                sans IA pour l’instant.
               </p>
               {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
             </div>

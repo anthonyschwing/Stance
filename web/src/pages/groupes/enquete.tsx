@@ -78,7 +78,11 @@ export function Enquete({ groupe, groupes, titre, texte }: { groupe?: string; gr
   const [erreur, setErreur] = useState("")
   const [enCours, setEnCours] = useState(false)
   const arret = useRef<AbortController>(undefined)
-  useEffect(() => () => arret.current?.abort(), [])
+  useEffect(() => {
+    // La section n'existe qu'une fois les groupes chargés : le navigateur ne peut pas y aller seul.
+    if (location.hash === "#enquete") document.getElementById("enquete")?.scrollIntoView()
+    return () => arret.current?.abort()
+  }, [])
   const importe = lireImporte()
 
   async function lancer() {

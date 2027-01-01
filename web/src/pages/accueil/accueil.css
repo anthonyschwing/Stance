@@ -285,3 +285,5 @@ html:has(.ac-fixe) { scroll-padding-top: 92px; }
 @media (max-width: 480px) {
   .ac-barre { grid-template-columns: 8em 1fr; gap: 6px 12px; }
 }
+
+.ac-conclusion + p { margin-top: 24px; }
