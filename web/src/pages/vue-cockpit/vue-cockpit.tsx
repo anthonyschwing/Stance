@@ -76,7 +76,7 @@ function Sections({ donnees }: { donnees: Cockpit }) {
                 <th scope="col">Service</th>
                 <th scope="col">Salariés</th>
                 <th scope="col">Départs</th>
-                <th scope="col">Pourcentage</th>
+                <th scope="col">En&nbsp;%</th>
               </tr>
             </thead>
             <tbody>

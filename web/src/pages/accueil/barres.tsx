@@ -58,7 +58,7 @@ export function Interaction() {
             onKeyDown={auClavier}
           >
             <span className="ac-ligne" aria-hidden="true" style={{ "--s": MOYENNE / PLEINE } as React.CSSProperties}>
-              <span>Moyenne de l’entreprise, {pourcent(MOYENNE)}</span>
+              <span>Moyenne, {pourcent(MOYENNE)}</span>
             </span>
             {BARRES.map((b) => (
               <button
