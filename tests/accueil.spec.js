@@ -8,7 +8,7 @@ test('accueil : on explique avant de montrer', async ({ page }) => {
     'Voyez où vos salariés décrochent, et pourquoi.',
     'Comment ça marche',
     'Trois agents, chacun son rôle.',
-    'Sentinelle repère les groupes où l’on part le plus.',
+    'Sentinelle repère les groupes où les départs sont les plus fréquents.',
     'Représentants commerciaux',
     'Voyez où l’entreprise perd ses salariés.',
     'Puis construisez un plan avec chacun.',

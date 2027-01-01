@@ -117,7 +117,7 @@ function VueGroupe({ g, d }: { g: Groupe; d: Groupes }) {
           {g.facteurs.length > 0 ? (
             <>
               <Facteurs facteurs={g.facteurs.map((f) => ({ ...f, avec: f.avec.partDeparts, sans: f.sans.partDeparts }))} />
-              <p className="ck-note">Part de départs avec et sans. Un écart observé n’est pas une cause prouvée.</p>
+              <p className="ck-note">Pourcentage de départs, avec et sans. Un écart observé n’est pas une cause prouvée.</p>
             </>
           ) : (
             <p>Rien ne ressort nettement, ou les groupes à comparer comptent moins de {d.groupeMinimum} personnes.</p>

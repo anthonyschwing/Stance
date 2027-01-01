@@ -10,7 +10,7 @@ const ANCRE = "#demander"
 const SUGGESTIONS = [
   "Quelle équipe perd le plus de monde, et pourquoi ?",
   "Les heures supplémentaires jouent-elles un rôle chez les commerciaux ?",
-  "À quelle ancienneté part-on le plus ?",
+  "À quelle ancienneté les départs sont-ils les plus fréquents ?",
 ]
 
 type Echange = { id: number; question: string; reponse?: Reponse; erreur?: string }

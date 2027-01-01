@@ -36,7 +36,7 @@ function Sections({ donnees }: { donnees: Cockpit }) {
           <h2 id="carte-titre">Où les départs se concentrent</h2>
           <Carte carte={donnees.carte} titreId="carte-titre" />
           <p className="ck-note">
-            Part de départs, selon le service et l’ancienneté. Les groupes de moins de {donnees.carte.groupeMinimum}{" "}
+            Pourcentage de départs, selon le service et l’ancienneté. Les groupes de moins de {donnees.carte.groupeMinimum}{" "}
             personnes ne sont pas affichés.
           </p>
         </div>
@@ -76,7 +76,7 @@ function Sections({ donnees }: { donnees: Cockpit }) {
                 <th scope="col">Service</th>
                 <th scope="col">Salariés</th>
                 <th scope="col">Départs</th>
-                <th scope="col">Part</th>
+                <th scope="col">Pourcentage</th>
               </tr>
             </thead>
             <tbody>

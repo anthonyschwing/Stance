@@ -20,7 +20,7 @@ const { groupe } = donnees
 const heures = groupe.facteurs.find((f) => f.cle === "heures")!
 
 const EQUIPE: { nom: NomAgent; lien: string; titre: string; role: string }[] = [
-  { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "repère les groupes où l’on part le plus." },
+  { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "repère où les départs sont les plus fréquents." },
   { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions." },
   { nom: "compass", lien: "#compass", titre: "Compass", role: "montre les évolutions possibles." },
 ]
@@ -116,7 +116,7 @@ export function Accueil() {
             <h1>Voyez où vos salariés décrochent, et pourquoi.</h1>
             <div>
               <p>
-                Stance montre aux RH et aux managers les groupes où l’on part le plus, puis les aide à construire un
+                Stance montre aux RH et aux managers les groupes où les départs sont les plus fréquents, puis les aide à construire un
                 plan avec chacun. Un projet personnel d’Anthony Schwing, présenté ici avec des données fictives.
               </p>
               <div className="ac-actions">
@@ -253,7 +253,7 @@ export function Accueil() {
                 </div>
               </dl>
               <p className="ac-carte-titre" id="carte-titre">
-                Part de départs, selon le service et l’ancienneté
+                Pourcentage de départs, selon le service et l’ancienneté
               </p>
               <Carte carte={cockpit} titreId="carte-titre" />
             </div>

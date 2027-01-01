@@ -41,13 +41,14 @@ export function Interaction() {
           <div className="ag-message">
             <Agent nom="sentinelle" />
             <div>
-              <h2 id="sentinelle-titre">Sentinelle repère les groupes où l’on part le plus.</h2>
+              <h2 id="sentinelle-titre">Sentinelle repère les groupes où les départs sont les plus fréquents.</h2>
               <p>Elle compte les départs et compare les groupes. Elle ne regarde jamais une personne.</p>
             </div>
           </div>
           <p className="ac-legende">
-            Chaque barre est un groupe de salariés fictifs&nbsp;: même poste, même ancienneté. Plus elle est haute, plus on
-            y est parti. En violet, les groupes au-dessus de la moyenne. Cliquez sur une barre pour voir le détail.
+            Chaque barre est un groupe de salariés qui ont le même poste et la même ancienneté. Sa hauteur montre le
+            pourcentage d’entre eux qui a quitté l’entreprise. En violet, les groupes au-dessus de la moyenne. Cliquez sur
+            une barre pour voir le détail.
           </p>
           <div
             ref={groupe}
@@ -57,7 +58,7 @@ export function Interaction() {
             onKeyDown={auClavier}
           >
             <span className="ac-ligne" aria-hidden="true" style={{ "--s": MOYENNE / PLEINE } as React.CSSProperties}>
-              <span>Moyenne, {pourcent(MOYENNE)}</span>
+              <span>Moyenne de l’entreprise, {pourcent(MOYENNE)}</span>
             </span>
             {BARRES.map((b) => (
               <button
@@ -103,15 +104,15 @@ export function Interaction() {
                 <b>{entier(active.effectif)}</b>
               </li>
               <li>
-                <span>Départs</span>
+                <span>Ont quitté l’entreprise</span>
                 <b>{entier(active.departs)}</b>
               </li>
               <li>
-                <span>Part de départs</span>
+                <span>Soit</span>
                 <b>{pourcent(active.part)}</b>
               </li>
               <li>
-                <span>Dans toute l’entreprise</span>
+                <span>Moyenne de l’entreprise</span>
                 <b>{pourcent(MOYENNE)}</b>
               </li>
             </ul>
