@@ -12,7 +12,7 @@ Plateforme HR Analytics : dashboard Express/React (`server.js` + `assets/`) et l
 
 ## Architecture Ask Stance
 
-Le chatbot (`web/src/pages/commun/chat/`) appelle `POST /api/v2/demander`, géré par `lib/ask-stance.js`. Voir « Chiffres : une seule source ».
+L'agent (`lib/conversation.js`, écran dans `web/src/pages/commun/chat/`) répond à `POST /api/v2/demander`. Voir « Chiffres : une seule source ».
 
 L'ancien Ask Stance, un RAG en Python (`rag/`, `api/ask.py`), est fermé depuis le 28 décembre 2026 : `/api/ask` et `/api/rag-ask` répondent 410 et la fonction Python n'est plus déployée. Le code et l'index restent dans le dépôt, pour une éventuelle version 2.
 
@@ -59,7 +59,9 @@ Depuis le 31 décembre 2026, aucun salarié n'a de score ni de fiche. `/salaries
 - `GET /api/v2/groupes` : les groupes, leurs facteurs et la simulation.
 - `GET /api/v2/parcours` : valeurs du milieu d'un niveau de poste au suivant, par service.
 - Nulle part un salarié seul, ni un chiffre sous 20 personnes.
-- `POST /api/v2/demander` `{ question, precedentes }` (trois questions précédentes au plus) : Ask Stance, dans `lib/ask-stance.js`. Claude (`claude-haiku-5-5`, clé `ANTHROPIC_API_KEY`) traduit la question en calcul, le serveur calcule sur le fichier IBM, Claude rédige, et tout nombre absent du calcul fait refuser la réponse. 15 questions par heure et par visiteur, 300 par jour, comptées en mémoire par instance du serveur.
+- `POST /api/v2/demander` `{ question, echanges, tableau }` : Ask Stance, l'agent de la conversation (`lib/conversation.js`). Il choisit ses outils : deux calculs (`lib/outils.js`, communs avec Sentinelle), une recherche dans les documents fictifs (`lib/documents.js`, recherche par mots BM25, sans index à reconstruire) et la construction d'un tableau de bord (`lib/tableau.js`). Réponse en NDJSON, une ligne par étape. Refusés par le code : un nombre absent des calculs, une durée absente des extraits, une source inconnue. 25 demandes par heure et par visiteur, 300 par jour, comptées en mémoire par instance du serveur.
+- `POST /api/v2/tableau` `{ groupe, graphiques }` : le tableau de bord, recalculé à chaque clic, sans appel à Claude. Un groupe de moins de 20 personnes est réuni à son voisin : dans un graphique, la somme des barres redonne toujours le total, donc rien ne se retrouve par soustraction. En croisant plusieurs écrans, une déduction reste possible.
+- `GET /api/v2/documents` : les documents fictifs, pour ouvrir l'extrait cité.
 
 ## Les agents : Sentinelle et Compass
 

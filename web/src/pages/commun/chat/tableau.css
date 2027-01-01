@@ -1,0 +1,82 @@
+/* Le tableau de bord d'Ask Stance, et le document cité. */
+.tb, .dc { max-width: 1040px; margin: 0 auto; }
+.tb button { font: inherit; color: inherit; cursor: pointer; }
+.tb .ac-bouton { color: var(--blanc); font-weight: 600; }
+.tb-tete { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; }
+.tb-tete h2, .dc h2 { flex: 1 1 320px; max-width: 18em; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.025em; }
+
+.tb-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; margin-top: 28px; padding: 28px 32px; border-radius: 24px; background: var(--lavande); }
+.tb-cent { flex: 0 1 300px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; }
+.tb-cent span { height: 22px; border-radius: 5px; background: var(--blanc); transition: background-color 300ms; }
+.tb-cent .tb-parti { background: var(--violet); }
+.tb-resume > div:last-child { flex: 1 1 260px; }
+.tb-fort { margin-bottom: 6px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
+
+.tb-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 28px; }
+.tb-outils > p { font-weight: 600; }
+.tb-outils > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tb .tb-filtre { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--violet); color: var(--blanc); font-weight: 600; text-align: left; }
+.tb .tb-filtre:hover { background: var(--encre); }
+.tb-mesure { display: inline-flex; border: 1.5px solid var(--encre); border-radius: 24px; overflow: hidden; }
+.tb .tb-mesure button { min-height: 44px; padding: 0 18px; border: 0; background: var(--blanc); font-weight: 600; }
+.tb .tb-mesure button[aria-pressed="true"] { background: var(--encre); color: var(--blanc); }
+.tb-mesure button:focus-visible { outline-color: var(--violet); outline-offset: -4px; border-radius: 22px; }
+
+.tb-graphiques { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px 48px; margin-top: 28px; }
+.tb-graphique { padding-top: 12px; border-top: 1.5px solid var(--encre); }
+.tb-titre { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.tb-graphique h3 { font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; }
+.tb-titre button { font-size: 15px; }
+.tb-constat { font-size: 16px; }
+.tb-barres { display: grid; gap: 6px; margin-top: 12px; }
+.tb-barres button { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 4px 10px; width: 100%; padding: 4px 0; border: 0; background: none; text-align: left; }
+.tb-nom { font-weight: 600; }
+.tb-barres button:hover .tb-nom { text-decoration: underline; text-underline-offset: 4px; }
+.tb-base { font-size: 15px; color: var(--gris); white-space: nowrap; }
+.tb-barre { grid-column: 1 / -1; width: max(2%, 100% * var(--part)); height: 20px; border-radius: 10px; background: #a98bee; transition: width 300ms ease-out, height 300ms ease-out, background-color 200ms; }
+.tb-forte .tb-barre { background: var(--violet); }
+.tb-pale .tb-barre { background: var(--lavande); }
+/* L'ancienneté se lit de gauche à droite, comme le temps. */
+.tb-colonnes .tb-barres { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 12px; }
+.tb-colonnes .tb-barres button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; min-height: 236px; }
+.tb-colonnes b { order: 1; }
+.tb-colonnes .tb-barre { order: 2; width: 100%; height: max(4px, 140px * var(--part)); }
+.tb-colonnes .tb-nom { order: 4; min-height: 42px; font-size: 15px; line-height: 1.4; }
+.tb-colonnes .tb-base { order: 3; }
+.tb-note { margin-top: 32px; font-size: 15px; color: var(--gris); }
+
+.dc > p { margin-top: 8px; }
+.dc h2 { margin-top: 12px; }
+.dc section { margin-top: 24px; }
+.dc h3 { margin-bottom: 4px; font-size: 20px; letter-spacing: -0.01em; }
+.dc .dc-extrait { padding: 24px 28px; border-radius: 20px; background: var(--lavande); }
+.dc-marque { margin-top: 10px; font-size: 16px; font-weight: 600; }
+
+@media (max-width: 560px) { .tb-resume { padding: 24px 20px; } }
+@media (prefers-reduced-motion: reduce) { .tb-barre, .tb-cent span { transition: none; } }
+
+/* Exporter en PDF : le tableau de bord seul, sur une feuille A4. */
+@media print {
+  #root > *:has(~ * .tb), #root > * + .ac-pied:has(~ * .tb) { display: none; }
+  body:has(.tb) { font-size: 10.5pt; line-height: 1.35; }
+  .ch-fenetre:has(.tb) { display: block; position: static; width: auto; height: auto; border: 0; overflow: visible; }
+  .ch-fenetre:has(.tb) > header, .ch-fenetre:has(.tb) .ch-conversation { display: none; }
+  .ch-fenetre:has(.tb) .ch-panneau { padding: 0; overflow: visible; }
+  .tb, .tb * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tb .ac-bouton, .tb-outils, .tb-titre button { display: none; }
+  .tb-tete h2 { font-size: 24pt; }
+  .tb-resume { flex-wrap: nowrap; margin-top: 6mm; padding: 6mm; border-radius: 5mm; gap: 8mm; }
+  .tb-cent { flex: 0 0 70mm; gap: 1mm; }
+  .tb-cent span { height: 4.5mm; border-radius: 1mm; }
+  .tb-fort { font-size: 16pt; }
+  .tb-graphiques { grid-template-columns: 1fr 1fr; gap: 6mm 10mm; margin-top: 7mm; }
+  .tb-graphique { break-inside: avoid; }
+  .tb-graphique h3 { font-size: 13pt; }
+  .tb-base, .tb-constat { font-size: 9.5pt; }
+  .tb-barre { height: 4mm; }
+  .tb-colonnes .tb-barres { grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .tb-colonnes .tb-barres button { min-height: 48mm; }
+  .tb-colonnes .tb-barre { height: max(1mm, 28mm * var(--part)); }
+  .tb-colonnes .tb-nom { min-height: 9mm; font-size: 9.5pt; }
+  .tb-note { margin-top: 6mm; font-size: 8.5pt; }
+}

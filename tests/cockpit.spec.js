@@ -85,14 +85,7 @@ test('clavier : ordre logique et repère visible', async ({ page }) => {
   expect(vus).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Groupes', 'Échange', 'Mes données', 'Voir les groupes', 'Télécharger la synthèse', 'Confiance', 'Mentions légales', 'Ask Stance']);
 });
 
-test('« Télécharger la synthèse » ouvre l’impression', async ({ page }) => {
-  await page.addInitScript(() => { window.print = () => { window.imprime = true; }; });
-  await ouvrir(page);
-  await page.getByRole('button', { name: 'Télécharger la synthèse' }).click();
-  expect(await page.evaluate(() => window.imprime)).toBe(true);
-});
-
-test('synthèse : une seule feuille A4', async ({ page }) => {
+test('Cockpit imprimé : une seule feuille A4', async ({ page }) => {
   await ouvrir(page);
   const pdf = await page.pdf({ preferCSSPageSize: true, path: path.join(CAPTURES, 'cockpit-synthese.pdf') });
   const brut = pdf.toString('latin1');

@@ -13,7 +13,7 @@ const DONNEES = [
   },
   {
     quoi: "Vos questions à Ask Stance",
-    ou: "La question part chez Anthropic, avec des totaux déjà calculés. Claude rédige la réponse sans recevoir de fiche de salarié.",
+    ou: "La conversation part chez Anthropic. Claude reçoit des totaux de groupes d’au moins 20 personnes et des extraits des documents fictifs de la démo. Jamais une fiche de salarié.",
   },
   {
     quoi: "Le travail de Sentinelle et de Compass",

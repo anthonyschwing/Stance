@@ -21,7 +21,7 @@ const heures = groupe.facteurs.find((f) => f.cle === "heures")!
 
 const EQUIPE: { nom: NomAgent; lien: string; titre: string; role: string }[] = [
   { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "enquête sur les départs, groupe par groupe." },
-  { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions." },
+  { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions et construit vos tableaux de bord." },
   { nom: "compass", lien: "#compass", titre: "Compass", role: "cherche des évolutions possibles." },
 ]
 
@@ -284,7 +284,7 @@ export function Accueil() {
         <section id="ask-stance" className="ac-section ac-aplat-lavande">
           <div className="ac-cadre ac-dialogue">
             <div>
-              <h2>Posez une question, Ask Stance répond avec les chiffres.</h2>
+              <h2>Posez une question, Ask Stance construit la réponse.</h2>
               {DEMO_OUVERTE && (
                 <a className="ac-bouton" href="#demander">
                   Poser une question

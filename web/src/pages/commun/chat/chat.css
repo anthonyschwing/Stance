@@ -17,6 +17,22 @@ body:has(.ch-ouvrir) .ac-pied { padding-bottom: 104px; }
 .ch-lien { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .ch-lien:hover { color: var(--violet); }
 
+.ch-corps, .ch-conversation { flex: 1; display: flex; min-width: 0; min-height: 0; }
+.ch-conversation { flex-direction: column; }
+/* En grand : la conversation à gauche, le tableau de bord ou le document à droite. */
+.ch-bloque { overflow: hidden; }
+.ch-grande { inset: 0; width: auto; height: 100dvh; border: 0; border-radius: 0; }
+.ch-grande header { padding: 12px 32px; }
+.ch-grande .ch-conversation { flex: 0 0 min(400px, 34vw); background: var(--clair); }
+.ch-grande .ch-question { background: var(--encre); color: var(--blanc); }
+.ch-panneau { flex: 1; min-width: 0; padding: 32px 40px 48px; overflow-y: auto; overscroll-behavior: contain; font-size: 17px; }
+.ch-panneau:focus-visible { outline-offset: -4px; }
+.ch-note { margin-top: 28px; padding-top: 16px; border-top: 1.5px solid var(--encre); }
+.ch-reponse .ch-lien { text-align: left; }
+.ch-etape + .ch-etape { margin-top: 12px; }
+.ch-fil caption { text-align: left; color: var(--gris); }
+.ch-fil td { vertical-align: top; }
+
 .ch-fil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px; }
 .ch-fil:focus-visible { outline-offset: -4px; }
 .ch-fil > ul > li + li { margin-top: 28px; }
@@ -52,6 +68,15 @@ body:has(.ch-ouvrir) .ac-pied { padding-bottom: 104px; }
 @media (max-width: 560px) {
   .ch-ouvrir { right: 14px; bottom: 12px; width: 68px; height: 68px; }
   .ch-fenetre { inset: 0; width: auto; height: 100dvh; border: 0; border-radius: 0; }
+}
+@media (max-width: 900px) {
+  .ch-grande header { padding: 10px 20px; }
+  .ch-grande .ch-corps { flex-direction: column; overflow-y: auto; }
+  /* Sans question posée, le tableau de bord passe devant. */
+  .ch-grande .ch-vide .ch-panneau { order: -1; }
+  .ch-grande .ch-conversation { display: block; flex: none; }
+  .ch-grande .ch-fil { overflow: visible; }
+  .ch-panneau { flex: none; overflow: visible; padding: 28px 20px 48px; }
 }
 @media print { .ch-ouvrir, .ch-fenetre { display: none; } }
 

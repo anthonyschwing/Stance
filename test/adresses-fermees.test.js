@@ -25,7 +25,7 @@ test.before(async () => {
 test.after(() => serveur.close());
 
 // Toute adresse /api déclarée est soit ouverte ici, soit fermée.
-const OUVERTES = ['/api/v2/cockpit', '/api/v2/groupes', '/api/v2/parcours', '/api/v2/demander', '/api/v2/enqueter', '/api/v2/orienter', '/api/v2/postes', '/api/health'];
+const OUVERTES = ['/api/v2/cockpit', '/api/v2/groupes', '/api/v2/parcours', '/api/v2/demander', '/api/v2/enqueter', '/api/v2/orienter', '/api/v2/postes', '/api/v2/documents', '/api/v2/tableau', '/api/health'];
 const declarees = [...fs.readFileSync(require.resolve('../server.js'), 'utf8').matchAll(/app\.(get|post|put|patch|delete)\('(\/api\/[^']+)'/g)]
   .map(m => [m[1].toUpperCase(), m[2]]);
 

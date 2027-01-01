@@ -11,7 +11,7 @@ test('accueil : on explique avant de montrer', async ({ page }) => {
     'Sentinelle repère les groupes où les départs sont les plus fréquents.',
     'Voyez où l’entreprise perd ses salariés.',
     'Puis construisez un plan avec chacun.',
-    'Posez une question, Ask Stance répond avec les chiffres.',
+    'Posez une question, Ask Stance construit la réponse.',
     'Compass cherche la marche suivante.',
     'Pourquoi j’ai créé Stance',
     'Stance ne note personne',

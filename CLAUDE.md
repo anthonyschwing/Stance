@@ -22,6 +22,8 @@ Cette refonte est **uniquement visuelle**. Le produit ne doit plus ressembler à
 - Calculs : `lib/calculs.js`, `lib/groupes.js`, `lib/demo.js`. `lib/bareme.js` et `lib/salaries.js` n'existent plus.
 - Les anciennes pages non servies parlent encore de score : ne pas s'en inspirer.
 
+- Ask Stance (`lib/conversation.js`) est un agent, comme Sentinelle et Compass (`lib/agent.js`). On l'ouvre par l'avatar, sur toutes les pages, ou par « Télécharger la synthèse » dans le Cockpit (`#synthese`), qui affiche le tableau de bord sans appeler Claude. Il n'est pas dans le menu, choix d'Anthony. Les règles viennent des documents, les chiffres viennent du calcul.
+
 ## Règles absolues
 
 1. **Ne jamais modifier** la logique métier, les routes Express existantes, les appels Airtable/Make/Claude, les noms de champs Airtable, les fonctions serverless. La logique front existante (appels API, états, calculs) est **portée à l'identique** dans `web/`, sans aucun changement de comportement (mêmes endpoints, mêmes payloads, mêmes clés localStorage, mêmes règles de calcul). Si une modification d'UI semble exiger un changement de comportement, s'arrêter et demander.

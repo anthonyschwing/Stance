@@ -9,6 +9,9 @@ const { vueGroupes, vueParcours } = require('./lib/groupes');
 const askStance = require('./lib/ask-stance');
 const sentinelle = require('./lib/sentinelle');
 const compass = require('./lib/compass');
+const conversation = require('./lib/conversation');
+const { vueDocuments } = require('./lib/documents');
+const { vueTableau } = require('./lib/tableau');
 
 const app = express();
 // ─── Import kill switch ─────────────────────────────────────────────────────
@@ -313,53 +316,33 @@ for (const [chemin, vue] of Object.entries(VUES)) {
   });
 }
 
-// Ask Stance, sans N8N : le calcul est fait ici, Claude traduit la question puis rédige.
-const reponsesAskStance = new Map();
-const limiterAskStance = askStance.creerLimite();
+// Les documents fictifs, et le tableau de bord recalculé à chaque clic : aucun appel à Claude.
+app.get('/api/v2/documents', (req, res) => res.json(vueDocuments()));
+app.post('/api/v2/tableau', (req, res) => {
+  try {
+    res.json(vueTableau(req.body || {}));
+  } catch (err) {
+    if (err instanceof askStance.Refus) return res.status(400).json({ error: 'Ce tableau de bord n’est pas possible.' });
+    console.error('[/api/v2/tableau]', err.message);
+    res.status(503).json({ error: 'Données indisponibles' });
+  }
+});
 
 // Vercel écrit lui-même cet en-tête : un visiteur ne peut pas le falsifier.
 const lireVisiteur = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
 
-app.post('/api/v2/demander', async (req, res) => {
-  const nettoyer = t => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim() : '');
-  const question = nettoyer(req.body?.question);
-  // Pour comprendre une question de suite, comme « et en R&D ? ».
-  const precedentes = (Array.isArray(req.body?.precedentes) ? req.body.precedentes : [])
-    .map(nettoyer).filter(t => t && t.length <= askStance.QUESTION_MAX).slice(-3);
-  if (!question || question.length > askStance.QUESTION_MAX) {
-    return res.status(400).json({ error: `Écrivez une question de ${askStance.QUESTION_MAX} caractères au plus.` });
-  }
-  const cle = [...precedentes, question].join('\n').toLowerCase();
-  // Une question déjà posée ne coûte rien et ne compte pas dans la limite.
-  if (reponsesAskStance.has(cle)) return res.json(reponsesAskStance.get(cle));
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Ask Stance n’est pas disponible pour le moment.' });
-  const limite = (app.locals.limiterAskStance || limiterAskStance)(lireVisiteur(req));
-  if (limite) {
-    return res.status(429).json({ error: limite === 'visiteur'
-      ? 'Vous avez posé beaucoup de questions. Réessayez dans une heure.'
-      : 'Ask Stance a reçu beaucoup de questions aujourd’hui. Réessayez demain.' });
-  }
-  try {
-    const reponse = await askStance.repondre(question, precedentes);
-    if (reponsesAskStance.size >= 200) reponsesAskStance.delete(reponsesAskStance.keys().next().value);
-    reponsesAskStance.set(cle, reponse);
-    res.json(reponse);
-  } catch (err) {
-    console.error('[/api/v2/demander]', err.message);
-    res.status(502).json({ error: 'Stance n’a pas réussi à répondre. Reposez la question dans un instant.' });
-  }
-});
-
-// Les agents, Sentinelle et Compass : le travail est envoyé au fil de l'eau, une ligne JSON par étape, puis la conclusion.
+// Les trois agents : le travail est envoyé au fil de l'eau, une ligne JSON par étape, puis la conclusion.
 const limiterAgents = askStance.creerLimite({ parVisiteur: 15, parJour: 250 });
+// Une conversation compte plus de demandes qu'une enquête : elle a son propre compteur.
+const limiterAskStance = askStance.creerLimite({ parVisiteur: 25, parJour: 300 });
 
 // preparer(corps) rend la fonction qui lance l'agent, ou null si la demande n'est pas valable.
-function servirAgent(chemin, nom, preparer) {
+function servirAgent(chemin, nom, preparer, limiter = () => app.locals.limiterAgents || limiterAgents) {
   app.post(chemin, async (req, res) => {
     const lancer = preparer(req.body || {});
     if (!lancer) return res.status(400).json({ error: 'Cette demande n’est pas valable.' });
     if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: `${nom} n’est pas disponible pour le moment.` });
-    const limite = (app.locals.limiterAgents || limiterAgents)(lireVisiteur(req));
+    const limite = limiter()(lireVisiteur(req));
     if (limite) {
       return res.status(429).json({ error: limite === 'visiteur'
         ? 'Vous avez beaucoup fait travailler les agents. Réessayez dans une heure.'
@@ -386,6 +369,11 @@ servirAgent('/api/v2/enqueter', 'Sentinelle', ({ groupe }) =>
   (groupe === undefined || (typeof groupe === 'string' && sentinelle.existe(groupe)) ? o => sentinelle.enqueter({ groupe, ...o }) : null));
 servirAgent('/api/v2/orienter', 'Compass', ({ poste, souhait }) =>
   (compass.accepte(poste, souhait) ? o => compass.orienter({ poste, souhait, ...o }) : null));
+
+servirAgent('/api/v2/demander', 'Ask Stance', corps => {
+  const demande = conversation.accepter(corps);
+  return demande && (o => conversation.repondre({ ...demande, ...o }));
+}, () => app.locals.limiterAskStance || limiterAskStance);
 
 // ─── CSV Upload → Make Ingestion ────────────────────────────────────────────
 

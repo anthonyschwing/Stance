@@ -1,82 +1,146 @@
-import { type FormEvent, useEffect, useRef, useState } from "react"
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { Agent, useRegards } from "@/pages/accueil/agents"
+import type { Etape } from "@/pages/commun/agent/suivre"
 import { lireImporte, oublierImporte } from "@/pages/commun/importe"
+import "@/pages/commun/agent/agent.css"
 import "./chat.css"
-import { type Calcul, demander, type Reponse } from "./donnees"
+import { type DemandeTableau, demander, type Reponse, type Source, SYNTHESE, type VueTableau } from "./donnees"
+import { Document } from "./document"
+import { Tableau } from "./tableau"
 
 const MAX = 300
-const MEMOIRE = "stance-discussion"
+const MEMOIRE = "stance-conversation"
 const ANCRE = "#demander"
+const ANCRE_SYNTHESE = "#synthese"
+const ANCRES = [ANCRE, ANCRE_SYNTHESE]
 const SUGGESTIONS = [
+  "Fais-moi un point sur les commerciaux pour le comité de direction.",
   "Quelle équipe perd le plus de monde, et pourquoi ?",
-  "Les heures supplémentaires jouent-elles un rôle chez les commerciaux ?",
-  "À quelle ancienneté les départs sont-ils les plus fréquents ?",
+  "Un salarié veut moins voyager. Que prévoit notre accord ?",
 ]
 
-type Echange = { id: number; question: string; reponse?: Reponse; erreur?: string }
-type Memoire = { ouvert: boolean; echanges: Echange[] }
+type Echange = { id: number; question: string; etapes: Etape[]; reponse?: Reponse; erreur?: string }
+type Memoire = { ouvert: boolean; grand: boolean; echanges: Echange[]; tableau: DemandeTableau | null }
 
 const composer = (t: string) => t.replace(/ ([?!:;%])/g, "\u00a0$1")
-const nombre = (n: number) => n.toLocaleString("fr-FR")
-const comprise = (e: Echange) => e.reponse?.faisable === true
 
-// La discussion suit le visiteur d'une page à l'autre, jusqu'à la fermeture de l'onglet.
+// La conversation suit le visiteur d'une page à l'autre, jusqu'à la fermeture de l'onglet.
 function relire(): Memoire {
+  const vide = { ouvert: false, grand: false, echanges: [], tableau: null }
+  // Ask Stance ne connaît que la démo : avec le fichier d'un visiteur, rien ne s'ouvre tout seul.
+  if (lireImporte()) return vide
   try {
     const m = JSON.parse(sessionStorage.getItem(MEMOIRE) ?? "")
     // Une question restée sans réponse au changement de page n'en aura plus.
-    if (Array.isArray(m.echanges)) return { ouvert: !!m.ouvert, echanges: m.echanges.filter((e: Echange) => e.reponse) }
+    if (Array.isArray(m.echanges)) return { ouvert: !!m.ouvert, grand: false, echanges: m.echanges.filter((e: Echange) => e.reponse), tableau: m.tableau ?? null }
   } catch {
-    // Mémoire absente, illisible ou interdite : la discussion part de zéro.
+    // Mémoire absente, illisible ou interdite : la conversation part de zéro.
   }
-  return { ouvert: false, echanges: [] }
+  return vide
 }
 
 export function Chat() {
   const [depart] = useState(relire)
-  const [ouvert, setOuvert] = useState((depart.ouvert && !lireImporte()) || location.hash === ANCRE)
+  const importe = lireImporte()
+  const synthese = location.hash === ANCRE_SYNTHESE && !importe
+  const [ouvert, setOuvert] = useState(depart.ouvert || ANCRES.includes(location.hash))
+  const [grand, setGrand] = useState(synthese)
   const [echanges, setEchanges] = useState(depart.echanges)
+  const [tableau, setTableau] = useState(synthese ? SYNTHESE : depart.tableau)
+  const [source, setSource] = useState<string | null>(null)
+  const [lecture, setLecture] = useState<VueTableau | null>(null)
   const [question, setQuestion] = useState("")
   const demande = useRef<AbortController | null>(null)
+  const clic = useRef(false)
   const champ = useRef<HTMLInputElement>(null)
   const bouton = useRef<HTMLButtonElement>(null)
   const dernier = useRef<HTMLLIElement>(null)
+  const note = useRef<HTMLDivElement>(null)
   const zone = useRef<HTMLDivElement>(null)
-  const importe = lireImporte()
   const occupe = echanges.some((e) => !e.reponse && !e.erreur)
+  const enGrand = ouvert && grand && !importe
 
   useRegards(zone)
   useEffect(() => () => demande.current?.abort(), [])
   useEffect(() => {
+    if (importe) return
     try {
-      sessionStorage.setItem(MEMOIRE, JSON.stringify({ ouvert, echanges: echanges.slice(-20) }))
+      sessionStorage.setItem(MEMOIRE, JSON.stringify({ ouvert, echanges: echanges.slice(-20), tableau }))
     } catch {
-      // Sans mémoire, la discussion marche quand même sur cette page.
+      // Sans mémoire, la conversation marche quand même sur cette page.
     }
-  }, [ouvert, echanges])
+  }, [ouvert, echanges, tableau, importe])
   // La dernière question remonte en haut du fil : sa réponse se lit depuis le début.
+  const nombre = echanges.length
   useEffect(() => {
     if (ouvert) dernier.current?.scrollIntoView({ block: "start" })
-  }, [ouvert, echanges])
+  }, [ouvert, nombre, occupe])
+  // Sur un petit écran, la note est au-dessus du tableau : y remonter ferait perdre la barre cliquée.
   useEffect(() => {
-    const suivre = () => location.hash === ANCRE && ouvrir()
+    if (matchMedia("(min-width: 901px)").matches) note.current?.scrollIntoView({ block: "nearest" })
+  }, [lecture])
+  // En grand, la page derrière ne se lit plus et ne défile plus.
+  useEffect(() => {
+    if (!enGrand) return
+    const autres = [...(zone.current?.parentElement?.children ?? [])].filter((e) => e !== zone.current)
+    autres.forEach((e) => e.setAttribute("inert", ""))
+    document.documentElement.classList.add("ch-bloque")
+    return () => {
+      autres.forEach((e) => e.removeAttribute("inert"))
+      document.documentElement.classList.remove("ch-bloque")
+    }
+  }, [enGrand])
+
+  const montrer = useCallback((t: DemandeTableau) => {
+    clic.current = false
+    setLecture(null)
+    setSource(null)
+    setTableau(t)
+    setGrand(true)
+  }, [])
+  const ouvrir = useCallback(() => {
+    setOuvert(true)
+    requestAnimationFrame(() => champ.current?.focus())
+  }, [])
+  useEffect(() => {
+    const suivre = () => {
+      if (!ANCRES.includes(location.hash)) return
+      if (location.hash === ANCRE_SYNTHESE && !lireImporte()) montrer(SYNTHESE)
+      ouvrir()
+    }
     window.addEventListener("hashchange", suivre)
     return () => window.removeEventListener("hashchange", suivre)
-  }, [])
+  }, [montrer, ouvrir])
 
-  function ouvrir() {
-    setOuvert(true)
+  // L'adresse redevient simple : un deuxième clic sur le même bouton marche encore.
+  const nettoyerAdresse = () => ANCRES.includes(location.hash) && history.replaceState(history.state, "", location.pathname + location.search)
+  function reduire() {
+    setGrand(false)
+    nettoyerAdresse()
     requestAnimationFrame(() => champ.current?.focus())
   }
   function fermer() {
     setOuvert(false)
-    if (location.hash === ANCRE) history.replaceState(history.state, "", location.pathname + location.search)
+    setGrand(false)
+    nettoyerAdresse()
     requestAnimationFrame(() => bouton.current?.focus())
   }
   function effacer() {
     demande.current?.abort()
     setEchanges([])
+    setTableau(null)
+    setSource(null)
+    setLecture(null)
+    setGrand(false)
     champ.current?.focus()
+  }
+  function ouvrirSource(s: Source) {
+    setSource(s.cle)
+    setGrand(true)
+  }
+  function fermerSource() {
+    setSource(null)
+    if (!tableau) setGrand(false)
   }
   async function poser(q: string) {
     const texte = q.trim()
@@ -84,17 +148,23 @@ export function Chat() {
     const arret = new AbortController()
     demande.current = arret
     const id = Date.now()
-    const precedentes = echanges.filter(comprise).slice(-3).map((e) => e.question)
-    const completer = (suite: Partial<Echange>) => {
-      if (!arret.signal.aborted) setEchanges((l) => l.map((e) => (e.id === id ? { ...e, ...suite } : e)))
+    const precedents = echanges.filter((e) => e.reponse).slice(-4).map((e) => ({ question: e.question, reponse: e.reponse?.reponse ?? "" }))
+    const completer = (suite: (e: Echange) => Partial<Echange>) => {
+      if (!arret.signal.aborted) setEchanges((l) => l.map((e) => (e.id === id ? { ...e, ...suite(e) } : e)))
     }
     setQuestion("")
-    setEchanges((l) => [...l, { id, question: texte }])
+    setLecture(null)
+    setEchanges((l) => [...l, { id, question: texte, etapes: [] }])
     champ.current?.focus()
     try {
-      completer({ reponse: await demander(texte, precedentes, arret.signal) })
+      const reponse = await demander({ question: texte, echanges: precedents, tableau }, arret.signal, (e) =>
+        completer((x) => ({ etapes: [...x.etapes, e] })),
+      )
+      if (arret.signal.aborted) return
+      completer(() => ({ reponse }))
+      if (reponse.tableau) montrer(reponse.tableau)
     } catch (err) {
-      completer({ erreur: (err as Error).message })
+      completer(() => ({ erreur: (err as Error).message }))
     }
   }
   const envoyer = (e: FormEvent) => {
@@ -116,69 +186,108 @@ export function Chat() {
     return (
       <section
         id="demander"
-        className="ch-fenetre"
+        className={`ch-fenetre${enGrand ? " ch-grande" : ""}`}
         role="dialog"
+        aria-modal={enGrand || undefined}
         aria-labelledby="ch-titre"
-        onKeyDown={(e) => e.key === "Escape" && fermer()}
+        onKeyDown={(e) => e.key === "Escape" && (enGrand ? reduire() : fermer())}
       >
         <header>
           <Agent nom="ask" />
           <h2 id="ch-titre">Ask Stance</h2>
-          {!importe && echanges.length > 0 && (
+          {!importe && (echanges.length > 0 || tableau) && !enGrand && (
             <button type="button" className="ch-lien" onClick={effacer}>
               Effacer
+            </button>
+          )}
+          {!importe && (enGrand || tableau) && (
+            <button type="button" className="ch-lien" onClick={() => (enGrand ? reduire() : setGrand(true))}>
+              {enGrand ? "Réduire" : "Agrandir"}
             </button>
           )}
           <button type="button" className="ch-lien" onClick={fermer}>
             Fermer
           </button>
         </header>
-        {importe ? (
-          <AutreFichier nom={importe.nom} />
-        ) : (
-          <>
-          <div className="ch-fil" tabIndex={0} role="log" aria-label="Discussion" aria-busy={occupe}>
-            {echanges.length === 0 && (
-              <div className="ch-accueil">
-                <p>
-                  Posez une question sur les départs. Stance fait le calcul sur les 1&nbsp;470 fiches
-                  fictives de la démo, puis Claude rédige la réponse.
-                </p>
-                <Suggestions liste={SUGGESTIONS} poser={poser} />
-              </div>
-            )}
-            <ul>
-              {echanges.map((e, i) => (
-                <li key={e.id} ref={i === echanges.length - 1 ? dernier : undefined}>
-                  <p className="ch-question">{composer(e.question)}</p>
-                  {e.reponse ? <Texte reponse={e.reponse} /> : <p>{e.erreur ?? "Stance fait le calcul…"}</p>}
-                  {i === echanges.length - 1 && e.reponse?.faisable === false && (
-                    <Suggestions liste={SUGGESTIONS} poser={poser} />
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <form onSubmit={envoyer}>
-            <input
-              ref={champ}
-              aria-label="Votre question"
-              aria-describedby="ch-avis"
-              type="text"
-              autoComplete="off"
-              maxLength={MAX}
-              value={question}
-              placeholder={echanges.some(comprise) ? "Et en R&D ?" : "Votre question"}
-              onChange={(e) => setQuestion(e.target.value)}
-            />
-            <button type="submit" className="ac-bouton" aria-disabled={occupe}>
-              Envoyer
-            </button>
-            <p id="ch-avis">Envoyé à Claude, d’Anthropic. N’écrivez aucune donnée personnelle.</p>
-          </form>
-          </>
-        )}
+        {importe ? <AutreFichier nom={importe.nom} /> : <div className={`ch-corps${echanges.length ? "" : " ch-vide"}`}>{conversation()}{enGrand && panneau()}</div>}
       </section>
+    )
+  }
+  function panneau() {
+    return (
+      <div className="ch-panneau" tabIndex={0} role="region" aria-label={source ? "Document" : "Tableau de bord"}>
+        {source ? (
+          <Document cle={source} fermer={fermerSource} retour={tableau ? "Revenir au tableau de bord" : "Fermer le document"} />
+        ) : (
+          tableau && (
+            <Tableau
+              demande={tableau}
+              changer={(t) => {
+                clic.current = true
+                setTableau(t)
+              }}
+              surLecture={(v) => clic.current && setLecture(v)}
+            />
+          )
+        )}
+      </div>
+    )
+  }
+  function conversation() {
+    return (
+      <div className="ch-conversation">
+        <div className="ch-fil" tabIndex={0} role="log" aria-label="Discussion" aria-busy={occupe}>
+          {echanges.length === 0 && (
+            <div className="ch-accueil">
+              <p>
+                {enGrand
+                  ? "Voici la synthèse. Dites-moi ce que vous voulez changer, ou posez-moi une question."
+                  : "Posez une question sur les départs ou sur les règles de l’entreprise. Je peux aussi construire un tableau de bord."}
+              </p>
+              <Suggestions liste={SUGGESTIONS} poser={poser} />
+            </div>
+          )}
+          <ul>
+            {echanges.map((e, i) => (
+              <li key={e.id} ref={i === echanges.length - 1 ? dernier : undefined}>
+                <p className="ch-question">{composer(e.question)}</p>
+                {e.reponse ? (
+                  <Texte reponse={e.reponse} etapes={e.etapes} ouvrirSource={ouvrirSource} montrer={montrer} />
+                ) : (
+                  <p>{e.erreur ?? e.etapes.at(-1)?.intention ?? "Ask Stance réfléchit…"}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+          {lecture && enGrand && (
+            <div ref={note} className="ch-reponse ch-note">
+              {lecture.total && (
+                <p className="ch-principale">
+                  {lecture.nom}&nbsp;: {lecture.total.departs.toLocaleString("fr-FR")} départs sur {lecture.total.effectif.toLocaleString("fr-FR")} salariés.
+                </p>
+              )}
+              <p>{lecture.lecture}</p>
+            </div>
+          )}
+        </div>
+        <form onSubmit={envoyer}>
+          <input
+            ref={champ}
+            aria-label="Votre question"
+            aria-describedby="ch-avis"
+            type="text"
+            autoComplete="off"
+            maxLength={MAX}
+            value={question}
+            placeholder={enGrand && tableau ? "Ajoute la satisfaction" : echanges.some((e) => e.reponse) ? "Et en R&D ?" : "Votre question"}
+            onChange={(e) => setQuestion(e.target.value)}
+          />
+          <button type="submit" className="ac-bouton" aria-disabled={occupe}>
+            Envoyer
+          </button>
+          <p id="ch-avis">Envoyé à Claude, d’Anthropic. N’écrivez aucune donnée personnelle.</p>
+        </form>
+      </div>
     )
   }
 }
@@ -223,56 +332,64 @@ function Suggestions({ liste, poser }: { liste: string[]; poser: (q: string) => 
   )
 }
 
-function Texte({ reponse: r }: { reponse: Reponse }) {
-  if (!r.faisable) return <p>{composer(r.message)}</p>
+function Texte({ reponse: r, etapes, ouvrirSource, montrer }: { reponse: Reponse; etapes: Etape[]; ouvrirSource: (s: Source) => void; montrer: (t: DemandeTableau) => void }) {
+  const { tableau } = r
   return (
     <div className="ch-reponse">
       <p className="ch-principale">{composer(r.reponse)}</p>
-      {r.raisons.map((x) => (
-        <p key={x.titre}>
-          <b>{composer(x.titre)}.</b> {composer(x.texte)}
+      {r.complement && <p>{composer(r.complement)}</p>}
+      {r.sources.map((s) => (
+        <p key={s.cle}>
+          <button type="button" className="ch-lien" onClick={() => ouvrirSource(s)}>
+            {s.document}, {s.article.split(".")[0].toLowerCase()}
+          </button>
         </p>
       ))}
-      {r.a_envisager && (
+      {tableau && (
         <p>
-          <b>Piste possible.</b> {composer(r.a_envisager)}
+          <button type="button" className="ch-lien" onClick={() => montrer(tableau)}>
+            Ouvrir ce tableau de bord
+          </button>
         </p>
       )}
-      <p className="ch-prudence">{composer(r.prudence)}</p>
-      <Chiffres calcul={r.calcul} />
+      {r.prudence && <p className="ch-prudence">{composer(r.prudence)}</p>}
+      {etapes.length > 0 && <Travail etapes={etapes} />}
     </div>
   )
 }
 
-function Chiffres({ calcul }: { calcul: Calcul }) {
-  const compte = calcul.lignes.some((l) => l.nombre !== null)
+// Ce que l'agent a fait pour répondre : chaque étape, avec ce qu'il a lu.
+function Travail({ etapes }: { etapes: Etape[] }) {
   return (
     <details>
-      <summary>Voir les chiffres utilisés</summary>
-      {calcul.groupe && <p>{composer(calcul.groupe)}</p>}
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{calcul.champ ?? "Groupe"}</th>
-            <th scope="col">Salariés</th>
-            {compte && <th scope="col">Départs</th>}
-            <th scope="col">Taux</th>
-          </tr>
-        </thead>
-        <tbody>
-          {calcul.lignes.map((l) => (
-            <tr key={l.valeur}>
-              <th scope="row">{l.valeur}</th>
-              <td>{nombre(l.effectif)}</td>
-              {compte && <td>{nombre(l.nombre ?? 0)}</td>}
-              <td>
-                <b>{(l.part ?? 0).toLocaleString("fr-FR", { minimumFractionDigits: 1 })}&nbsp;%</b>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p>Source&nbsp;: IBM HR Analytics, données fictives.</p>
+      <summary>Voir comment j’ai trouvé</summary>
+      {etapes.map((e, i) => (
+        <div key={i} className="ch-etape">
+          <p>{e.intention ?? `${e.action}.`}</p>
+          <table>
+            <caption>{composer(`${e.groupe}. ${e.action}.`)}</caption>
+            <thead>
+              <tr>
+                {e.colonnes.map((c) => (
+                  <th key={c} scope="col">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {e.lignes.map(([tete, ...suite]) => (
+                <tr key={tete}>
+                  <th scope="row">{tete}</th>
+                  {suite.map((v, k) => (
+                    <td key={k}>{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
     </details>
   )
 }

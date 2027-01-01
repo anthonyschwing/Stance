@@ -3,6 +3,7 @@ import { Carte } from "@/pages/accueil/carte"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
 import { Entete } from "@/pages/commun/entete"
+import { lireImporte } from "@/pages/commun/importe"
 import { type Cockpit, lireCockpit, plusGrandsEcarts, titre } from "./donnees"
 import { Facteurs } from "./facteurs"
 
@@ -25,6 +26,13 @@ function Chiffres({ donnees }: { donnees: Cockpit }) {
       ))}
     </dl>
   )
+}
+
+// La synthèse s'ouvre dans Ask Stance : le RH peut la changer avant de l'exporter en PDF.
+// Ask Stance ne lit que la démo. Avec le fichier d'un visiteur, le Cockpit s'imprime tel quel.
+function telechargerSynthese() {
+  if (lireImporte()) window.print()
+  else location.hash = "#synthese"
 }
 
 function Sections({ donnees }: { donnees: Cockpit }) {
@@ -65,7 +73,7 @@ function Sections({ donnees }: { donnees: Cockpit }) {
               <a className="ac-bouton" href="/groupes">
                 Voir les groupes
               </a>
-              <button type="button" className="ac-bouton ac-bouton-contour" onClick={() => window.print()}>
+              <button type="button" className="ac-bouton ac-bouton-contour" onClick={telechargerSynthese}>
                 Télécharger la synthèse
               </button>
             </div>

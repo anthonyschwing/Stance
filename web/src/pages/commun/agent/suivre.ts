@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 
 export type Etape = { intention: string | null; groupe: string; action: string; colonnes: string[]; lignes: string[][] }
-type Ligne<C> = ({ type: "etape" } & Etape) | ({ type: "conclusion" } & C) | { type: "erreur"; error: string }
+export type Ligne<C> = ({ type: "etape" } & Etape) | ({ type: "conclusion" } & C) | { type: "erreur"; error: string }
 
 const PANNE = "Le travail de l’agent s’est interrompu. Vérifiez votre connexion, puis relancez."
 
 // Le serveur envoie une ligne JSON par étape. Une ligne peut arriver coupée en deux.
-async function suivre<C>(chemin: string, demande: object, arret: AbortSignal, recevoir: (l: Ligne<C>) => void) {
+export async function suivre<C>(chemin: string, demande: object, arret: AbortSignal, recevoir: (l: Ligne<C>) => void) {
   let res: Response
   try {
     res = await fetch(chemin, {
