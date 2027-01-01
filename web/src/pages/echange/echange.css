@@ -53,3 +53,7 @@
   .ec-duo { grid-template-columns: 1fr 1fr; gap: 6mm 10mm; }
   .ec-imprimer, .ec-copier { display: none; }
 }
+
+.ec-chercher { margin-top: 24px; }
+.ec-choix select { max-width: 100%; }
+.ec-choix label { min-width: 0; }

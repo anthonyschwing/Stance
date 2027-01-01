@@ -22,7 +22,7 @@ const heures = groupe.facteurs.find((f) => f.cle === "heures")!
 const EQUIPE: { nom: NomAgent; lien: string; titre: string; role: string }[] = [
   { nom: "sentinelle", lien: "#sentinelle", titre: "Sentinelle", role: "enquête sur les départs, groupe par groupe." },
   { nom: "ask", lien: "#ask-stance", titre: "Ask Stance", role: "répond à vos questions." },
-  { nom: "compass", lien: "#compass", titre: "Compass", role: "montre les évolutions possibles." },
+  { nom: "compass", lien: "#compass", titre: "Compass", role: "cherche des évolutions possibles." },
 ]
 
 // Le même exemple inventé que sur la page Échange.
@@ -100,7 +100,7 @@ export function Accueil() {
           </a>
           <nav aria-label="Navigation principale">
             <a href="#fonctionnement">Comment ça marche</a>
-            <a href="#roles">Qui fait quoi</a>
+            <a href="#agents">Les agents</a>
             <a href="#cockpit">Cockpit</a>
             <a href="#echange">L’échange</a>
           </nav>
@@ -196,9 +196,9 @@ export function Accueil() {
           </div>
         </section>
 
-        <section id="roles" className="ac-aplat-lavande ac-agents">
+        <section id="agents" className="ac-aplat-lavande ac-agents">
           <div className="ac-cadre">
-            <h2>Qui fait quoi</h2>
+            <h2>Trois agents, chacun son rôle.</h2>
           </div>
           <div className="ac-cadre ag-equipe" aria-hidden="true">
             {EQUIPE.map((a) => (
@@ -209,7 +209,7 @@ export function Accueil() {
             ))}
           </div>
         </section>
-        <ul className="ac-cadre ag-equipe ag-noms" aria-label="Les trois rôles dans Stance">
+        <ul className="ac-cadre ag-equipe ag-noms" aria-label="Les trois agents de Stance">
           {EQUIPE.map((a) => (
             <li key={a.nom}>
               <a href={a.lien}>{a.titre}</a> {a.role}
@@ -312,10 +312,15 @@ export function Accueil() {
           <div className="ac-cadre">
             <div className="ac-ascension">
               <div>
-                <h2>Compass montre la marche suivante.</h2>
+                <h2>Compass cherche la marche suivante.</h2>
                 <p>
-                  Il montre le parcours habituel d’un niveau de poste au suivant, pour parler d’avenir pendant l’échange.
-                  Ici, au Commercial.
+                  Il explore les postes, compare les parcours et propose des pistes à discuter. Ici, du niveau 2 au niveau 3
+                  au Commercial.
+                </p>
+                <p>
+                  <a className="ac-bouton" href="/echange#compass">
+                    Voir Compass chercher
+                  </a>
                 </p>
               </div>
               <Scene nom="compass" />
@@ -341,8 +346,7 @@ export function Accueil() {
               </p>
               <p className="ac-local">
                 J’ai conçu Stance avec Claude Code pour le développement et l’API Claude pour l’IA. Ask Stance répond aux
-                questions. Sentinelle est un agent&nbsp;: elle choisit elle-même ses calculs. Compass compare des parcours,
-                sans IA pour l’instant.
+                questions. Sentinelle et Compass reçoivent un but, et choisissent eux-mêmes leurs calculs.
               </p>
               {VIDEO_DEMO && <video className="ac-video" src={VIDEO_DEMO} controls preload="metadata" />}
             </div>

@@ -1,11 +1,11 @@
 import { useRef, useState } from "react"
-import { Arrivee, useRegards } from "@/pages/accueil/agents"
+import { useRegards } from "@/pages/accueil/agents"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { Entete } from "@/pages/commun/entete"
-import { useLecture } from "@/pages/commun/lecture"
-import { enumerer, type Marche, PARCOURS } from "@/pages/commun/textes"
+import { enumerer } from "@/pages/commun/textes"
 import { aAborder, DIMENSIONS, EXEMPLE } from "./dimensions"
 import { Etoile } from "./etoile"
+import { Evolution } from "./evolution"
 import { Invitation } from "./invitation"
 
 const REPONSES = ["Ça ne va pas", "Moyen", "Plutôt bien", "Ça va bien"]
@@ -95,76 +95,6 @@ function Plan({ valeurs }: { valeurs: number[] }) {
           <button type="button" className="ac-bouton ac-bouton-contour ec-imprimer" onClick={() => window.print()}>
             Imprimer
           </button>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-type Parcours = { groupeMinimum: number; services: { libelle: string; marches: Marche[] }[] }
-
-function Evolution() {
-  const { donnees } = useLecture<Parcours>("/api/v2/parcours")
-  const [choix, setChoix] = useState({ service: "", niveau: 0 })
-  if (!donnees?.services.length) return null
-  const service = donnees.services.find((s) => s.libelle === choix.service) ?? donnees.services[0]
-  const marche = service.marches.find((m) => m.niveau === choix.niveau) ?? service.marches[0]
-  return (
-    <section className="ck-section ac-aplat-clair">
-      <div className="ac-cadre ec-duo">
-        <div>
-          <div className="ck-intervient">
-            <Arrivee nom="compass" />
-            <h2>5. Parlez d’évolution</h2>
-          </div>
-          <p>
-            Compass montre le parcours habituel des collègues, d’un niveau de poste au suivant. C’est un repère pour
-            discuter, pas une condition.
-          </p>
-          <div className="ec-choix">
-            <label>
-              Service
-              <select value={service.libelle} onChange={(e) => setChoix({ service: e.target.value, niveau: 0 })}>
-                {donnees.services.map((s) => (
-                  <option key={s.libelle}>{s.libelle}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Niveau de poste actuel
-              <select value={marche.niveau} onChange={(e) => setChoix({ service: service.libelle, niveau: Number(e.target.value) })}>
-                {service.marches.map((m) => (
-                  <option key={m.niveau}>{m.niveau}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </div>
-        <div>
-          <table className="ec-table" aria-live="polite">
-            <thead>
-              <tr>
-                <th scope="col">Critère</th>
-                <th scope="col">Niveau {marche.niveau}</th>
-                <th scope="col">Niveau {marche.niveau + 1}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {marche.criteres.map((c) => (
-                <tr key={c.cle}>
-                  <th scope="row">{PARCOURS[c.cle].libelle}</th>
-                  <td>{PARCOURS[c.cle].unite(c.niveau)}</td>
-                  <td>
-                    <b>{PARCOURS[c.cle].unite(c.suivant)}</b>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="ck-note">
-            Valeurs du milieu, sur {marche.effectif} et {marche.effectifSuivant} salariés présents. Les groupes de moins
-            de {donnees.groupeMinimum} personnes ne sont pas affichés.
-          </p>
         </div>
       </div>
     </section>

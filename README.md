@@ -61,9 +61,14 @@ Depuis le 31 décembre 2026, aucun salarié n'a de score ni de fiche. `/salaries
 - Nulle part un salarié seul, ni un chiffre sous 20 personnes.
 - `POST /api/v2/demander` `{ question, precedentes }` (trois questions précédentes au plus) : Ask Stance, dans `lib/ask-stance.js`. Claude (`claude-haiku-5-5`, clé `ANTHROPIC_API_KEY`) traduit la question en calcul, le serveur calcule sur le fichier IBM, Claude rédige, et tout nombre absent du calcul fait refuser la réponse. 15 questions par heure et par visiteur, 300 par jour, comptées en mémoire par instance du serveur.
 
-## Sentinelle, l'agent
+## Les agents : Sentinelle et Compass
 
-`POST /api/v2/enqueter` `{ groupe? }` (`lib/sentinelle.js`) : Claude reçoit un but et trois outils (`comparer_groupes`, `tester_conditions`, `conclure`), et choisit ses étapes. Réponse en NDJSON : une ligne par étape, puis la conclusion. Groupes de 20 personnes au moins, trois calculs au minimum, fin imposée après sept tours ou 35 secondes, tout nombre absent des calculs fait refuser la conclusion. 10 enquêtes par heure et par visiteur, 200 par jour, par instance. Affichage : `web/src/pages/groupes/enquete.tsx`.
+Un agent, c'est un but, des outils et une boucle. Le moteur est dans `lib/agent.js` : Claude choisit un outil, le code calcule, Claude lit le résultat et décide de la suite. Réponse en NDJSON : une ligne par étape, puis la conclusion.
+
+- **Sentinelle** : `POST /api/v2/enqueter` `{ groupe? }`, `lib/sentinelle.js`. Outils : `comparer_groupes`, `tester_conditions`, `conclure`.
+- **Compass** : `POST /api/v2/orienter` `{ poste, souhait }`, `lib/compass.js`. Outils : `explorer_postes`, `comparer_postes`, `regarder_conditions`, `proposer`. Les choix viennent de `GET /api/v2/postes`. Il ne reçoit rien sur la personne.
+- **Garde-fous, dans le code** : groupes et postes de 20 personnes au moins, trois calculs au minimum, fin imposée (nombre de tours ou 35 secondes), tout nombre absent des calculs fait refuser la conclusion, une piste de Compass doit avoir été comparée au poste de départ. 15 demandes par heure et par visiteur, 250 par jour, par instance.
+- Affichage : `web/src/pages/commun/agent/`, `groupes/enquete.tsx`, `echange/evolution.tsx`.
 
 ## Mes données : charger son fichier dans le navigateur
 

@@ -7,12 +7,12 @@ test('accueil : on explique avant de montrer', async ({ page }) => {
   await expect(page.locator('main h1, main h2')).toHaveText([
     'Voyez où vos salariés décrochent, et pourquoi.',
     'Comment ça marche',
-    'Qui fait quoi',
+    'Trois agents, chacun son rôle.',
     'Sentinelle repère les groupes où les départs sont les plus fréquents.',
     'Voyez où l’entreprise perd ses salariés.',
     'Puis construisez un plan avec chacun.',
     'Posez une question, Ask Stance répond avec les chiffres.',
-    'Compass montre la marche suivante.',
+    'Compass cherche la marche suivante.',
     'Pourquoi j’ai créé Stance',
     'Stance ne note personne',
     'Les limites',
@@ -83,7 +83,7 @@ test('accueil : les agents suivent la souris du regard, sauf animations réduite
   const regard = () => page.locator('.ag-scene .ag-yeux').first().evaluate(e => e.style.transform);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.locator('#roles').scrollIntoViewIfNeeded();
+  await page.locator('#agents').scrollIntoViewIfNeeded();
   await expect(page.locator('.ag-scene').first()).toBeVisible();
   await expect.poll(async () => {
     await page.mouse.move(100, 300);
@@ -113,12 +113,12 @@ for (const width of [360, 768, 1024, 1280]) {
 
 test('accueil : le menu et le contact restent visibles, sans cacher les titres', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Qui fait quoi' }).click();
+  await page.getByRole('link', { name: 'Les agents' }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
   await expect(page.getByRole('link', { name: 'Me contacter', exact: true })).toBeInViewport();
   const [menu, titre] = await page.evaluate(() => [
     document.querySelector('header').getBoundingClientRect().bottom,
-    document.querySelector('#roles h2').getBoundingClientRect().top,
+    document.querySelector('#agents h2').getBoundingClientRect().top,
   ]);
   expect(titre).toBeGreaterThan(menu);
 });

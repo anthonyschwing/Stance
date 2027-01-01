@@ -53,16 +53,13 @@ test('échange : l’étoile et le plan suivent les réponses, sans rien envoyer
   await expect(page.locator('.ec-lecture')).toContainText('rien d’urgent');
   expect(envois).toEqual([]);
   expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }))).not.toMatch(/relations|satisfaction/i);
-  await page.getByLabel('Service').selectOption('R&D');
-  await page.getByLabel('Niveau de poste actuel').selectOption('2');
-  await expect(page.locator('.ec-table').nth(1)).toContainText('Niveau 3');
 });
 
 for (const width of [360, 768, 1280]) for (const [nom, adresse] of [['groupes', '/groupes'], ['groupe', '/groupes/commercial-0-2'], ['echange', '/echange']]) {
   test(`${nom}, ${width} px : contrastes et débordement`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(adresse);
-    await expect(page.locator(nom === 'echange' ? '.ec-choix >> nth=1' : 'main h1')).toBeVisible();
+    await expect(page.locator(nom === 'echange' ? '#compass' : 'main h1')).toBeVisible();
     await page.waitForLoadState('networkidle');
     const m = await page.evaluate(controler);
     expect([m.faibles, m.interdits, m.deborde]).toEqual([[], 0, 0]);

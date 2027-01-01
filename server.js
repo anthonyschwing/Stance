@@ -8,6 +8,7 @@ const demo = require('./lib/demo');
 const { vueGroupes, vueParcours } = require('./lib/groupes');
 const askStance = require('./lib/ask-stance');
 const sentinelle = require('./lib/sentinelle');
+const compass = require('./lib/compass');
 
 const app = express();
 // ─── Import kill switch ─────────────────────────────────────────────────────
@@ -299,6 +300,7 @@ const VUES = {
   '/api/v2/cockpit': demo.vueCockpit,
   '/api/v2/groupes': vueGroupes,
   '/api/v2/parcours': vueParcours,
+  '/api/v2/postes': compass.vuePostes,
 };
 for (const [chemin, vue] of Object.entries(VUES)) {
   app.get(chemin, (req, res) => {
@@ -348,38 +350,42 @@ app.post('/api/v2/demander', async (req, res) => {
   }
 });
 
-// Sentinelle : l'enquête est envoyée au fil de l'eau, une ligne JSON par étape, puis la conclusion.
-const limiterSentinelle = askStance.creerLimite({ parVisiteur: 10, parJour: 200 });
+// Les agents, Sentinelle et Compass : le travail est envoyé au fil de l'eau, une ligne JSON par étape, puis la conclusion.
+const limiterAgents = askStance.creerLimite({ parVisiteur: 15, parJour: 250 });
 
-app.post('/api/v2/enqueter', async (req, res) => {
-  const groupe = req.body?.groupe;
-  if (groupe !== undefined && !(typeof groupe === 'string' && sentinelle.existe(groupe))) {
-    return res.status(400).json({ error: 'Ce groupe n’existe pas.' });
-  }
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'Sentinelle n’est pas disponible pour le moment.' });
-  const limite = (app.locals.limiterSentinelle || limiterSentinelle)(lireVisiteur(req));
-  if (limite) {
-    return res.status(429).json({ error: limite === 'visiteur'
-      ? 'Vous avez lancé beaucoup d’enquêtes. Réessayez dans une heure.'
-      : 'Sentinelle a mené beaucoup d’enquêtes aujourd’hui. Réessayez demain.' });
-  }
-  // Le visiteur s'en va : l'enquête s'arrête, et ne coûte plus rien.
-  const arret = new AbortController();
-  res.on('close', () => arret.abort());
-  res.set({ 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' });
-  res.flushHeaders();
-  const envoyer = ligne => { if (!res.writableEnded && !res.destroyed) res.write(`${JSON.stringify(ligne)}\n`); };
-  try {
-    const conclusion = await sentinelle.enqueter({ groupe, arret: arret.signal, surEtape: e => envoyer({ type: 'etape', ...e }) });
-    envoyer({ type: 'conclusion', ...conclusion });
-  } catch (err) {
-    if (!arret.signal.aborted) {
-      console.error('[/api/v2/enqueter]', err.message);
-      envoyer({ type: 'erreur', error: 'Sentinelle n’a pas pu finir son enquête. Relancez-la dans un instant.' });
+// preparer(corps) rend la fonction qui lance l'agent, ou null si la demande n'est pas valable.
+function servirAgent(chemin, nom, preparer) {
+  app.post(chemin, async (req, res) => {
+    const lancer = preparer(req.body || {});
+    if (!lancer) return res.status(400).json({ error: 'Cette demande n’est pas valable.' });
+    if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: `${nom} n’est pas disponible pour le moment.` });
+    const limite = (app.locals.limiterAgents || limiterAgents)(lireVisiteur(req));
+    if (limite) {
+      return res.status(429).json({ error: limite === 'visiteur'
+        ? 'Vous avez beaucoup fait travailler les agents. Réessayez dans une heure.'
+        : 'Les agents ont beaucoup travaillé aujourd’hui. Réessayez demain.' });
     }
-  }
-  res.end();
-});
+    // Le visiteur s'en va : l'agent s'arrête, et ne coûte plus rien.
+    const arret = new AbortController();
+    res.on('close', () => arret.abort());
+    res.set({ 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' });
+    res.flushHeaders();
+    const envoyer = ligne => { if (!res.writableEnded && !res.destroyed) res.write(`${JSON.stringify(ligne)}\n`); };
+    try {
+      envoyer({ type: 'conclusion', ...(await lancer({ arret: arret.signal, surEtape: e => envoyer({ type: 'etape', ...e }) })) });
+    } catch (err) {
+      if (!arret.signal.aborted) {
+        console.error(`[${chemin}]`, err.message);
+        envoyer({ type: 'erreur', error: `${nom} n’a pas pu finir son travail. Relancez dans un instant.` });
+      }
+    }
+    res.end();
+  });
+}
+servirAgent('/api/v2/enqueter', 'Sentinelle', ({ groupe }) =>
+  (groupe === undefined || (typeof groupe === 'string' && sentinelle.existe(groupe)) ? o => sentinelle.enqueter({ groupe, ...o }) : null));
+servirAgent('/api/v2/orienter', 'Compass', ({ poste, souhait }) =>
+  (compass.accepte(poste, souhait) ? o => compass.orienter({ poste, souhait, ...o }) : null));
 
 // ─── CSV Upload → Make Ingestion ────────────────────────────────────────────
 

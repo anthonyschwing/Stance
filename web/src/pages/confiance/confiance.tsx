@@ -16,8 +16,8 @@ const DONNEES = [
     ou: "La question part chez Anthropic, avec des totaux déjà calculés. Claude rédige la réponse sans recevoir de fiche de salarié.",
   },
   {
-    quoi: "Les enquêtes de Sentinelle",
-    ou: "Claude, d’Anthropic, reçoit des totaux de groupes d’au moins 20 personnes. Jamais une fiche, ni votre fichier.",
+    quoi: "Le travail de Sentinelle et de Compass",
+    ou: "Claude, d’Anthropic, reçoit des totaux de groupes d’au moins 20 personnes. Jamais une fiche, ni votre fichier. Pour Compass, il reçoit aussi un poste et un souhait, sans nom.",
   },
   {
     quoi: "Les réponses de l’étoile, dans Échange",
@@ -137,7 +137,7 @@ export function Confiance() {
               </p>
               <p>
                 L’âge, le genre et la situation familiale ne sont pas utilisés. Les calculs sont faits
-                par du code. L’IA choisit quoi calculer et rédige, dans Ask Stance et pour Sentinelle. Un chiffre absent des
+                par du code. L’IA choisit quoi calculer et rédige, pour les trois agents. Un chiffre absent des
                 calculs est refusé.
               </p>
             </div>

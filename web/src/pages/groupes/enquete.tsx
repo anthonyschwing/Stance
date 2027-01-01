@@ -1,42 +1,11 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 import { Arrivee } from "@/pages/accueil/agents"
-import { pourcent } from "@/pages/accueil/format"
+import { useAgent } from "@/pages/commun/agent/suivre"
+import { Travail } from "@/pages/commun/agent/travail"
 import { lireImporte } from "@/pages/commun/importe"
-import { type Conclusion, enqueter, type Etape } from "./enqueter"
 import type { Groupe } from "./groupes"
 
-function LigneEtape({ e }: { e: Etape }) {
-  const conditions = e.lignes.some((l) => l.sans !== undefined)
-  return (
-    <li>
-      <p className="eq-intention">{e.intention ?? e.action}</p>
-      <details>
-        <summary>Voir le calcul</summary>
-        <p>
-          {e.groupe}. {e.action}.
-        </p>
-        <table className="eq-table">
-          <thead>
-            <tr>
-              <th scope="col">{conditions ? "Condition" : "Groupe"}</th>
-              <th scope="col">{conditions ? "Départs avec" : "Départs"}</th>
-              {conditions && <th scope="col">Sans</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {e.lignes.map((l) => (
-              <tr key={l.valeur}>
-                <th scope="row">{l.valeur.replace(/'/g, "’")}</th>
-                <td>{pourcent(l.part)}</td>
-                {conditions && <td>{pourcent(l.sans ?? 0)}</td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-    </li>
-  )
-}
+type Conclusion = { constat: string; hypothese: string; verification: string; piste: string; question: string; limite: string; groupe: string | null }
 
 function CompteRendu({ c, groupes }: { c: Conclusion; groupes?: Groupe[] }) {
   const vise = groupes?.find((g) => g.cle === c.groupe)
@@ -71,37 +40,12 @@ function CompteRendu({ c, groupes }: { c: Conclusion; groupes?: Groupe[] }) {
   )
 }
 
-// L'agent au travail : ses étapes s'affichent au fur et à mesure, puis son compte rendu.
 export function Enquete({ groupe, groupes, titre, texte }: { groupe?: string; groupes?: Groupe[]; titre: string; texte: string }) {
-  const [etapes, setEtapes] = useState<Etape[]>([])
-  const [conclusion, setConclusion] = useState<Conclusion>()
-  const [erreur, setErreur] = useState("")
-  const [enCours, setEnCours] = useState(false)
-  const arret = useRef<AbortController>(undefined)
+  const { etapes, conclusion, erreur, enCours, lancer } = useAgent<Conclusion>("/api/v2/enqueter")
   useEffect(() => {
     // La section n'existe qu'une fois les groupes chargés : le navigateur ne peut pas y aller seul.
     if (location.hash === "#enquete") document.getElementById("enquete")?.scrollIntoView()
-    return () => arret.current?.abort()
   }, [])
-  const importe = lireImporte()
-
-  async function lancer() {
-    arret.current = new AbortController()
-    setEtapes([])
-    setConclusion(undefined)
-    setErreur("")
-    setEnCours(true)
-    try {
-      await enqueter(groupe, arret.current.signal, (l) => {
-        if (l.type === "etape") setEtapes((t) => [...t, l])
-        else if (l.type === "conclusion") setConclusion(l)
-      })
-    } catch (err) {
-      if (!arret.current.signal.aborted) setErreur((err as Error).message)
-    }
-    setEnCours(false)
-  }
-
   return (
     <section id="enquete" className="ck-section ac-aplat-clair" aria-labelledby="enquete-titre">
       <div className="ac-cadre">
@@ -112,27 +56,18 @@ export function Enquete({ groupe, groupes, titre, texte }: { groupe?: string; gr
             <p>{texte}</p>
           </div>
         </div>
-        {importe ? (
+        {lireImporte() ? (
           <p>Sentinelle n’enquête que sur la démo. Votre fichier reste sur votre appareil&nbsp;: elle ne peut pas le lire.</p>
         ) : (
           <>
             {!enCours && (
-              <button type="button" className={conclusion ? "ac-bouton ac-bouton-contour" : "ac-bouton"} onClick={lancer}>
+              <button type="button" className={conclusion ? "ac-bouton ac-bouton-contour" : "ac-bouton"} onClick={() => lancer({ groupe })}>
                 {conclusion || erreur ? "Relancer l’enquête" : "Lancer l’enquête"}
               </button>
             )}
-            <div aria-live="polite">
-              {etapes.length > 0 && (
-                <ol className="eq-etapes">
-                  {etapes.map((e, i) => (
-                    <LigneEtape key={i} e={e} />
-                  ))}
-                </ol>
-              )}
-              {enCours && <p className="eq-attente">{etapes.length ? "Sentinelle réfléchit à la suite…" : "Sentinelle commence son enquête…"}</p>}
+            <Travail nom="Sentinelle" etapes={etapes} enCours={enCours} erreur={erreur}>
               {conclusion && <CompteRendu c={conclusion} groupes={groupes} />}
-              {erreur && <p className="eq-attente">{erreur}</p>}
-            </div>
+            </Travail>
             {!etapes.length && !enCours && !erreur && (
               <p className="ck-note">Environ 20 secondes. Elle ne reçoit que des totaux de groupes d’au moins 20 personnes.</p>
             )}

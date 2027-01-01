@@ -39,7 +39,7 @@ test.before(async () => {
   base = `http://127.0.0.1:${serveur.address().port}`;
 });
 test.after(() => serveur.close());
-test.beforeEach(() => { appels = []; suite = []; app.locals.limiterSentinelle = () => null; });
+test.beforeEach(() => { appels = []; suite = []; app.locals.limiterAgents = () => null; });
 
 test('elle choisit ses étapes, reçoit chaque résultat, puis conclut', async () => {
   suite = [...ENQUETE];
@@ -47,7 +47,7 @@ test('elle choisit ses étapes, reçoit chaque résultat, puis conclut', async (
   const c = await enqueter({ surEtape: e => etapes.push(e) });
   assert.deepEqual([c.calculs, c.groupe], [3, 'commercial-0-2']);
   assert.deepEqual(etapes.map(e => e.groupe), ['Toute l’entreprise', 'Service : Commercial', 'Service : Commercial, Ancienneté : 0 à 2 ans']);
-  assert.deepEqual([etapes[2].lignes[0].valeur, etapes[2].lignes[0].part, etapes[2].lignes[0].sans], ['Heures supplémentaires', 62.1, 24.3]);
+  assert.deepEqual(etapes[2].lignes[0].map(t => t.replace('\u00a0', ' ')), ['Heures supplémentaires', '62,1 %', '24,3 %']);
   assert.equal(appels[0].tool_choice.type, 'any');
   assert.match(appels[3].messages.at(-1).content[0].content, /62\.1/);
 });
@@ -109,9 +109,9 @@ test('route : les étapes arrivent une par une, puis la conclusion', async () =>
 
 test('route : groupe inconnu, limite et panne', async () => {
   for (const groupe of ['rh-0-2', 'x', 3, { a: 1 }]) assert.equal((await lancer({ groupe })).status, 400);
-  app.locals.limiterSentinelle = () => 'visiteur';
+  app.locals.limiterAgents = () => 'visiteur';
   assert.equal((await lancer()).status, 429);
-  app.locals.limiterSentinelle = () => null;
+  app.locals.limiterAgents = () => null;
   assert.equal(appels.length, 0);
   suite = [529];
   const l = await lignes(await lancer());
