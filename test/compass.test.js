@@ -41,6 +41,15 @@ test('il explore, compare, puis propose des postes comparés', async () => {
   for (const m of envoye.matchAll(/personnes_en_poste\\*":(\d+)/g)) assert.ok(+m[1] >= 20);
 });
 
+test('conditions : le taux de l’entreprise et le sens de l’écart sont donnés', async () => {
+  suite = [['regarder_conditions', { intention, poste: cle('Chargé d’affaires', 3) }], comparer(A), comparer(B), proposer([piste(A), piste(B)])];
+  await lancer();
+  const r = JSON.parse(appels[1].messages.at(-1).content[0].content);
+  assert.equal(r.conditions.heures_supplementaires_pct, 24.2);
+  assert.ok(r.toute_l_entreprise.heures_supplementaires_pct > 0);
+  assert.equal(r.sens.heures_supplementaires, r.conditions.heures_supplementaires_pct > r.toute_l_entreprise.heures_supplementaires_pct ? 'plus haut que l’entreprise' : 'plus bas que l’entreprise');
+});
+
 test('piste jamais comparée, promesse ou chiffre inventé : refusés', async () => {
   const base = [['explorer_postes', { intention, service: 'Tous' }], comparer(A), ['regarder_conditions', { intention, poste: A }]];
   suite = [...base, proposer([piste(A), piste(B)]), comparer(B), proposer([piste(A), { ...piste(B), pourquoi: 'La personne sera promue, garanti.' }]), proposer([piste(A), piste(B)])];
