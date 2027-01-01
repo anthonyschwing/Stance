@@ -47,8 +47,8 @@ export function Interaction() {
           </div>
           <p className="ac-legende">
             Chaque barre est un groupe de salariés qui ont le même poste et la même ancienneté. Sa hauteur montre le
-            pourcentage d’entre eux qui a quitté l’entreprise. En violet, les groupes au-dessus de la moyenne. Cliquez sur
-            une barre pour voir le détail.
+            pourcentage d’entre eux qui a quitté l’entreprise. En violet, les groupes qui dépassent le taux de
+            toute l’entreprise. Cliquez sur une barre pour voir le détail.
           </p>
           <div
             ref={groupe}
@@ -58,7 +58,7 @@ export function Interaction() {
             onKeyDown={auClavier}
           >
             <span className="ac-ligne" aria-hidden="true" style={{ "--s": MOYENNE / PLEINE } as React.CSSProperties}>
-              <span>Moyenne, {pourcent(MOYENNE)}</span>
+              <span>Toute l’entreprise, {pourcent(MOYENNE)}</span>
             </span>
             {BARRES.map((b) => (
               <button
@@ -66,7 +66,7 @@ export function Interaction() {
                 type="button"
                 role="radio"
                 aria-checked={b === active}
-                aria-label={`${nommer(b)}, ${pourcent(b.part)} de départs${b.part > MOYENNE ? ", au-dessus de la moyenne" : ""}`}
+                aria-label={`${nommer(b)}, ${pourcent(b.part)} de départs${b.part > MOYENNE ? ", au-dessus du taux de toute l’entreprise" : ""}`}
                 tabIndex={b === active ? 0 : -1}
                 className={b.part > MOYENNE ? "ac-barre ac-barre-penchee" : "ac-barre"}
                 style={{ "--h": b.hauteur } as React.CSSProperties}
@@ -83,7 +83,7 @@ export function Interaction() {
         <div className="ac-cadre ac-lecture-grille">
           <dl className="ac-resultats">
             <div>
-              <dt>groupes au-dessus de la moyenne, sur {BARRES.length}</dt>
+              <dt>groupes au-dessus de ce taux, sur {BARRES.length}</dt>
               <dd>{AU_DESSUS.length}</dd>
             </div>
             <div>
@@ -112,7 +112,7 @@ export function Interaction() {
                 <b>{pourcent(active.part)}</b>
               </li>
               <li>
-                <span>Moyenne de l’entreprise</span>
+                <span>Toute l’entreprise</span>
                 <b>{pourcent(MOYENNE)}</b>
               </li>
             </ul>
