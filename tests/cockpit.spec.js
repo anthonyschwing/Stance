@@ -15,18 +15,14 @@ const ouvrir = async (page) => {
 const texte = async (page) => (await page.locator('body').innerText()).replace(/[\u00a0\u202f]/g, ' ');
 const bloc = (page, nom) => page.getByRole('region', { name: nom });
 const chiffres = (page) => page.locator('.rp-cles dt + dd');
-const detailler = (page) => page.getByRole('button', { name: 'Voir le détail' }).click();
 const h1 = (page) => page.getByRole('heading', { level: 1 });
 
 test('à l’ouverture : un rapport complet, avec les bons chiffres', async ({ page }) => {
   await ouvrir(page);
   await expect(h1(page)).toHaveText('Le service Commercial perd un salarié sur cinq.');
   await expect(chiffres(page)).toHaveText([/^1.470$/, '237', /^16,1.%$/, 'Commercial, 0 à 2 ans']);
-  // L'essentiel d'abord : trois graphiques, le reste à la demande.
   const visibles = page.locator('.rp-bloc h2:visible');
-  await expect(visibles).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent']);
   await expect(page.locator('.rp-ecarts li')).toHaveCount(3);
-  await detailler(page);
   await expect(visibles).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent', 'Service et ancienneté croisés', 'Départs par poste', 'Selon la note']);
   const t = await texte(page);
   for (const attendu of ['20,6 %', '29,8 %', '35,0 %', '39,8 %', '30,5 % contre 10,4 %', 'Trop peu', 'Rien sous 20 personnes', 'pas une cause prouvée', 'il ne note et ne désigne personne']) expect(t).toContain(attendu);
@@ -53,7 +49,6 @@ test('deux clics : du constat à la piste, puis retour', async ({ page }) => {
 
 test('un clic sur une barre filtre, un deuxième enlève le filtre', async ({ page }) => {
   await ouvrir(page);
-  await detailler(page);
   const barre = bloc(page, 'Départs par poste').getByRole('button', { name: /Chercheur/ });
   await barre.click();
   await expect(chiffres(page).first()).toHaveText('292');
@@ -86,7 +81,6 @@ test('l’anneau et la courbe filtrent aussi', async ({ page }) => {
 test('la bulle donne le détail à la souris et au clavier', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1500 });
   await ouvrir(page);
-  await detailler(page);
   await bloc(page, 'Départs par poste').getByRole('button', { name: /Technicien/ }).hover();
   const bulle = page.locator('.rp-bulle');
   await expect(bulle).toHaveClass(/rp-vue/);
@@ -105,8 +99,7 @@ test.describe('mouvements', () => {
   test.use({ reducedMotion: 'no-preference' });
   test('la barre glisse vers sa nouvelle taille, et les chiffres finissent justes', async ({ page }) => {
     await ouvrir(page);
-    await detailler(page);
-    const barre = bloc(page, 'Selon la note').locator('.rp-barre').nth(2);
+      const barre = bloc(page, 'Selon la note').locator('.rp-barre').nth(2);
     await expect.poll(() => barre.evaluate((e) => e.getAnimations().length)).toBe(0);
     await page.getByRole('button', { name: 'Voir ce groupe' }).click();
     await expect.poll(() => barre.evaluate((e) => e.getAnimations().length), { intervals: [10] }).toBeGreaterThan(0);
@@ -133,7 +126,6 @@ test('aucun chiffre écrit en dur : la page suit les données reçues', async ({
     await route.fulfill({ json: d });
   });
   await ouvrir(page);
-  await detailler(page);
   await expect(h1(page)).toHaveText('Le service RH perd un salarié sur trois.');
   await expect(chiffres(page).nth(2)).toHaveText(/7,7/);
   const t = await texte(page);
@@ -207,7 +199,7 @@ for (const width of [360, 390, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await ouvrir(page);
     await page.evaluate(() => document.fonts.ready);
-    for (const etat of ['entier', 'filtre', 'detail']) {
+    for (const etat of ['entier', 'filtre']) {
       const m = await page.evaluate(controler);
       expect(m.vus).toBeGreaterThan(40);
       expect(m.faibles).toEqual([]);
@@ -222,7 +214,6 @@ for (const width of [360, 390, 768, 1024, 1280, 1440]) {
       })).toEqual([]);
       await page.screenshot({ path: path.join(CAPTURES, `cockpit-${etat}-${width}.png`), fullPage: true });
       if (etat === 'entier') await page.getByRole('button', { name: 'Voir ce groupe' }).click();
-      if (etat === 'filtre') await detailler(page);
       await expect(h1(page)).toHaveText(/Commercial/);
     }
   });

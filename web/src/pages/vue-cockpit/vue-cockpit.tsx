@@ -79,7 +79,6 @@ function ChiffresCles({ d, voir }: { d: Rapport; voir: (service: string, ancienn
 }
 
 function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; changer: (f: Filtres) => void; panne: (() => void) | null }) {
-  const [detail, setDetail] = useState(false)
   const [mesureVoulue, setMesure] = useState<Mesure>("satisfaction")
   const basculer = (dim: Dimension) => (cle: string) => changer({ ...filtres, [dim]: filtres[dim] === cle ? undefined : cle })
   const croiser = (service: string, anciennete: string) =>
@@ -140,7 +139,7 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
 
       <ChiffresCles d={d} voir={croiser} />
 
-      <div className={["rp-grille", d.temps && "rp-avec-temps"].filter(Boolean).join(" ")}>
+      <div className={["rp-grille", d.temps && "rp-avec-temps", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
         {d.temps && (
           <Bloc titre="Les départs mois après mois" place="temps" dit={constatTemps(d.temps)}>
             <Temps mois={d.temps} />
@@ -161,16 +160,6 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
         <Bloc titre="Ce qui distingue ceux qui partent" place="ecarts" dit={constatEcarts(d.ecarts)}>
           <Ecarts ecarts={d.ecarts.slice(0, ECARTS_AFFICHES)} />
         </Bloc>
-      </div>
-
-      {/* L'essentiel d'abord. Le détail sert à creuser. */}
-      <div className="rp-suite">
-        <button type="button" aria-expanded={detail} aria-controls="rp-detail" onClick={() => setDetail(!detail)}>
-          {detail ? "Masquer le détail" : "Voir le détail"}
-        </button>
-        {!detail && <p>{["Service et ancienneté croisés", postes && "postes", notes && "notes des salariés"].filter(Boolean).join(", ")}</p>}
-      </div>
-      <div id="rp-detail" hidden={!detail} className={["rp-grille", "rp-detail", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
         <Bloc titre="Service et ancienneté croisés" place="croise" dit={constatCarte(d)}>
           <CarteCroisee d={d} choisir={croiser} />
         </Bloc>

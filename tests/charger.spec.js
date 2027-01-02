@@ -23,10 +23,9 @@ test('exemple : colonnes reconnues, puis Cockpit et groupes avec ces chiffres, s
   await expect(page.locator('.rp-carte tbody tr')).toHaveCount(6);
   await expect(page.getByText('IBM')).toHaveCount(0);
   const pdf = await page.pdf({ preferCSSPageSize: true });
-  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
   const temps = page.getByRole('region', { name: 'Les départs mois après mois' });
   await expect(temps).toContainText('47 départs sur les 12 derniers mois, contre 41 sur les 12 mois d’avant.');
-  await page.getByRole('button', { name: 'Voir le détail' }).click();
   await expect(temps.locator('.rp-sommet')).toHaveCount(24);
   await page.getByRole('button', { name: 'Voir ce groupe' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Boutiques, 0 à 2 ans/);
