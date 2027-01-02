@@ -21,7 +21,7 @@ test('à l’ouverture : un rapport complet, avec les bons chiffres', async ({ p
   await ouvrir(page);
   await expect(h1(page)).toHaveText('Le service Commercial perd un salarié sur cinq.');
   await expect(chiffres(page)).toHaveText([/^1.470$/, '237', /^16,1.%$/, 'Commercial, 0 à 2 ans']);
-  await expect(page.locator('.rp-bloc h2')).toHaveText(['Départs par service', 'Départs par ancienneté', 'Ce qui distingue ceux qui partent', 'Service et ancienneté croisés', 'Départs par poste', 'Selon la note']);
+  await expect(page.locator('.rp-bloc h2')).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent', 'Service et ancienneté croisés', 'Départs par poste', 'Selon la note']);
   const t = await texte(page);
   for (const attendu of ['20,6 %', '29,8 %', '35,0 %', '39,8 %', '30,5 % contre 10,4 %', 'Trop peu', 'moins de 20 personnes', 'pas une cause prouvée', 'il ne note et ne désigne personne']) expect(t).toContain(attendu);
   for (const absent of ['risque', 'score', 'Salarié n°', 'NaN', 'undefined']) expect(t).not.toContain(absent);
@@ -36,7 +36,7 @@ test('deux clics : du constat à la piste, puis retour', async ({ page }) => {
   await expect(page.locator('.rp-phare')).toContainText(/62,1.% de départs, contre 24,3.%/);
   await expect(page.getByLabel('Service', { exact: true })).toHaveValue('Sales');
   // Le graphique filtré garde ses autres barres.
-  await expect(bloc(page, 'Départs par service').getByRole('button', { name: /R&D/ })).toHaveAttribute('aria-pressed', 'false');
+  await expect(bloc(page, 'D’où viennent les départs').getByRole('button', { name: /R&D/ })).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('link', { name: 'Comprendre ce groupe' }).click();
   await expect(page).toHaveURL(/\/groupes\/commercial-0-2$/);
   await page.goBack();
@@ -62,6 +62,20 @@ test('un clic sur une barre filtre, un deuxième enlève le filtre', async ({ pa
   await expect(bloc(page, 'Selon la note')).toContainText('Note la plus basse');
 });
 
+test('l’anneau et la courbe filtrent aussi', async ({ page }) => {
+  await ouvrir(page);
+  const origine = bloc(page, 'D’où viennent les départs');
+  await expect(origine).toContainText(/R&D compte le plus de départs, 133\. Mais Commercial a le taux le plus haut.: 20,6/);
+  await expect(origine.locator('circle')).toHaveCount(3);
+  await origine.getByRole('button', { name: /R&D/ }).click();
+  await expect(chiffres(page).first()).toHaveText('961');
+  await expect(origine.locator('.rp-rond')).toContainText('133');
+  const moment = bloc(page, 'À quel moment on part');
+  await moment.getByRole('button', { name: /0 à 2 ans/ }).click();
+  await expect(chiffres(page).first()).toHaveText('226');
+  await expect(moment.getByRole('button', { name: /0 à 2 ans/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('la bulle donne le détail à la souris et au clavier', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1300 });
   await ouvrir(page);
@@ -83,7 +97,7 @@ test.describe('mouvements', () => {
   test.use({ reducedMotion: 'no-preference' });
   test('la barre glisse vers sa nouvelle taille, et les chiffres finissent justes', async ({ page }) => {
     await ouvrir(page);
-    const barre = bloc(page, 'Départs par ancienneté').locator('.rp-barre').nth(1);
+    const barre = bloc(page, 'Selon la note').locator('.rp-barre').nth(2);
     await expect.poll(() => barre.evaluate((e) => e.getAnimations().length)).toBe(0);
     await page.getByRole('button', { name: 'Voir ce groupe' }).click();
     await expect.poll(() => barre.evaluate((e) => e.getAnimations().length), { intervals: [10] }).toBeGreaterThan(0);
@@ -104,6 +118,7 @@ test('aucun chiffre écrit en dur : la page suit les données reçues', async ({
     d.decoupages.anciennete.forEach(faux);
     Object.values(d.notes).forEach((n) => n.forEach(faux));
     d.carte.forEach((l) => l.cases.forEach(faux));
+    d.courbe.forEach(faux);
     d.ecarts.forEach((e, i) => { faux(e.avec, 40 + i); faux(e.sans, i); });
     faux(d.premier, 50);
     await route.fulfill({ json: d });
@@ -161,7 +176,7 @@ test('clavier : ordre logique, repère visible, le focus reste après un filtre'
   expect(vus.slice(0, 12)).toEqual(['Aller au contenu', 'Stance, accueil', 'Cockpit', 'Groupes', 'Échange', 'Mes données', 'Télécharger la synthèse', 'Service', 'Poste', 'Ancienneté', 'Heures sup.', 'Voir ce groupe']);
   await page.keyboard.press('Enter');
   await expect(h1(page)).toHaveText(/^Commercial/);
-  await expect(bloc(page, 'Départs par service').getByRole('button', { name: /Commercial/ })).toBeFocused();
+  await expect(bloc(page, 'D’où viennent les départs').getByRole('button', { name: /Commercial/ })).toBeFocused();
 });
 
 test('Cockpit imprimé : une seule feuille A4', async ({ page }) => {

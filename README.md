@@ -40,7 +40,7 @@ L'aperçu LinkedIn et les descriptions pour Google sont dans les fichiers `web/*
 
 `/dashboard` sert le Cockpit (`web/vue-cockpit.html`, `web/src/pages/vue-cockpit/`), avec les styles de l'accueil.
 
-C'est un rapport complet dès l'ouverture : quatre filtres, les chiffres clés et six graphiques. Un clic sur un graphique filtre les autres. Tout est calculé par `lib/rapport.js`, sur le serveur pour la démo (`GET /api/v2/rapport?service=Sales&anciennete=0-2`) et dans le navigateur pour le fichier d'un visiteur. Sous 20 personnes, aucun chiffre n'est rendu.
+C'est un rapport complet dès l'ouverture : quatre filtres, les chiffres clés et six graphiques. Un clic sur un graphique filtre les autres. Si le fichier donne les dates de départ, une courbe des départs mois par mois s'ajoute ; le fichier IBM n'en a pas. Tout est calculé par `lib/rapport.js`, sur le serveur pour la démo (`GET /api/v2/rapport?service=Sales&anciennete=0-2`) et dans le navigateur pour le fichier d'un visiteur. Sous 20 personnes, aucun chiffre n'est rendu.
 
 - La page n'affiche que des totaux de groupes et reste ouverte à tous. `GET /api/v2/cockpit` donne les mêmes chiffres sans filtre : les tests comparent les deux calculs.
 - « Télécharger la synthèse » ouvre Ask Stance. Avec le fichier d'un visiteur, le rapport s'imprime sur une feuille A4.

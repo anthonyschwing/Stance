@@ -7,7 +7,7 @@ import { useLecture } from "@/pages/commun/lecture"
 import { Message, Panne } from "@/pages/commun/message"
 import { Titre } from "@/pages/commun/titre"
 import { adresse, connu, type Dimension, type Filtres, type Mesure, points, type Rapport, titre, typographier } from "./donnees"
-import { Barres, Bloc, CarteCroisee, Colonnes, constat, constatCarte, constatEcarts, Ecarts, trierPostes } from "./graphiques"
+import { Anneau, ANNEAU_MAXIMUM, Barres, Bloc, CarteCroisee, Colonnes, constat, constatAnneau, constatCarte, constatCourbe, constatEcarts, constatTemps, Courbe, Ecarts, nommerMois, Temps, trierPostes } from "./graphiques"
 import { Bulle, Nombre } from "./mouvement"
 
 const FILTRES: { cle: Dimension; libelle: string }[] = [
@@ -51,7 +51,7 @@ function ChiffresCles({ d, voir }: { d: Rapport; voir: (service: string, ancienn
         <dd>
           <Nombre valeur={groupe.departs} ecrire={(n) => entier(Math.round(n))} />
         </dd>
-        <dd>{filtre ? `sur ${entier(entreprise.departs)} dans l’entreprise` : "toute l’entreprise"}</dd>
+        <dd>{filtre ? `sur ${entier(entreprise.departs)} dans l’entreprise` : d.temps ? `de ${nommerMois(d.temps[0].mois, "short")} à ${nommerMois(d.temps.at(-1)!.mois, "short")}` : "toute l’entreprise"}</dd>
       </div>
       <div>
         <dt>Taux de départ</dt>
@@ -84,7 +84,7 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
     changer(filtres.service === service && filtres.anciennete === anciennete ? { ...filtres, service: undefined, anciennete: undefined } : { ...filtres, service, anciennete })
 
   const commun = { moyenne: d.groupe.part, entreprise: d.entreprise.part }
-  const { service, poste, anciennete } = d.decoupages
+  const { service, poste } = d.decoupages
   const postes = poste && trierPostes(poste, d.filtres.poste?.cle)
   const restes = postes && [
     postes.autres > 0 && `${postes.autres} autre${postes.autres > 1 ? "s" : ""} poste${postes.autres > 1 ? "s ont" : " a"} un taux plus bas.`,
@@ -141,12 +141,23 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
 
       <ChiffresCles d={d} voir={croiser} />
 
-      <div className={["rp-grille", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
-        <Bloc titre="Départs par service" place="service" dit={constat(service!, d.filtres.service?.cle)}>
-          <Barres parties={service!} actif={d.filtres.service?.cle} choisir={basculer("service")} serre={service!.length > 4} {...commun} />
-        </Bloc>
-        <Bloc titre="Départs par ancienneté" place="anciennete" dit={constat(anciennete!, d.filtres.anciennete?.cle)}>
-          <Colonnes parties={anciennete!} actif={d.filtres.anciennete?.cle} choisir={basculer("anciennete")} {...commun} />
+      <div className={["rp-grille", d.temps && "rp-avec-temps", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
+        {d.temps && (
+          <Bloc titre="Les départs mois après mois" place="temps" dit={constatTemps(d.temps)}>
+            <Temps mois={d.temps} />
+          </Bloc>
+        )}
+        {service!.length > ANNEAU_MAXIMUM ? (
+          <Bloc titre="Départs par service" place="service" dit={constat(service!, d.filtres.service?.cle)}>
+            <Barres parties={service!} actif={d.filtres.service?.cle} choisir={basculer("service")} serre {...commun} />
+          </Bloc>
+        ) : (
+          <Bloc titre="D’où viennent les départs" place="service" dit={constatAnneau(service!, d.filtres.service?.cle)}>
+            <Anneau parties={service!} actif={d.filtres.service?.cle} choisir={basculer("service")} entreprise={d.entreprise.part} />
+          </Bloc>
+        )}
+        <Bloc titre="À quel moment on part" place="anciennete" dit={constatCourbe(d)}>
+          <Courbe d={d} choisir={basculer("anciennete")} />
         </Bloc>
         <Bloc titre="Ce qui distingue ceux qui partent" place="ecarts" dit={constatEcarts(d.ecarts)}>
           <Ecarts ecarts={d.ecarts} />
@@ -180,8 +191,8 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
       </div>
       <p className="rp-note">
         Les pourcentages sont des parts de salariés partis. Trait en pointillé&nbsp;: le taux du groupe affiché. Les groupes de
-        moins de {d.groupeMinimum} personnes ne sont pas montrés. Stance compte des départs, il ne note et ne désigne personne.
-        Il ne lit ni leur date, ni leur motif.
+        moins de {d.groupeMinimum} personnes ne sont pas montrés. Stance compte des départs, il ne note et ne désigne personne.{" "}
+        {d.temps ? "Il ne lit pas leur motif." : "Ces données ne disent ni leur date, ni leur motif."}
       </p>
       <Bulle />
     </div>

@@ -9,7 +9,7 @@ const { lireCsv, versTableau, proposer, verifier, convertir } = require('../lib/
 const { lireClasseur } = require('../lib/excel');
 const { generer } = require('../scripts/exemple-salaries');
 
-const [ENTETE, ...LIGNES] = lireCsv(generer().trim());
+const [ENTETE, ...LIGNES] = lireCsv(generer().trimEnd());
 const col = nom => { const i = ENTETE.indexOf(nom); assert.ok(i >= 0, nom); return i; };
 const modifier = f => [ENTETE, ...LIGNES.map((l, i) => f([...l], i))];
 const analyser = lignes => {
@@ -27,7 +27,7 @@ const us = j => { const [a, m, d] = iso(j).split('-'); return `${m}/${d}/${a}`; 
 const JOUR = Math.floor(Date.now() / 86400000);
 
 test('fichier propre : rien à signaler', () => {
-  assert.deepEqual([PROPRE.v.remarques, PROPRE.v.douteux], [[], []]);
+  assert.deepEqual([PROPRE.v.remarques, PROPRE.v.douteux], [['Dates de départ lues dans « Date de départ ». Seuls le mois et l’année sont gardés.'], []]);
 });
 
 test('titre, ligne vide et date d’export au-dessus des colonnes', () => {
@@ -58,9 +58,11 @@ test('notes : une question où personne n’a mis 5, l’échelle écrite dans l
 
 test('date d’embauche à la place de l’ancienneté, format français ou américain', () => {
   const iA = col('Ancienneté (années)'), iP = col('A quitté l’entreprise');
+  // Le fichier a déjà une date de départ : ici, c'est la nouvelle colonne qui compte.
+  const sansDate = ENTETE.slice(0, -1);
   for (const f of [fr, us, iso]) {
-    const a = analyser([[...ENTETE.slice(0, iA), 'Date d’embauche', ...ENTETE.slice(iA + 1), 'Date de sortie'], ...LIGNES.map((l, i) => {
-      const fin = JOUR - (l[iP] === 'Oui' ? 10 + (i % 300) : 0), x = [...l];
+    const a = analyser([[...sansDate.slice(0, iA), 'Date d’embauche', ...sansDate.slice(iA + 1), 'Date de sortie'], ...LIGNES.map((l, i) => {
+      const fin = JOUR - (l[iP] === 'Oui' ? 10 + (i % 300) : 0), x = l.slice(0, -1);
       x[iA] = f(Math.floor(fin - l[iA] * 365.25 - 40));
       return [...x, l[iP] === 'Oui' ? f(fin) : ''];
     })]);

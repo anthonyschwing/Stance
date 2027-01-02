@@ -50,9 +50,19 @@ function generer() {
   }
   // Ordre mélangé, comme dans un vrai export.
   for (let i = lignes.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [lignes[i], lignes[j]] = [lignes[j], lignes[i]]; }
+  // Les départs, sur deux ans : plus nombreux en janvier et en septembre, et de plus en plus en boutique et en logistique.
+  // Un second tirage, à part : le reste du fichier ne change pas.
+  const d = hasard(77);
+  for (const l of lignes) {
+    if (l[5] !== 'Oui') { l.push(''); continue; }
+    const mois = Array.from({ length: 24 }, (_, m) => (m % 12 === 0 || m % 12 === 8 ? 2.4 : 1) * (m >= 12 && ['Boutiques', 'Logistique'].includes(l[1]) ? 2 : 1));
+    let x = d() * mois.reduce((a, b) => a + b, 0), m = 0;
+    while (x >= mois[m] && m < 23) x -= mois[m++];
+    l.push(`${String(1 + Math.floor(d() * 28)).padStart(2, '0')}/${String(1 + (m % 12)).padStart(2, '0')}/${2025 + Math.floor(m / 12)}`);
+  }
   const entete = ['Matricule', 'Service', 'Poste', 'Site', 'Ancienneté (années)', 'A quitté l’entreprise', 'Heures supplémentaires', 'Niveau de poste', 'Stock-options',
     'Déplacements', 'Années depuis la dernière promotion', 'Satisfaction au travail', 'Équilibre de vie', 'Environnement de travail', 'Implication', 'Relations de travail',
-    'Années d’expérience', 'Niveau d’études', 'Formations suivies'];
+    'Années d’expérience', 'Niveau d’études', 'Formations suivies', 'Date de départ'];
   return '\uFEFF' + [entete, ...lignes].map(l => l.join(';')).join('\r\n') + '\r\n';
 }
 

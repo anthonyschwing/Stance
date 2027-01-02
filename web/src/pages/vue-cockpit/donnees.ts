@@ -18,6 +18,9 @@ export type Rapport = {
   decoupages: Record<Dimension, Partie[] | null>
   notes: Partial<Record<Mesure, Partie[]>>
   tranches: string[]
+  // null : le fichier ne donne pas les dates de départ.
+  temps: { mois: string; departs: number }[] | null
+  courbe: (Connu & { tranche: string; de: number; a: number })[]
   carte: { cle: string; libelle: string; cases: Compte[] }[]
   ecarts: { cle: string; libelle: string; avec: Connu; sans: Connu }[]
   premier: (Connu & { service: Valeur; anciennete: Valeur }) | null

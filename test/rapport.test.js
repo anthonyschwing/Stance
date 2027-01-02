@@ -58,6 +58,27 @@ test('tous les filtres possibles : 20 personnes au moins, partout', () => {
   assert.ok(parcourir(f, services) > 20);
 });
 
+test('courbe de l’ancienneté : chaque salarié compté une fois, 20 personnes au moins par point', () => {
+  const { courbe } = vueRapport(fiches);
+  assert.deepEqual([courbe.reduce((s, p) => s + p.effectif, 0), courbe.reduce((s, p) => s + p.departs, 0)], [1470, 237]);
+  courbe.forEach((p, i) => assert.ok(p.effectif >= 20 && p.de <= p.a && (i === 0 || p.de > courbe[i - 1].a)));
+});
+
+test('départs dans le temps : seulement si le fichier donne les dates', () => {
+  assert.equal(vueRapport(fiches).temps, null);
+  const { fiches: f, services } = importer(exemple.generer());
+  const { temps } = vueRapport(f, services);
+  assert.deepEqual([temps.length, temps[0].mois, temps.at(-1).mois, temps.reduce((s, m) => s + m.departs, 0)], [24, '2025-01', '2026-12', 88]);
+  // Le mois seul est gardé, et un filtre garde la même période.
+  assert.ok(f.every(x => x.MoisDepart === undefined || /^\d{4}-\d{2}$/.test(x.MoisDepart)));
+  const boutiques = vueRapport(f, services, { service: 'Boutiques' }).temps;
+  assert.deepEqual([boutiques.length, boutiques.reduce((s, m) => s + m.departs, 0)], [24, 28]);
+  // Trop de départs sans date : la courbe serait fausse, elle n'est pas montrée.
+  const partis = f.filter(x => x.MoisDepart);
+  const troues = f.map(x => (partis.indexOf(x) >= 0 && partis.indexOf(x) < 30 ? { ...x, MoisDepart: undefined } : x));
+  assert.equal(vueRapport(troues, services).temps, null);
+});
+
 test('filtre inconnu, ou groupe trop petit : refusé', () => {
   for (const f of [{ service: 'Inconnu' }, { salaire: '1' }, { service: 'Human Resources', anciennete: '0-2' }, { __proto__: null, constructor: 'x' }, { service: ['Sales', 'x'] }]) {
     assert.throws(() => vueRapport(fiches, undefined, f), FiltreInconnu);
