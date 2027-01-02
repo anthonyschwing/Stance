@@ -6,7 +6,6 @@ export type Compte = { effectif: number | null; departs: number | null; part: nu
 export type Connu = { effectif: number; departs: number; part: number }
 export type Partie = Compte & { cle: string; libelle: string }
 export type Dimension = "service" | "poste" | "anciennete" | "heures"
-export type Mesure = "satisfaction" | "equilibre" | "environnement"
 type Valeur = { cle: string; libelle: string }
 
 // Réponse de GET /api/v2/rapport (lib/rapport.js) : des groupes seulement.
@@ -16,7 +15,6 @@ export type Rapport = {
   groupe: Connu
   filtres: Partial<Record<Dimension, Valeur>>
   decoupages: Record<Dimension, Partie[] | null>
-  notes: Partial<Record<Mesure, Partie[]>>
   tranches: string[]
   // null : le fichier ne donne pas les dates de départ.
   temps: { mois: string; departs: number }[] | null

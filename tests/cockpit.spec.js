@@ -23,7 +23,7 @@ test('à l’ouverture : un rapport complet, avec les bons chiffres', async ({ p
   await expect(chiffres(page)).toHaveText([/^1.470$/, '237', /^16,1.%$/, 'Commercial, 0 à 2 ans']);
   const visibles = page.locator('.rp-bloc h2:visible');
   await expect(page.locator('.rp-ecarts li')).toHaveCount(3);
-  await expect(visibles).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent', 'Service et ancienneté croisés', 'Départs par poste', 'Selon la note']);
+  await expect(visibles).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent', 'Service et ancienneté croisés', 'Départs par poste']);
   const t = await texte(page);
   for (const attendu of ['20,6 %', '29,8 %', '35,0 %', '39,8 %', '30,5 % contre 10,4 %', 'Trop peu', 'Rien sous 20 personnes', 'pas une cause prouvée', 'il ne note et ne désigne personne']) expect(t).toContain(attendu);
   for (const absent of ['risque', 'score', 'Salarié n°', 'NaN', 'undefined']) expect(t).not.toContain(absent);
@@ -60,8 +60,6 @@ test('un clic sur une barre filtre, un deuxième enlève le filtre', async ({ pa
   await expect(chiffres(page).first()).toHaveText(/^1.470$/);
   await page.getByLabel('Heures sup.').selectOption({ label: 'Avec' });
   await expect(h1(page)).toHaveText(/^Avec heures supplémentaires.: 30,5/);
-  await page.getByLabel('Note affichée').selectOption({ label: 'Équilibre de vie' });
-  await expect(bloc(page, 'Selon la note')).toContainText('quand la note est basse');
 });
 
 test('l’anneau et la courbe filtrent aussi', async ({ page }) => {
@@ -99,7 +97,7 @@ test.describe('mouvements', () => {
   test.use({ reducedMotion: 'no-preference' });
   test('la barre glisse vers sa nouvelle taille, et les chiffres finissent justes', async ({ page }) => {
     await ouvrir(page);
-      const barre = bloc(page, 'Selon la note').locator('.rp-barre').nth(2);
+      const barre = bloc(page, 'Départs par poste').locator('.rp-barre').nth(1);
     await expect.poll(() => barre.evaluate((e) => e.getAnimations().length)).toBe(0);
     await page.getByRole('button', { name: 'Voir ce groupe' }).click();
     await expect.poll(() => barre.evaluate((e) => e.getAnimations().length), { intervals: [10] }).toBeGreaterThan(0);
@@ -118,7 +116,6 @@ test('aucun chiffre écrit en dur : la page suit les données reçues', async ({
     d.decoupages.service[1].part = 33.4;
     d.decoupages.poste.forEach(faux);
     d.decoupages.anciennete.forEach(faux);
-    Object.values(d.notes).forEach((n) => n.forEach(faux));
     d.carte.forEach((l) => l.cases.forEach(faux));
     d.courbe.forEach(faux);
     d.ecarts.forEach((e, i) => { faux(e.avec, 40 + i); faux(e.sans, i); });

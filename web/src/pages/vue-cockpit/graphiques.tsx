@@ -14,13 +14,12 @@ const geste = (choisi: boolean) => (choisi ? "Cliquez pour enlever le filtre" : 
 const ton = (p: Partie, actif: string | undefined, haut: Partie | undefined) =>
   actif !== undefined ? (actif === p.cle ? " rp-fort" : " rp-pale") : p.cle === haut?.cle ? " rp-fort" : ""
 
-export function Bloc({ titre, place, dit, outil, children }: { titre: string; place: string; dit: string; outil?: ReactNode; children: ReactNode }) {
+export function Bloc({ titre, place, dit, children }: { titre: string; place: string; dit: string; children: ReactNode }) {
   const id = `rp-titre-${place}`
   return (
     <section className={`rp-bloc rp-bloc-${place}`} aria-labelledby={id}>
       <div className="rp-haut">
         <h2 id={id}>{titre}</h2>
-        {outil}
       </div>
       <div className="rp-corps">{children}</div>
       <p className="rp-dit">{dit}</p>
@@ -80,35 +79,6 @@ export function Barres({ parties, actif, choisir, moyenne, entreprise, serre }: 
           </div>
         ),
       )}
-    </div>
-  )
-}
-
-export function Colonnes({ parties, actif, choisir, moyenne, entreprise }: Props) {
-  const max = Math.max(...parties.filter(connu).map((p) => p.part), moyenne, 1)
-  const haut = plusHaut(parties)
-  return (
-    <div className="rp-colonnes">
-      {parties.map((p) => {
-        const contenu = (
-          <>
-            <span className="rp-aire">
-              {connu(p) ? <span className="rp-valeur">{pourcent(p.part)}</span> : <span className="rp-vide">Trop peu</span>}
-              {connu(p) && <span className="rp-barre" style={{ height: `${(84 * p.part) / max}%` }} />}
-              {connu(p) && <span className="rp-moyenne" style={{ bottom: `${(84 * moyenne) / max}%` }} />}
-            </span>
-            <span className="rp-nom">{p.libelle}</span>
-          </>
-        )
-        const classe = `rp-colonne${connu(p) ? ton(p, actif, haut) : " rp-pale"}`
-        if (!connu(p)) return <div key={p.cle} className={classe}>{contenu}</div>
-        if (!choisir) return <div key={p.cle} className={`${classe} rp-vif`} data-bulle={bulle(`Note ${p.libelle}`, p, entreprise)}>{contenu}</div>
-        return (
-          <button key={p.cle} type="button" className={`${classe} rp-vif`} aria-pressed={actif === p.cle} data-bulle={bulle(p.libelle, p, entreprise, geste(actif === p.cle))} onClick={() => choisir(p.cle)}>
-            {contenu}
-          </button>
-        )
-      })}
     </div>
   )
 }

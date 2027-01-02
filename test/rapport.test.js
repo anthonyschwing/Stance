@@ -90,7 +90,7 @@ test('colonnes absentes du fichier d’un visiteur : ni filtre ni graphique', ()
   const { fiches: f, services } = importer(['Service;Parti;Ancienneté;Niveau de poste;Années depuis la dernière promotion',
     ...Array.from({ length: 60 }, (_, i) => `${i % 2 ? 'Vente' : 'Achats'};${i % 5 ? 'non' : 'oui'};${i % 9};${1 + (i % 3)};1`)].join('\n'));
   const r = vueRapport(f, services);
-  assert.deepEqual([r.decoupages.poste, r.decoupages.heures, r.notes], [null, null, {}]);
+  assert.deepEqual([r.decoupages.poste, r.decoupages.heures], [null, null]);
   assert.throws(() => vueRapport(f, services, { heures: 'avec' }), FiltreInconnu);
 });
 

@@ -6,8 +6,8 @@ import { lireImporte } from "@/pages/commun/importe"
 import { useLecture } from "@/pages/commun/lecture"
 import { Message, Panne } from "@/pages/commun/message"
 import { Titre } from "@/pages/commun/titre"
-import { adresse, connu, type Dimension, type Filtres, type Mesure, points, type Rapport, titre, typographier } from "./donnees"
-import { Anneau, ANNEAU_MAXIMUM, Barres, Bloc, CarteCroisee, Colonnes, constat, constatAnneau, constatCarte, constatCourbe, constatEcarts, constatTemps, Courbe, Ecarts, nommerMois, Temps, trierPostes } from "./graphiques"
+import { adresse, connu, type Dimension, type Filtres, points, type Rapport, titre, typographier } from "./donnees"
+import { Anneau, ANNEAU_MAXIMUM, Barres, Bloc, CarteCroisee, constat, constatAnneau, constatCarte, constatCourbe, constatEcarts, constatTemps, Courbe, Ecarts, nommerMois, Temps, trierPostes } from "./graphiques"
 import { Bulle, Nombre } from "./mouvement"
 
 const FILTRES: { cle: Dimension; libelle: string }[] = [
@@ -17,7 +17,6 @@ const FILTRES: { cle: Dimension; libelle: string }[] = [
   { cle: "heures", libelle: "Heures sup." },
 ]
 const ECARTS_AFFICHES = 3
-const MESURES: Record<Mesure, string> = { satisfaction: "Satisfaction", equilibre: "Équilibre de vie", environnement: "Environnement" }
 
 // La synthèse s'ouvre dans Ask Stance : le RH peut la changer avant de l'exporter en PDF.
 // Ask Stance ne lit que la démo. Avec le fichier d'un visiteur, le Cockpit s'imprime tel quel.
@@ -79,7 +78,6 @@ function ChiffresCles({ d, voir }: { d: Rapport; voir: (service: string, ancienn
 }
 
 function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; changer: (f: Filtres) => void; panne: (() => void) | null }) {
-  const [mesureVoulue, setMesure] = useState<Mesure>("satisfaction")
   const basculer = (dim: Dimension) => (cle: string) => changer({ ...filtres, [dim]: filtres[dim] === cle ? undefined : cle })
   const croiser = (service: string, anciennete: string) =>
     changer(filtres.service === service && filtres.anciennete === anciennete ? { ...filtres, service: undefined, anciennete: undefined } : { ...filtres, service, anciennete })
@@ -88,10 +86,6 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
   const { service, poste } = d.decoupages
   const postes = poste && trierPostes(poste, d.filtres.poste?.cle)
   const petits = postes?.petits ? ` ${postes.petits} poste${postes.petits > 1 ? "s" : ""} de moins de ${d.groupeMinimum} personnes, non montré${postes.petits > 1 ? "s" : ""}.` : ""
-  const mesures = Object.keys(d.notes) as Mesure[]
-  const mesure = mesures.includes(mesureVoulue) ? mesureVoulue : mesures[0]
-  const notes = mesure && d.notes[mesure]
-  const [n1, n4] = [notes?.[0], notes?.[3]]
 
   return (
     <div className="ac-cadre rp">
@@ -139,7 +133,7 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
 
       <ChiffresCles d={d} voir={croiser} />
 
-      <div className={["rp-grille", d.temps && "rp-avec-temps", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
+      <div className={["rp-grille", d.temps && "rp-avec-temps", !postes && "rp-sans-poste"].filter(Boolean).join(" ")}>
         {d.temps && (
           <Bloc titre="Les départs mois après mois" place="temps" dit={constatTemps(d.temps)}>
             <Temps mois={d.temps} />
@@ -166,24 +160,6 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
         {postes && (
           <Bloc titre="Départs par poste" place="poste" dit={constat(postes.vus, d.filtres.poste?.cle) + petits}>
             <Barres parties={postes.vus} actif={d.filtres.poste?.cle} choisir={basculer("poste")} serre {...commun} />
-          </Bloc>
-        )}
-        {notes && (
-          <Bloc
-            titre="Selon la note"
-            place="note"
-            dit={n1 && n4 && connu(n1) && connu(n4) ? (n1.part > n4.part ? "On part plus quand la note est basse." : "On ne part pas plus quand la note est basse.") : "Groupes trop petits pour comparer."}
-            outil={
-              <select aria-label="Note affichée" value={mesure} onChange={(e) => setMesure(e.target.value as Mesure)}>
-                {mesures.map((m) => (
-                  <option key={m} value={m}>
-                    {MESURES[m]}
-                  </option>
-                ))}
-              </select>
-            }
-          >
-            <Colonnes key={mesure} parties={notes} {...commun} />
           </Bloc>
         )}
       </div>
