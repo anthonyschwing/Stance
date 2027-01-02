@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react"
 import { entier, pourcent } from "@/pages/accueil/format"
-import { type Compte, type Connu, connu, enMinuscule, type Partie, plusHaut, points, type Rapport, typographier } from "./donnees"
+import { type Compte, type Connu, connu, type Partie, plusHaut, points, type Rapport, typographier } from "./donnees"
 import { useGlissement } from "./mouvement"
 
 export type Choisir = (cle: string) => void
@@ -28,16 +28,16 @@ export function Bloc({ titre, place, dit, outil, children }: { titre: string; pl
   )
 }
 
-// Ce qu'il faut retenir d'un graphique.
+// Ce qu'il faut retenir d'un graphique, en une phrase courte : les chiffres sont déjà dessinés.
 export function constat(parties: Partie[], actif?: string) {
   const connues = parties.filter(connu).sort((a, b) => b.part - a.part)
   const choisie = connues.find((p) => p.cle === actif)
-  if (choisie) return `Filtre actif\u00a0: ${choisie.libelle}, ${compte(choisie)}. Cliquez encore pour l’enlever.`
+  if (choisie) return `Filtre\u00a0: ${choisie.libelle}. Un clic l’enlève.`
   const [haut, bas] = [connues[0], connues.at(-1)]
   if (!haut || !bas) return "Groupes trop petits pour être comparés."
-  if (connues.length === 1) return `${haut.libelle}\u00a0: ${pourcent(haut.part)} de départs. Rien d’assez grand pour comparer.`
-  if (haut.part === bas.part) return `Même taux partout\u00a0: ${pourcent(haut.part)}.`
-  return `${haut.libelle}\u00a0: ${pourcent(haut.part)}, soit ${compte(haut)}. C’est le taux le plus haut. ${bas.libelle} a le plus bas\u00a0: ${pourcent(bas.part)}.`
+  if (connues.length === 1) return "Rien d’assez grand pour comparer."
+  if (haut.part === bas.part) return "Le taux est le même partout."
+  return `Taux le plus haut\u00a0: ${haut.libelle}. Le plus bas\u00a0: ${bas.libelle}.`
 }
 
 // Les postes peuvent être nombreux : les taux les plus hauts d'abord, sans les groupes trop petits.
@@ -199,13 +199,12 @@ export function Anneau({ parties, actif, choisir, entreprise }: Omit<Props, "moy
 export function constatAnneau(parties: Partie[], actif?: string) {
   const connues = parties.filter(connu)
   if (actif !== undefined || connues.length < 2) return constat(parties, actif)
-  const reserve = connues.length < parties.length ? " Sans les services trop petits." : ""
   const nombre = [...connues].sort((a, b) => b.departs - a.departs)[0]
   const taux = plusHaut(connues) as Partie & Connu
   if (nombre.departs === 0) return "Aucun départ dans ces services."
   return nombre.cle === taux.cle
-    ? `${nombre.libelle} a le plus de départs, ${entier(nombre.departs)}, et aussi le taux le plus haut\u00a0: ${pourcent(taux.part)}.${reserve}`
-    : `${nombre.libelle} compte le plus de départs, ${entier(nombre.departs)}. Mais ${taux.libelle} a le taux le plus haut\u00a0: ${pourcent(taux.part)}.${reserve}`
+    ? `${nombre.libelle} a le plus de départs, et aussi le taux le plus haut.`
+    : `${nombre.libelle} a le plus de départs, ${taux.libelle} le taux le plus haut.`
 }
 
 const ans = (n: number) => (n === 0 ? "moins d’un an" : `${n} an${n > 1 ? "s" : ""}`)
@@ -266,9 +265,7 @@ export function constatCourbe(d: Rapport) {
   const tranches = d.decoupages.anciennete ?? []
   const pic = [...d.courbe].sort((a, b) => b.part - a.part)[0]
   if (actif !== undefined || !pic || pic.part === 0) return constat(tranches, actif)
-  const fin = tranches.at(-1)
-  const suite = fin && connu(fin) && pic.tranche !== fin.cle ? ` ${fin.libelle}\u00a0: ${pourcent(fin.part)}.` : ""
-  return `Le pic\u00a0: ${periode(pic)} d’ancienneté, avec ${pourcent(pic.part)} de départs, ${entier(pic.departs)} sur ${entier(pic.effectif)}.${suite}`
+  return `Le pic\u00a0: ${periode(pic)} d’ancienneté.`
 }
 
 const enDate = (mois: string) => new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5) - 1, 1))
@@ -308,12 +305,8 @@ export function Temps({ mois }: { mois: NonNullable<Rapport["temps"]> }) {
 export function constatTemps(mois: NonNullable<Rapport["temps"]>) {
   const pic = [...mois].sort((a, b) => b.departs - a.departs)[0]
   if (pic.departs === 0) return "Aucun départ daté dans ce groupe."
-  const egaux = mois.filter((m) => m.departs === pic.departs)
-  const sommet = egaux.length === 2
-    ? `Les pics\u00a0: ${egaux.map((m) => nommerMois(m.mois)).join(" et ")}, ${departs(pic.departs)} chacun.`
-    : egaux.length > 2 ? `Jamais plus de ${departs(pic.departs)} par mois.` : `Le pic\u00a0: ${nommerMois(pic.mois)}, ${departs(pic.departs)}.`
-  if (mois.length < 24) return sommet
-  return `${departs(somme(mois.slice(-12)))} sur les 12 derniers mois, contre ${entier(somme(mois.slice(-24, -12)))} sur les 12 mois d’avant. ${sommet}`
+  if (mois.length < 24) return `Le mois le plus haut\u00a0: ${nommerMois(pic.mois)}.`
+  return `${departs(somme(mois.slice(-12)))} sur les 12 derniers mois, contre ${entier(somme(mois.slice(-24, -12)))} sur les 12 mois d’avant.`
 }
 
 export function Ecarts({ ecarts }: { ecarts: Rapport["ecarts"] }) {
@@ -350,9 +343,7 @@ export function Ecarts({ ecarts }: { ecarts: Rapport["ecarts"] }) {
   )
 }
 export const constatEcarts = (ecarts: Rapport["ecarts"]) =>
-  ecarts.length
-    ? `Plus grand écart\u00a0: ${enMinuscule(typographier(ecarts[0].libelle))}. C’est une piste à vérifier sur le terrain, pas une cause prouvée.`
-    : "Élargissez le groupe pour comparer."
+  ecarts.length ? "Des pistes à vérifier sur le terrain, pas une cause prouvée." : "Élargissez le groupe pour comparer."
 
 const teinte = (part: number) => (part >= 30 ? 4 : part >= 20 ? 3 : part >= 10 ? 2 : 1)
 
@@ -406,5 +397,5 @@ export function CarteCroisee({ d, choisir }: { d: Rapport; choisir: (service: st
 export function constatCarte(d: Rapport) {
   const cases = d.carte.flatMap((l) => l.cases.map((c, i) => ({ ...c, cle: `${l.cle}-${i}`, libelle: `${l.libelle}, ${d.tranches[i]}` })))
   const haut = plusHaut(cases)
-  return haut ? `${haut.libelle}\u00a0: ${compte(haut)}. C’est la case la plus haute.` : "Groupes trop petits pour être croisés."
+  return haut ? `Le taux le plus haut\u00a0: ${haut.libelle}.` : "Groupes trop petits pour être croisés."
 }

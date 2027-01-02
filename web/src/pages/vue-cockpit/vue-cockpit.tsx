@@ -16,6 +16,7 @@ const FILTRES: { cle: Dimension; libelle: string }[] = [
   { cle: "anciennete", libelle: "Ancienneté" },
   { cle: "heures", libelle: "Heures sup." },
 ]
+const ECARTS_AFFICHES = 3
 const MESURES: Record<Mesure, string> = { satisfaction: "Satisfaction", equilibre: "Équilibre de vie", environnement: "Environnement" }
 
 // La synthèse s'ouvre dans Ask Stance : le RH peut la changer avant de l'exporter en PDF.
@@ -78,6 +79,7 @@ function ChiffresCles({ d, voir }: { d: Rapport; voir: (service: string, ancienn
 }
 
 function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; changer: (f: Filtres) => void; panne: (() => void) | null }) {
+  const [detail, setDetail] = useState(false)
   const [mesureVoulue, setMesure] = useState<Mesure>("satisfaction")
   const basculer = (dim: Dimension) => (cle: string) => changer({ ...filtres, [dim]: filtres[dim] === cle ? undefined : cle })
   const croiser = (service: string, anciennete: string) =>
@@ -86,10 +88,7 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
   const commun = { moyenne: d.groupe.part, entreprise: d.entreprise.part }
   const { service, poste } = d.decoupages
   const postes = poste && trierPostes(poste, d.filtres.poste?.cle)
-  const restes = postes && [
-    postes.autres > 0 && `${postes.autres} autre${postes.autres > 1 ? "s" : ""} poste${postes.autres > 1 ? "s ont" : " a"} un taux plus bas.`,
-    postes.petits > 0 && `${postes.petits} poste${postes.petits > 1 ? "s" : ""} de moins de ${d.groupeMinimum} personnes ${postes.petits > 1 ? "ne sont pas montrés" : "n’est pas montré"}.`,
-  ]
+  const petits = postes?.petits ? ` ${postes.petits} poste${postes.petits > 1 ? "s" : ""} de moins de ${d.groupeMinimum} personnes, non montré${postes.petits > 1 ? "s" : ""}.` : ""
   const mesures = Object.keys(d.notes) as Mesure[]
   const mesure = mesures.includes(mesureVoulue) ? mesureVoulue : mesures[0]
   const notes = mesure && d.notes[mesure]
@@ -141,7 +140,7 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
 
       <ChiffresCles d={d} voir={croiser} />
 
-      <div className={["rp-grille", d.temps && "rp-avec-temps", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
+      <div className={["rp-grille", d.temps && "rp-avec-temps"].filter(Boolean).join(" ")}>
         {d.temps && (
           <Bloc titre="Les départs mois après mois" place="temps" dit={constatTemps(d.temps)}>
             <Temps mois={d.temps} />
@@ -160,13 +159,23 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
           <Courbe d={d} choisir={basculer("anciennete")} />
         </Bloc>
         <Bloc titre="Ce qui distingue ceux qui partent" place="ecarts" dit={constatEcarts(d.ecarts)}>
-          <Ecarts ecarts={d.ecarts} />
+          <Ecarts ecarts={d.ecarts.slice(0, ECARTS_AFFICHES)} />
         </Bloc>
+      </div>
+
+      {/* L'essentiel d'abord. Le détail sert à creuser. */}
+      <div className="rp-suite">
+        <button type="button" aria-expanded={detail} aria-controls="rp-detail" onClick={() => setDetail(!detail)}>
+          {detail ? "Masquer le détail" : "Voir le détail"}
+        </button>
+        {!detail && <p>{["Service et ancienneté croisés", postes && "postes", notes && "notes des salariés"].filter(Boolean).join(", ")}</p>}
+      </div>
+      <div id="rp-detail" hidden={!detail} className={["rp-grille", "rp-detail", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
         <Bloc titre="Service et ancienneté croisés" place="croise" dit={constatCarte(d)}>
           <CarteCroisee d={d} choisir={croiser} />
         </Bloc>
         {postes && (
-          <Bloc titre="Départs par poste" place="poste" dit={[constat(postes.vus, d.filtres.poste?.cle), ...restes!].filter(Boolean).join(" ")}>
+          <Bloc titre="Départs par poste" place="poste" dit={constat(postes.vus, d.filtres.poste?.cle) + petits}>
             <Barres parties={postes.vus} actif={d.filtres.poste?.cle} choisir={basculer("poste")} serre {...commun} />
           </Bloc>
         )}
@@ -174,7 +183,7 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
           <Bloc
             titre="Selon la note"
             place="note"
-            dit={n1 && n4 && connu(n1) && connu(n4) ? `Note la plus basse\u00a0: ${pourcent(n1.part)} de départs. Note la plus haute\u00a0: ${pourcent(n4.part)}.` : "Groupes trop petits aux deux bouts de l’échelle."}
+            dit={n1 && n4 && connu(n1) && connu(n4) ? (n1.part > n4.part ? "On part plus quand la note est basse." : "On ne part pas plus quand la note est basse.") : "Groupes trop petits pour comparer."}
             outil={
               <select aria-label="Note affichée" value={mesure} onChange={(e) => setMesure(e.target.value as Mesure)}>
                 {mesures.map((m) => (
@@ -190,9 +199,9 @@ function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; c
         )}
       </div>
       <p className="rp-note">
-        Les pourcentages sont des parts de salariés partis. Trait en pointillé&nbsp;: le taux du groupe affiché. Les groupes de
-        moins de {d.groupeMinimum} personnes ne sont pas montrés. Stance compte des départs, il ne note et ne désigne personne.{" "}
-        {d.temps ? "Il ne lit pas leur motif." : "Ces données ne disent ni leur date, ni leur motif."}
+        Pourcentages&nbsp;: la part de salariés partis. Pointillé&nbsp;: la moyenne du groupe affiché. Rien sous{" "}
+        {d.groupeMinimum} personnes. Stance compte des départs, il ne note et ne désigne personne.
+        {d.temps ? " Le motif des départs n’est pas connu." : " Ces données ne disent ni la date ni le motif des départs."}
       </p>
       <Bulle />
     </div>

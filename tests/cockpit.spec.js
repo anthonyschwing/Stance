@@ -15,15 +15,21 @@ const ouvrir = async (page) => {
 const texte = async (page) => (await page.locator('body').innerText()).replace(/[\u00a0\u202f]/g, ' ');
 const bloc = (page, nom) => page.getByRole('region', { name: nom });
 const chiffres = (page) => page.locator('.rp-cles dt + dd');
+const detailler = (page) => page.getByRole('button', { name: 'Voir le détail' }).click();
 const h1 = (page) => page.getByRole('heading', { level: 1 });
 
 test('à l’ouverture : un rapport complet, avec les bons chiffres', async ({ page }) => {
   await ouvrir(page);
   await expect(h1(page)).toHaveText('Le service Commercial perd un salarié sur cinq.');
   await expect(chiffres(page)).toHaveText([/^1.470$/, '237', /^16,1.%$/, 'Commercial, 0 à 2 ans']);
-  await expect(page.locator('.rp-bloc h2')).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent', 'Service et ancienneté croisés', 'Départs par poste', 'Selon la note']);
+  // L'essentiel d'abord : trois graphiques, le reste à la demande.
+  const visibles = page.locator('.rp-bloc h2:visible');
+  await expect(visibles).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent']);
+  await expect(page.locator('.rp-ecarts li')).toHaveCount(3);
+  await detailler(page);
+  await expect(visibles).toHaveText(['D’où viennent les départs', 'À quel moment on part', 'Ce qui distingue ceux qui partent', 'Service et ancienneté croisés', 'Départs par poste', 'Selon la note']);
   const t = await texte(page);
-  for (const attendu of ['20,6 %', '29,8 %', '35,0 %', '39,8 %', '30,5 % contre 10,4 %', 'Trop peu', 'moins de 20 personnes', 'pas une cause prouvée', 'il ne note et ne désigne personne']) expect(t).toContain(attendu);
+  for (const attendu of ['20,6 %', '29,8 %', '35,0 %', '39,8 %', '30,5 % contre 10,4 %', 'Trop peu', 'Rien sous 20 personnes', 'pas une cause prouvée', 'il ne note et ne désigne personne']) expect(t).toContain(attendu);
   for (const absent of ['risque', 'score', 'Salarié n°', 'NaN', 'undefined']) expect(t).not.toContain(absent);
   await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cockpit', 'Groupes', 'Échange', 'Mes données']);
 });
@@ -47,6 +53,7 @@ test('deux clics : du constat à la piste, puis retour', async ({ page }) => {
 
 test('un clic sur une barre filtre, un deuxième enlève le filtre', async ({ page }) => {
   await ouvrir(page);
+  await detailler(page);
   const barre = bloc(page, 'Départs par poste').getByRole('button', { name: /Chercheur/ });
   await barre.click();
   await expect(chiffres(page).first()).toHaveText('292');
@@ -59,13 +66,13 @@ test('un clic sur une barre filtre, un deuxième enlève le filtre', async ({ pa
   await page.getByLabel('Heures sup.').selectOption({ label: 'Avec' });
   await expect(h1(page)).toHaveText(/^Avec heures supplémentaires.: 30,5/);
   await page.getByLabel('Note affichée').selectOption({ label: 'Équilibre de vie' });
-  await expect(bloc(page, 'Selon la note')).toContainText('Note la plus basse');
+  await expect(bloc(page, 'Selon la note')).toContainText('quand la note est basse');
 });
 
 test('l’anneau et la courbe filtrent aussi', async ({ page }) => {
   await ouvrir(page);
   const origine = bloc(page, 'D’où viennent les départs');
-  await expect(origine).toContainText(/R&D compte le plus de départs, 133\. Mais Commercial a le taux le plus haut.: 20,6/);
+  await expect(origine).toContainText('R&D a le plus de départs, Commercial le taux le plus haut.');
   await expect(origine.locator('circle')).toHaveCount(3);
   await origine.getByRole('button', { name: /R&D/ }).click();
   await expect(chiffres(page).first()).toHaveText('961');
@@ -77,8 +84,9 @@ test('l’anneau et la courbe filtrent aussi', async ({ page }) => {
 });
 
 test('la bulle donne le détail à la souris et au clavier', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1300 });
+  await page.setViewportSize({ width: 1440, height: 1500 });
   await ouvrir(page);
+  await detailler(page);
   await bloc(page, 'Départs par poste').getByRole('button', { name: /Technicien/ }).hover();
   const bulle = page.locator('.rp-bulle');
   await expect(bulle).toHaveClass(/rp-vue/);
@@ -97,6 +105,7 @@ test.describe('mouvements', () => {
   test.use({ reducedMotion: 'no-preference' });
   test('la barre glisse vers sa nouvelle taille, et les chiffres finissent justes', async ({ page }) => {
     await ouvrir(page);
+    await detailler(page);
     const barre = bloc(page, 'Selon la note').locator('.rp-barre').nth(2);
     await expect.poll(() => barre.evaluate((e) => e.getAnimations().length)).toBe(0);
     await page.getByRole('button', { name: 'Voir ce groupe' }).click();
@@ -124,10 +133,11 @@ test('aucun chiffre écrit en dur : la page suit les données reçues', async ({
     await route.fulfill({ json: d });
   });
   await ouvrir(page);
+  await detailler(page);
   await expect(h1(page)).toHaveText('Le service RH perd un salarié sur trois.');
   await expect(chiffres(page).nth(2)).toHaveText(/7,7/);
   const t = await texte(page);
-  for (const ancien of ['16,1', '1 233', '237', '446', '961', '35,0', '30,5', 'moins de 20']) expect(t).not.toContain(ancien);
+  for (const ancien of ['16,1', '1 233', '237', '446', '961', '35,0', '30,5', 'sous 20']) expect(t).not.toContain(ancien);
 });
 
 test('chargement, erreur, puis nouvel essai au clavier', async ({ page }) => {
@@ -197,14 +207,15 @@ for (const width of [360, 390, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await ouvrir(page);
     await page.evaluate(() => document.fonts.ready);
-    for (const etat of ['entier', 'filtre']) {
+    for (const etat of ['entier', 'filtre', 'detail']) {
       const m = await page.evaluate(controler);
-      expect(m.vus).toBeGreaterThan(50);
+      expect(m.vus).toBeGreaterThan(40);
       expect(m.faibles).toEqual([]);
       expect(m.interdits, 'ombre, dégradé ou capitales').toBe(0);
       expect(m.deborde).toBe(0);
       await page.screenshot({ path: path.join(CAPTURES, `cockpit-${etat}-${width}.png`), fullPage: true });
       if (etat === 'entier') await page.getByRole('button', { name: 'Voir ce groupe' }).click();
+      if (etat === 'filtre') await detailler(page);
       await expect(h1(page)).toHaveText(/Commercial/);
     }
   });
