@@ -1,7 +1,7 @@
 /* Le rapport du Cockpit. Complète accueil.css et vue-cockpit.css. */
 body { background: var(--clair); }
 .ac-cadre { max-width: 1536px; }
-.rp { --moyen: #a98bee; --doux: cubic-bezier(.2, .8, .2, 1); padding-top: 24px; padding-bottom: 32px; font-size: 16px; line-height: 1.45; }
+.rp { --moyen: #a98bee; --vif: #7f57d8; --doux: cubic-bezier(.2, .8, .2, 1); padding-top: 24px; padding-bottom: 32px; font-size: 16px; line-height: 1.45; }
 .rp :where(button, select) { font: inherit; }
 .rp :where(button, select) { cursor: pointer; }
 .rp button:disabled { cursor: default; }
@@ -111,7 +111,7 @@ body { background: var(--clair); }
 .rp-bandes .rp-pale .rp-valeur, .rp-bandes .rp-pale .rp-nom { color: var(--gris); }
 .rp-trace { position: absolute; inset: 0 0 46px; border-bottom: 1.5px solid var(--encre); pointer-events: none; animation: rp-derouler 700ms var(--doux); }
 .rp-trace svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rp-trace polygon { fill: #a98bee; opacity: .28; }
+.rp-trace polygon { fill: var(--moyen); opacity: .28; }
 .rp-trace polyline { fill: none; stroke: var(--violet); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .rp-trace .rp-moyenne { top: auto; left: 0; right: 0; border-left: 0; border-top: 1.5px dashed var(--encre); }
 /* La zone visée dépasse le point. */
@@ -125,6 +125,23 @@ body { background: var(--clair); }
 .rp-reperes { position: absolute; inset: auto 0 0; height: 24px; }
 .rp-reperes span { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 14.5px; color: var(--gris); white-space: nowrap; }
 @keyframes rp-derouler { from { clip-path: inset(-30px 100% -5px -30px); } to { clip-path: inset(-30px -30px -5px -30px); } }
+
+/* Bloc étroit : le cercle se réduit, et « 11 ans et plus » a la place de ses deux lignes. */
+.rp-corps { container-type: inline-size; }
+@media screen {
+@container (max-width: 400px) {
+  .rp-anneau { gap: 12px; }
+  .rp-rond { flex: 0 0 128px; }
+  .rp-rond b { font-size: 27px; }
+  .rp-courbe:not(.rp-temps) { height: 230px; }
+  .rp-courbe:not(.rp-temps) .rp-trace { bottom: 62px; }
+}
+@container (max-width: 330px) {
+  .rp-anneau { flex-direction: column; align-items: stretch; gap: 14px; }
+  .rp-rond { flex: none; align-self: center; width: 160px; }
+  .rp-anneau ul { flex: none; }
+}
+}
 
 /* Écarts */
 .rp-ecarts { display: grid; gap: 9px; }
@@ -213,11 +230,6 @@ button.rp-ligne:active, button.rp-colonne:active { transform: scale(.98); }
   .rp-carte thead td { width: 5.9em; }
   .rp-serre .rp-case { min-height: 44px; }
   .rp-reperes span:nth-child(even) { display: none; }
-  .rp-anneau { flex-direction: column; align-items: stretch; gap: 14px; }
-  .rp-rond { flex: none; align-self: center; width: 168px; }
-  .rp-anneau ul { flex: none; }
-  .rp-courbe:not(.rp-temps) .rp-trace { bottom: 62px; }
-  .rp-courbe { height: 230px; }
 }
 
 /* Imprimé : une feuille A4. */

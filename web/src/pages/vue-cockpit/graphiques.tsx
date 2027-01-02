@@ -116,7 +116,7 @@ export function Colonnes({ parties, actif, choisir, moyenne, entreprise }: Props
 // Un anneau montre une répartition : sur tous les départs, combien viennent de chaque service.
 // Au-delà de six services, il ne se lit plus : ce sont des barres.
 export const ANNEAU_MAXIMUM = 6
-const COULEURS = ["#5b2bc4", "#1e1433", "#a98bee", "#d9cffa", "#7a6b99", "#c3277d"]
+const COULEURS = ["var(--violet)", "var(--encre)", "var(--moyen)", "var(--lavande)", "var(--gris)", "var(--vif)"]
 const ECART = 0.9
 
 export function Anneau({ parties, actif, choisir, entreprise }: Omit<Props, "moyenne">) {

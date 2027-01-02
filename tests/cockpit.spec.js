@@ -213,6 +213,13 @@ for (const width of [360, 390, 768, 1024, 1280, 1440]) {
       expect(m.faibles).toEqual([]);
       expect(m.interdits, 'ombre, dégradé ou capitales').toBe(0);
       expect(m.deborde).toBe(0);
+      // Aucun nom coupé au milieu d'un mot, aucun libellé sur l'axe de la courbe.
+      expect(await page.evaluate(() => {
+        const etroits = [...document.querySelectorAll('.rp-anneau .rp-nom')].filter((e) => !e.textContent.includes(' ') && e.getClientRects().length && e.getBoundingClientRect().height > 30);
+        const axe = document.querySelector('.rp-trace').getBoundingClientRect().bottom;
+        const hauts = [...document.querySelectorAll('.rp-bandes .rp-nom')].filter((e) => e.getBoundingClientRect().top < axe - 1);
+        return [...etroits, ...hauts].map((e) => e.textContent);
+      })).toEqual([]);
       await page.screenshot({ path: path.join(CAPTURES, `cockpit-${etat}-${width}.png`), fullPage: true });
       if (etat === 'entier') await page.getByRole('button', { name: 'Voir ce groupe' }).click();
       if (etat === 'filtre') await detailler(page);
