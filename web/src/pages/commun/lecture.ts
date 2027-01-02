@@ -10,7 +10,11 @@ export function useLecture<T>(chemin: string) {
   useEffect(() => {
     const arret = new AbortController()
     lireJson<T>(chemin, arret.signal)
-      .then((d) => !arret.signal.aborted && setDonnees(d))
+      .then((d) => {
+        if (arret.signal.aborted) return
+        setDonnees(d)
+        setErreur(false)
+      })
       .catch((err) => {
         if (arret.signal.aborted) return
         console.error(`[${chemin}]`, err)

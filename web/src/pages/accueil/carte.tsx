@@ -1,6 +1,6 @@
 import { pourcent } from "./format"
 
-// Carte service × ancienneté, partagée par l'accueil et le Cockpit.
+// Carte service × ancienneté de l'accueil.
 // Une case à null est un groupe trop petit pour être affiché.
 export type DonneesCarte = {
   tranches: string[]

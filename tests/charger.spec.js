@@ -19,11 +19,15 @@ test('exemple : colonnes reconnues, puis Cockpit et groupes avec ces chiffres, s
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.locator('.ck-bandeau')).toContainText('exemple-salaries.csv, 420 salariés');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Le service Boutiques perd un salarié sur trois.');
-  await expect(page.locator('.ck-chiffres')).toContainText('332');
-  await expect(page.locator('.ck-suivi tbody tr')).toHaveCount(6);
+  await expect(page.locator('.rp-cles')).toContainText('332');
+  await expect(page.locator('.rp-carte tbody tr')).toHaveCount(6);
   await expect(page.getByText('IBM')).toHaveCount(0);
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  await page.getByRole('button', { name: 'Voir ce groupe' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Boutiques, 0 à 2 ans/);
   await expect(page.locator('[class*="chat"]')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Voir les groupes' }).click();
+  await page.getByRole('link', { name: 'Groupes', exact: true }).click();
   await expect(page.locator('.gr-liste a').first()).toContainText('Boutiques');
   await page.locator('.gr-liste a').first().click();
   await expect(page.getByRole('heading', { name: 'Ce qui pèse le plus' })).toBeVisible();
@@ -33,7 +37,7 @@ test('exemple : colonnes reconnues, puis Cockpit et groupes avec ces chiffres, s
 
   await page.getByRole('button', { name: 'Revenir à la démo' }).click();
   await expect(page.getByText('Données fictives, IBM HR Analytics')).toBeVisible();
-  await expect(page.locator('.ck-chiffres')).toContainText('1 233');
+  await expect(page.locator('.rp-cles')).toContainText('1 233');
 });
 
 test('Excel : le même exemple en .xlsx donne les mêmes chiffres', async ({ page }) => {
@@ -68,7 +72,7 @@ test('fichier abîmé : lu quand même, et chaque adaptation est annoncée', asy
   }
   await page.getByRole('button', { name: 'Voir mon Cockpit' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Le service Boutiques perd un salarié sur trois.');
-  await expect(page.locator('.ck-chiffres')).toContainText('332');
+  await expect(page.locator('.rp-cles')).toContainText('332');
 });
 
 test('colonne mal nommée : signalée, corrigée à la main, puis les comparaisons absentes sont annoncées', async ({ page }) => {
@@ -114,7 +118,7 @@ for (const width of [360, 768, 1280]) {
     await page.getByLabel('Expérience totale').selectOption('');
     await verifier('colonnes');
     await page.getByRole('button', { name: 'Voir mon Cockpit' }).click();
-    await expect(page.locator('.ck-chiffres')).toBeVisible();
+    await expect(page.locator('.rp-cles')).toBeVisible();
     await verifier('cockpit');
     await page.goto('/groupes');
     await expect(page.locator('.gr-liste')).toBeVisible();

@@ -1,7 +1,8 @@
 // Le fichier d'un visiteur, gardé dans son onglet (sessionStorage) : il disparaît quand l'onglet se ferme.
 // Tant qu'il est là, toutes les lectures de l'API sont calculées ici, et rien ne part vers le serveur.
-import { vueCockpit, type Fiche, type Service } from "../../../../lib/calculs"
+import type { Fiche, Service } from "../../../../lib/calculs"
 import { vueGroupes, vueParcours } from "../../../../lib/groupes"
+import { vueRapport } from "../../../../lib/rapport"
 
 const CLE = "stance-fichier"
 
@@ -55,8 +56,9 @@ export function oublierImporte() {
 }
 
 // Même réponse que le serveur, pour les mêmes adresses. null : adresse inconnue.
-export function repondre({ fiches, services }: Importe, chemin: string): unknown {
-  if (chemin === "/api/v2/cockpit") return vueCockpit(fiches, services)
+export function repondre({ fiches, services }: Importe, adresse: string): unknown {
+  const [chemin, filtres] = adresse.split("?")
+  if (chemin === "/api/v2/rapport") return vueRapport(fiches, services, Object.fromEntries(new URLSearchParams(filtres)))
   if (chemin === "/api/v2/groupes") return vueGroupes(fiches, services)
   if (chemin === "/api/v2/parcours") return vueParcours(fiches, services)
   return null

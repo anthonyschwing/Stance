@@ -38,10 +38,12 @@ L'aperçu LinkedIn et les descriptions pour Google sont dans les fichiers `web/*
 
 ## Cockpit
 
-`/dashboard` sert le Cockpit (`web/vue-cockpit.html`, `web/src/pages/vue-cockpit/`), avec les styles de l'accueil. Maquette : `docs/cockpit-maquette.html`.
+`/dashboard` sert le Cockpit (`web/vue-cockpit.html`, `web/src/pages/vue-cockpit/`), avec les styles de l'accueil.
 
-- Tous les chiffres viennent de `GET /api/v2/cockpit`, y compris celui du titre. La page n'affiche que des totaux et reste ouverte à tous.
-- « Télécharger la synthèse » ouvre l'impression du navigateur, mise en page sur une feuille A4.
+C'est un rapport complet dès l'ouverture : quatre filtres, les chiffres clés et six graphiques. Un clic sur un graphique filtre les autres. Tout est calculé par `lib/rapport.js`, sur le serveur pour la démo (`GET /api/v2/rapport?service=Sales&anciennete=0-2`) et dans le navigateur pour le fichier d'un visiteur. Sous 20 personnes, aucun chiffre n'est rendu.
+
+- La page n'affiche que des totaux de groupes et reste ouverte à tous. `GET /api/v2/cockpit` donne les mêmes chiffres sans filtre : les tests comparent les deux calculs.
+- « Télécharger la synthèse » ouvre Ask Stance. Avec le fichier d'un visiteur, le rapport s'imprime sur une feuille A4.
 - `/cockpit`, `/employee`, `/v2/dashboard` et `/v2/cockpit` y renvoient.
 - L'ancien dashboard et l'ancien Cockpit (`Stance Dashboard.html`, `Stance Cockpit.html`, `assets/dashboard-*`, `assets/cockpit-*`, `web/src/pages/dashboard`, `web/src/pages/cockpit`) restent dans le dépôt, mais aucune adresse ne les sert. Les routes qu'ils utilisaient (`/api/employees`, `/api/departments`, `/api/summary`, `/api/cockpit/*`, `/api/stability-history`) sont fermées : elles répondent 410 (`ADRESSES_FERMEES` dans `server.js`).
 

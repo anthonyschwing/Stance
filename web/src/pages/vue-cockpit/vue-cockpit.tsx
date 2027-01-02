@@ -1,32 +1,22 @@
-import { useEffect, useRef, useState } from "react"
-import { Carte } from "@/pages/accueil/carte"
+import { useState } from "react"
 import { PiedDePage } from "@/pages/accueil/elements"
 import { entier, pourcent } from "@/pages/accueil/format"
 import { Entete } from "@/pages/commun/entete"
 import { lireImporte } from "@/pages/commun/importe"
-import { type Cockpit, lireCockpit, plusGrandsEcarts, titre } from "./donnees"
-import { Facteurs } from "./facteurs"
+import { useLecture } from "@/pages/commun/lecture"
+import { Message, Panne } from "@/pages/commun/message"
+import { Titre } from "@/pages/commun/titre"
+import { adresse, connu, type Dimension, type Filtres, type Mesure, points, type Rapport, titre, typographier } from "./donnees"
+import { Barres, Bloc, CarteCroisee, Colonnes, constat, constatCarte, constatEcarts, Ecarts, trierPostes } from "./graphiques"
+import { Bulle, Nombre } from "./mouvement"
 
-type Etat = { etape: "chargement" } | { etape: "erreur" } | { etape: "pret"; donnees: Cockpit }
-
-function Chiffres({ donnees }: { donnees: Cockpit }) {
-  const chiffres = [
-    ["de départs", pourcent(donnees.partDeparts)],
-    ["salariés présents", entier(donnees.presents)],
-    ["salariés partis", entier(donnees.departs)],
-    [`groupes sur ${donnees.groupes.nombre} au-dessus de la moyenne`, entier(donnees.groupes.auDessus)],
-  ]
-  return (
-    <dl className="ck-chiffres">
-      {chiffres.map(([libelle, valeur]) => (
-        <div key={libelle}>
-          <dt>{libelle}</dt>
-          <dd>{valeur}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
+const FILTRES: { cle: Dimension; libelle: string }[] = [
+  { cle: "service", libelle: "Service" },
+  { cle: "poste", libelle: "Poste" },
+  { cle: "anciennete", libelle: "Ancienneté" },
+  { cle: "heures", libelle: "Heures sup." },
+]
+const MESURES: Record<Mesure, string> = { satisfaction: "Satisfaction", equilibre: "Équilibre de vie", environnement: "Environnement" }
 
 // La synthèse s'ouvre dans Ask Stance : le RH peut la changer avant de l'exporter en PDF.
 // Ask Stance ne lit que la démo. Avec le fichier d'un visiteur, le Cockpit s'imprime tel quel.
@@ -35,133 +25,188 @@ function telechargerSynthese() {
   else location.hash = "#synthese"
 }
 
-function Sections({ donnees }: { donnees: Cockpit }) {
-  const ecarts = plusGrandsEcarts(donnees.facteurs, 4)
+function ChiffresCles({ d, voir }: { d: Rapport; voir: (service: string, anciennete: string) => void }) {
+  const { groupe, entreprise, premier, ecarts } = d
+  const filtre = Object.keys(d.filtres).length > 0
+  const precis = d.filtres.service && d.filtres.anciennete
+  const ecart = ecarts[0]
+  const phare = precis
+    ? ecart
+      ? { nom: typographier(ecart.libelle), dit: `${pourcent(ecart.avec.part)} de départs, contre ${pourcent(ecart.sans.part)} chez les autres` }
+      : { nom: "Pas d’écart à signaler", dit: "Groupes trop petits pour comparer" }
+    : premier
+      ? { nom: `${premier.service.libelle}, ${premier.anciennete.libelle}`, dit: `${pourcent(premier.part)} de départs, ${entier(premier.departs)} sur ${entier(premier.effectif)} salariés` }
+      : { nom: "Aucun groupe ne se détache", dit: "Groupes trop petits, ou sans départ" }
   return (
-    <>
-      <section className="ck-section">
-        <div className="ac-cadre">
-          <h2 id="carte-titre">Où les départs se concentrent</h2>
-          <Carte carte={donnees.carte} titreId="carte-titre" />
-          <p className="ck-note">
-            Pourcentage de départs, selon le service et l’ancienneté. Les groupes de moins de {donnees.carte.groupeMinimum}{" "}
-            personnes ne sont pas affichés.
+    <dl className="rp-cles">
+      <div>
+        <dt>Salariés étudiés</dt>
+        <dd>
+          <Nombre valeur={groupe.effectif} ecrire={(n) => entier(Math.round(n))} />
+        </dd>
+        <dd>dont {entier(groupe.effectif - groupe.departs)} présents</dd>
+      </div>
+      <div>
+        <dt>Départs</dt>
+        <dd>
+          <Nombre valeur={groupe.departs} ecrire={(n) => entier(Math.round(n))} />
+        </dd>
+        <dd>{filtre ? `sur ${entier(entreprise.departs)} dans l’entreprise` : "toute l’entreprise"}</dd>
+      </div>
+      <div>
+        <dt>Taux de départ</dt>
+        <dd>
+          <Nombre valeur={groupe.part} ecrire={pourcent} />
+        </dd>
+        <dd>{filtre ? points(groupe.part - entreprise.part) : "la référence du rapport"}</dd>
+      </div>
+      <div className="rp-phare">
+        <div>
+          <dt>{precis ? "À vérifier en premier" : "À regarder en premier"}</dt>
+          <dd>{phare.nom}</dd>
+          <dd>{phare.dit}</dd>
+        </div>
+        {!precis && premier && (
+          <button type="button" onClick={() => voir(premier.service.cle, premier.anciennete.cle)}>
+            Voir ce groupe
+          </button>
+        )}
+        {d.lienGroupe && <a href={`/groupes/${d.lienGroupe}`}>Comprendre ce groupe</a>}
+      </div>
+    </dl>
+  )
+}
+
+function Ecran({ d, filtres, changer, panne }: { d: Rapport; filtres: Filtres; changer: (f: Filtres) => void; panne: (() => void) | null }) {
+  const [mesureVoulue, setMesure] = useState<Mesure>("satisfaction")
+  const basculer = (dim: Dimension) => (cle: string) => changer({ ...filtres, [dim]: filtres[dim] === cle ? undefined : cle })
+  const croiser = (service: string, anciennete: string) =>
+    changer(filtres.service === service && filtres.anciennete === anciennete ? { ...filtres, service: undefined, anciennete: undefined } : { ...filtres, service, anciennete })
+
+  const commun = { moyenne: d.groupe.part, entreprise: d.entreprise.part }
+  const { service, poste, anciennete } = d.decoupages
+  const postes = poste && trierPostes(poste, d.filtres.poste?.cle)
+  const restes = postes && [
+    postes.autres > 0 && `${postes.autres} autre${postes.autres > 1 ? "s" : ""} poste${postes.autres > 1 ? "s ont" : " a"} un taux plus bas.`,
+    postes.petits > 0 && `${postes.petits} poste${postes.petits > 1 ? "s" : ""} de moins de ${d.groupeMinimum} personnes ${postes.petits > 1 ? "ne sont pas montrés" : "n’est pas montré"}.`,
+  ]
+  const mesures = Object.keys(d.notes) as Mesure[]
+  const mesure = mesures.includes(mesureVoulue) ? mesureVoulue : mesures[0]
+  const notes = mesure && d.notes[mesure]
+  const [n1, n4] = [notes?.[0], notes?.[3]]
+
+  return (
+    <div className="ac-cadre rp">
+      <div className="rp-tete">
+        <div role="status">
+          <Titre>{titre(d)}</Titre>
+        </div>
+        <button type="button" className="ac-bouton" onClick={telechargerSynthese}>
+          Télécharger la synthèse
+        </button>
+      </div>
+
+      <div className="rp-filtres" role="group" aria-label="Filtres du rapport">
+        {FILTRES.map(({ cle, libelle }) => {
+          const valeurs = d.decoupages[cle]
+          return (
+            valeurs && (
+              <div key={cle}>
+                <label htmlFor={`filtre-${cle}`}>{libelle}</label>
+                <select id={`filtre-${cle}`} className={filtres[cle] ? "rp-actif" : undefined} value={filtres[cle] ?? ""} onChange={(e) => changer({ ...filtres, [cle]: e.target.value || undefined })}>
+                  <option value="">Tous</option>
+                  {valeurs.map((v) => (
+                    // Une valeur qui donnerait un groupe trop petit ne peut pas être choisie.
+                    <option key={v.cle} value={v.cle} disabled={!connu(v)}>
+                      {v.libelle}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )
+          )
+        })}
+        <button type="button" disabled={Object.keys(filtres).length === 0} onClick={() => changer({})}>
+          Tout effacer
+        </button>
+        {panne && (
+          <p role="alert">
+            Le serveur n’a pas répondu.{" "}
+            <button type="button" onClick={panne}>
+              Réessayer
+            </button>
           </p>
-        </div>
-      </section>
+        )}
+      </div>
 
-      <section className="ck-section ac-aplat-clair">
-        <div className="ac-cadre">
-          <h2>Ce qui distingue ceux qui partent</h2>
-          {ecarts.length > 0 ? (
-            <>
-              <Facteurs facteurs={ecarts} />
-              <p className="ck-note">Un écart observé n’est pas une cause prouvée.</p>
-            </>
-          ) : (
-            <p>Il y a trop peu de salariés pour comparer ces groupes.</p>
-          )}
-        </div>
-      </section>
+      <ChiffresCles d={d} voir={croiser} />
 
-      <section className="ck-section">
-        <div className="ac-cadre ck-suivi">
-          <div>
-            <h2 id="suivi-titre">Service par service</h2>
-            <p>Stance compte des départs, il ne note et ne désigne personne.</p>
-            <div className="ck-actions">
-              <a className="ac-bouton" href="/groupes">
-                Voir les groupes
-              </a>
-              <button type="button" className="ac-bouton ac-bouton-contour" onClick={telechargerSynthese}>
-                Télécharger la synthèse
-              </button>
-            </div>
-          </div>
-          <table aria-labelledby="suivi-titre">
-            <thead>
-              <tr>
-                <th scope="col">Service</th>
-                <th scope="col">Salariés</th>
-                <th scope="col">Départs</th>
-                <th scope="col">En&nbsp;%</th>
-              </tr>
-            </thead>
-            <tbody>
-              {donnees.services.map((s) => (
-                <tr key={s.libelle}>
-                  <th scope="row">{s.libelle}</th>
-                  {s.effectif === null || s.departs === null || s.partDeparts === null ? (
-                    <td colSpan={3}>Trop peu de salariés</td>
-                  ) : (
-                    <>
-                      <td>{entier(s.effectif)}</td>
-                      <td>{entier(s.departs)}</td>
-                      <td>{pourcent(s.partDeparts)}</td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </>
+      <div className={["rp-grille", !postes && "rp-sans-poste", !notes && "rp-sans-note"].filter(Boolean).join(" ")}>
+        <Bloc titre="Départs par service" place="service" dit={constat(service!, d.filtres.service?.cle)}>
+          <Barres parties={service!} actif={d.filtres.service?.cle} choisir={basculer("service")} serre={service!.length > 4} {...commun} />
+        </Bloc>
+        <Bloc titre="Départs par ancienneté" place="anciennete" dit={constat(anciennete!, d.filtres.anciennete?.cle)}>
+          <Colonnes parties={anciennete!} actif={d.filtres.anciennete?.cle} choisir={basculer("anciennete")} {...commun} />
+        </Bloc>
+        <Bloc titre="Ce qui distingue ceux qui partent" place="ecarts" dit={constatEcarts(d.ecarts)}>
+          <Ecarts ecarts={d.ecarts} />
+        </Bloc>
+        <Bloc titre="Service et ancienneté croisés" place="croise" dit={constatCarte(d)}>
+          <CarteCroisee d={d} choisir={croiser} />
+        </Bloc>
+        {postes && (
+          <Bloc titre="Départs par poste" place="poste" dit={[constat(postes.vus, d.filtres.poste?.cle), ...restes!].filter(Boolean).join(" ")}>
+            <Barres parties={postes.vus} actif={d.filtres.poste?.cle} choisir={basculer("poste")} serre {...commun} />
+          </Bloc>
+        )}
+        {notes && (
+          <Bloc
+            titre="Selon la note"
+            place="note"
+            dit={n1 && n4 && connu(n1) && connu(n4) ? `Note la plus basse\u00a0: ${pourcent(n1.part)} de départs. Note la plus haute\u00a0: ${pourcent(n4.part)}.` : "Groupes trop petits aux deux bouts de l’échelle."}
+            outil={
+              <select aria-label="Note affichée" value={mesure} onChange={(e) => setMesure(e.target.value as Mesure)}>
+                {mesures.map((m) => (
+                  <option key={m} value={m}>
+                    {MESURES[m]}
+                  </option>
+                ))}
+              </select>
+            }
+          >
+            <Colonnes key={mesure} parties={notes} {...commun} />
+          </Bloc>
+        )}
+      </div>
+      <p className="rp-note">
+        Les pourcentages sont des parts de salariés partis. Trait en pointillé&nbsp;: le taux du groupe affiché. Les groupes de
+        moins de {d.groupeMinimum} personnes ne sont pas montrés. Stance compte des départs, il ne note et ne désigne personne.
+        Il ne lit ni leur date, ni leur motif.
+      </p>
+      <Bulle />
+    </div>
   )
 }
 
 export function VueCockpit() {
-  const [etat, setEtat] = useState<Etat>({ etape: "chargement" })
-  const [essai, setEssai] = useState(0)
-  const titreRef = useRef<HTMLHeadingElement>(null)
-
-  useEffect(() => {
-    const arret = new AbortController()
-    lireCockpit(arret.signal)
-      .then((donnees) => !arret.signal.aborted && setEtat({ etape: "pret", donnees }))
-      .catch((err) => {
-        if (arret.signal.aborted) return
-        console.error("[cockpit]", err)
-        setEtat({ etape: "erreur" })
-      })
-    return () => arret.abort()
-  }, [essai])
-
-  const reessayer = () => {
-    setEtat({ etape: "chargement" })
-    setEssai((n) => n + 1)
-    // Le bouton disparaît : le clavier repart du titre.
-    titreRef.current?.focus()
-  }
+  const [filtres, setFiltres] = useState<Filtres>({})
+  const { donnees, erreur, reessayer } = useLecture<Rapport>(adresse(filtres))
+  // Un filtre enlevé disparaît de l'adresse.
+  const changer = (f: Filtres) => setFiltres(Object.fromEntries(Object.entries(f).filter(([, v]) => v)))
 
   return (
     <>
       <Entete page="cockpit" />
       <main id="contenu" tabIndex={-1}>
-        <section className="ac-aplat-lavande ck-ouverture" aria-busy={etat.etape === "chargement"}>
-          <div className="ac-cadre">
-            <div role="status">
-              <h1 ref={titreRef} tabIndex={-1}>
-                {etat.etape === "chargement" && "Chargement des chiffres…"}
-                {etat.etape === "erreur" && "Les chiffres ne sont pas disponibles."}
-                {etat.etape === "pret" && titre(etat.donnees.services)}
-              </h1>
-              {etat.etape === "erreur" && (
-                <p className="ck-erreur">Le serveur n’a pas répondu. Vérifiez votre connexion, puis réessayez.</p>
-              )}
-            </div>
-            {etat.etape === "erreur" && (
-              <button type="button" className="ac-bouton" onClick={reessayer}>
-                Réessayer
-              </button>
-            )}
-            {etat.etape === "pret" && <Chiffres donnees={etat.donnees} />}
-          </div>
-        </section>
-        {etat.etape === "pret" && <Sections donnees={etat.donnees} />}
+        {donnees ? (
+          <Ecran d={donnees} filtres={filtres} changer={changer} panne={erreur ? reessayer : null} />
+        ) : erreur ? (
+          <Panne titre="Les chiffres ne sont pas disponibles." reessayer={reessayer} />
+        ) : (
+          <Message titre="Chargement des chiffres…" />
+        )}
       </main>
       <PiedDePage />
-      {/* Ask Stance ne connaît que la démo. */}
     </>
   )
 }

@@ -9,7 +9,7 @@ import { EXEMPLE, ouvrir, ouvrirExemple } from "./fichier"
 const GROUPES: { cle: Champ["groupe"]; titre: string; texte: string }[] = [
   { cle: "indispensable", titre: "Indispensables", texte: "Sans ces trois colonnes, Stance ne peut pas compter les départs." },
   { cle: "causes", titre: "Pour comparer", texte: "Chaque colonne permet une comparaison\u00a0: les départs avec, et sans." },
-  { cle: "parcours", titre: "Pour Compass", texte: "Facultatif\u00a0: elles servent à montrer les parcours d’un niveau de poste au suivant." },
+  { cle: "parcours", titre: "Pour aller plus loin", texte: "Facultatif\u00a0: le poste sert au Cockpit, les autres aux parcours d’un niveau de poste au suivant." },
 ]
 
 function etat(champ: Champ, examen: Examen | null) {

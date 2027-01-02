@@ -224,7 +224,7 @@ export function Accueil() {
             <div className="ac-annonce">
               <div>
                 <h2>Voyez où l’entreprise perd ses salariés.</h2>
-                <p>Le Cockpit résume la situation en une phrase, quatre chiffres et une carte.</p>
+                <p>Le Cockpit s’ouvre sur un rapport complet. Un clic suffit pour passer de l’entreprise à un groupe.</p>
               </div>
               {DEMO_OUVERTE && (
                 <a className="ac-bouton" href="/dashboard">

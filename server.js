@@ -6,6 +6,7 @@ const XLSX = require('xlsx');
 const { REQUIRED_FIELDS, MAPPABLE_FIELDS, describeFieldsForPrompt } = require('./field-schema');
 const demo = require('./lib/demo');
 const { vueGroupes, vueParcours } = require('./lib/groupes');
+const { FiltreInconnu, vueRapport } = require('./lib/rapport');
 const askStance = require('./lib/ask-stance');
 const sentinelle = require('./lib/sentinelle');
 const compass = require('./lib/compass');
@@ -315,6 +316,17 @@ for (const [chemin, vue] of Object.entries(VUES)) {
     }
   });
 }
+
+// Le Cockpit, recalculé à chaque filtre : /api/v2/rapport?service=Sales&anciennete=0-2
+app.get('/api/v2/rapport', (req, res) => {
+  try {
+    res.json(vueRapport(demo.lireFiches(), undefined, req.query));
+  } catch (err) {
+    if (err instanceof FiltreInconnu) return res.status(400).json({ error: 'Ce filtre n’est pas possible.' });
+    console.error('[/api/v2/rapport]', err.message);
+    res.status(503).json({ error: 'Données indisponibles' });
+  }
+});
 
 // Les documents fictifs, et le tableau de bord recalculé à chaque clic : aucun appel à Claude.
 app.get('/api/v2/documents', (req, res) => res.json(vueDocuments()));

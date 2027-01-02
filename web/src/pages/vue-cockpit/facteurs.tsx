@@ -1,5 +1,7 @@
 import { pourcent } from "@/pages/accueil/format"
-import { type Facteur, typographier } from "./donnees"
+import { typographier } from "./donnees"
+
+export type Facteur = { cle: string; libelle: string; avec: number; sans: number }
 
 function Barre({ libelle, taux, max }: { libelle: "Avec" | "Sans"; taux: number; max: number }) {
   return (

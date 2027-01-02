@@ -68,7 +68,7 @@ for (const vp of VIEWPORTS) {
 
     test('cockpit', async ({ page }) => {
       await page.goto('/dashboard', { waitUntil: 'networkidle' });
-      await expect(page.locator('.ck-chiffres')).toBeVisible();
+      await expect(page.locator('.rp-cles')).toBeVisible();
       await assertNoHorizontalOverflow(page, 'cockpit');
       await capture(page, `cockpit-${vp.name}`);
     });
